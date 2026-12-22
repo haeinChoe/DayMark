@@ -1,0 +1,119 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { decide, type HookInput } from './role-guard.ts';
+
+const repo = resolve(fileURLToPath(import.meta.url), '../../..');
+const GUARD = join(repo, 'tools/team/role-guard.ts');
+
+const call = (role: string, tool: string, toolInput: Record<string, unknown>, extra: Partial<HookInput> = {}) =>
+  decide(repo, role, { tool_name: tool, tool_input: toolInput, cwd: repo, ...extra });
+const allowed = (d: ReturnType<typeof decide>) => d.allow;
+const read = (role: string, p: string) => call(role, 'Read', { file_path: p.startsWith('/') ? p : join(repo, p) });
+
+test('검토자: 산출물과 기준은 읽고, 설계 의도와 리서치는 못 읽음', () => {
+  assert.ok(allowed(read('reviewer', 'docs/design/brief.md')));
+  assert.ok(allowed(read('reviewer', 'design/flows/screens.md')));
+  assert.ok(allowed(read('reviewer', 'design/checks/contrast.json')));
+  assert.ok(!allowed(read('reviewer', 'design/rationale/why.md')));
+  assert.ok(!allowed(read('reviewer', 'design/research/insights.md')));
+  assert.ok(!allowed(read('reviewer', 'CLAUDE.md')));
+});
+
+test('UX 라이터: 시안과 설계 의도를 못 읽음', () => {
+  assert.ok(allowed(read('ux-writer', 'design/flows/state-matrix.md')));
+  assert.ok(!allowed(read('ux-writer', 'design/prototypes/a/index.html')));
+  assert.ok(!allowed(read('ux-writer', 'design/rationale/why.md')));
+});
+
+test('리서처: 우리 산출물을 못 읽음. 디자이너: 설계 의도를 읽음', () => {
+  assert.ok(allowed(read('researcher', 'docs/design/brief.md')));
+  assert.ok(!allowed(read('researcher', 'design/flows/screens.md')));
+  assert.ok(allowed(read('designer', 'design/rationale/why.md')));
+});
+
+test('상대 경로는 cwd 기준으로 풀고, 상위 경로로 빠져나가면 거부', () => {
+  assert.ok(allowed(call('reviewer', 'Read', { file_path: 'design/flows/a.md' })));
+  assert.ok(!allowed(call('reviewer', 'Read', { file_path: 'design/flows/../rationale/a.md' })));
+  assert.ok(!allowed(call('reviewer', 'Read', { file_path: '../outside.md' })));
+  assert.ok(!allowed(call('reviewer', 'Read', { file_path: '/etc/passwd' })));
+  assert.ok(!allowed(call('reviewer', 'Read', {})), 'file_path가 없으면 거부');
+});
+
+test('쓰기는 자기 산출물 폴더에만', () => {
+  assert.ok(allowed(call('reviewer', 'Write', { file_path: join(repo, 'design/reviews/r1.md') })));
+  assert.ok(!allowed(call('reviewer', 'Write', { file_path: join(repo, 'design/flows/a.md') })));
+  assert.ok(allowed(call('designer', 'Edit', { file_path: join(repo, 'design/prototypes/a/index.html') })));
+  assert.ok(!allowed(call('designer', 'Write', { file_path: join(repo, 'design/copy/strings.md') })));
+  assert.ok(!allowed(call('ux-writer', 'Write', { file_path: join(repo, 'docs/design/brief.md') })));
+  assert.ok(!allowed(call('designer', 'NotebookEdit', { notebook_path: join(repo, 'x.ipynb') })));
+});
+
+test('Glob과 Grep은 허용된 디렉터리를 path로 지정해야 함', () => {
+  assert.ok(!allowed(call('reviewer', 'Grep', { pattern: 'x' })), 'path가 없으면 저장소 전체 검색이 되므로 거부');
+  assert.ok(allowed(call('reviewer', 'Grep', { pattern: 'x', path: join(repo, 'design/flows') })));
+  assert.ok(!allowed(call('reviewer', 'Grep', { pattern: 'x', path: join(repo, 'design') })));
+  assert.ok(!allowed(call('reviewer', 'Grep', { pattern: 'x', path: repo })));
+  assert.ok(allowed(call('reviewer', 'Grep', { pattern: 'a..b', path: join(repo, 'design/copy') })), 'Grep의 정규식 pattern에는 .. 이 있어도 됨');
+  assert.ok(allowed(call('reviewer', 'Grep', { pattern: 'x', path: join(repo, 'docs/design/brief.md') })), '허용된 파일 하나는 검색 가능');
+  assert.ok(allowed(call('reviewer', 'Glob', { pattern: '**/*.md', path: join(repo, 'design/copy') })));
+  assert.ok(!allowed(call('reviewer', 'Glob', { pattern: '../rationale/**', path: join(repo, 'design/copy') })));
+  assert.ok(!allowed(call('reviewer', 'Glob', { pattern: '/etc/*', path: join(repo, 'design/copy') })));
+  assert.ok(!allowed(call('reviewer', 'Grep', { pattern: 'x', glob: '../**', path: join(repo, 'design/copy') })));
+});
+
+test('Bash와 모르는 도구는 거부, 경로 없는 웹 도구는 허용', () => {
+  assert.ok(!allowed(call('designer', 'Bash', { command: 'cat design/rationale/a.md' })));
+  assert.ok(!allowed(call('designer', 'mcp__x__y', {})));
+  assert.ok(!allowed(call('designer', '', {})));
+  assert.ok(allowed(call('researcher', 'WebSearch', { query: 'diary app reviews' })));
+});
+
+test('역할 정의를 읽지 못하거나 실행 중인 에이전트가 다르면 거부', () => {
+  assert.ok(!allowed(read('no-such-role', 'docs/design/brief.md')));
+  assert.ok(!allowed(read('../reviewer', 'docs/design/brief.md')));
+  assert.ok(!allowed(call('reviewer', 'Read', { file_path: join(repo, 'docs/design/brief.md') }, { agent_type: 'designer' })));
+  assert.ok(allowed(call('reviewer', 'Read', { file_path: join(repo, 'docs/design/brief.md') }, { agent_type: 'reviewer' })));
+});
+
+test('심볼릭 링크로 허용 폴더를 우회하지 못함, 보호 경로는 어떤 역할도 못 씀', () => {
+  const root = mkdtempSync(join(tmpdir(), 'role-guard-'));
+  try {
+    cpSync(join(repo, '.claude/agents'), join(root, '.claude/agents'), { recursive: true });
+    mkdirSync(join(root, 'design/flows'), { recursive: true });
+    mkdirSync(join(root, 'design/rationale'), { recursive: true });
+    writeFileSync(join(root, 'design/rationale/secret.md'), '의도');
+    symlinkSync(join(root, 'design/rationale'), join(root, 'design/flows/sneaky'));
+    symlinkSync('/etc', join(root, 'design/flows/out'));
+    const r = (p: string) => decide(root, 'reviewer', { tool_name: 'Read', tool_input: { file_path: join(root, p) }, cwd: root });
+    assert.ok(!r('design/flows/sneaky/secret.md').allow, '링크를 따라가면 design/rationale');
+    assert.ok(!r('design/flows/out/passwd').allow, '링크를 따라가면 저장소 밖');
+
+    writeFileSync(join(root, '.claude/agents/greedy.md'), [
+      '---', 'name: greedy', 'tools: Write', 'dm_reads:', '  - "**"', 'dm_writes:', '  - "**"', '---', '',
+    ].join('\n'));
+    const w = (p: string) => decide(root, 'greedy', { tool_name: 'Write', tool_input: { file_path: join(root, p) }, cwd: root });
+    assert.ok(w('design/x.md').allow);
+    for (const p of ['.claude/agents/reviewer.md', 'tools/team/role-guard.ts', '.git/config', '.github/x.yml', 'package.json']) {
+      assert.ok(!w(p).allow, `보호 경로: ${p}`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('훅으로 실행: 허용은 종료 코드 0, 거부는 2와 이유, 입력이 깨지면 2', () => {
+  const run = (role: string, stdin: string) =>
+    spawnSync(process.execPath, [GUARD, role], { input: stdin, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: repo } });
+  const ok = run('reviewer', JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'docs/design/brief.md') }, cwd: repo }));
+  assert.equal(ok.status, 0, ok.stderr);
+  const no = run('reviewer', JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'design/rationale/a.md') }, cwd: repo }));
+  assert.equal(no.status, 2);
+  assert.match(no.stderr, /역할 가드: reviewer 역할이 읽을 수 없는 파일: design\/rationale\/a\.md/);
+  const bad = run('reviewer', '{깨진 JSON');
+  assert.equal(bad.status, 2);
+});
