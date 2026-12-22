@@ -3,8 +3,7 @@
 > Status: APPROVED
 > Last reviewed: 2026-12-22
 > Origin: git 작업 방식 대화(2026-12-22), guardbench 저장소들의 작업 규칙
-
-머지 방식은 [ADR 0004](0004-no-squash-merge.md)가 대체했다 (squash 금지). 아래 '허용 머지 방식' 항목과 결과의 squash 문장은 기록으로만 남는다.
+> Partially superseded by: [ADR 0004](0004-no-squash-merge.md) — 허용 머지 방식, 결과의 squash 문장
 
 - 결정일: 2026-12-22
 - 관련 Issue: 없음 (Issue 흐름 도입 전 결정)

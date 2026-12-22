@@ -16,7 +16,7 @@
 | 플랫폼·프레임워크·기술 선택 | [ADR 0001](decisions/0001-platform-direction.md) | [ADR 목록](decisions/README.md) |
 | 출시 준비 (스토어, 테스터, 권한 심사) | [출시](product/release.md) | [ADR 0001](decisions/0001-platform-direction.md) |
 | Issue·브랜치·커밋·PR | dev-flow 스킬, [ADR 0002](decisions/0002-git-workflow.md), [ADR 0004](decisions/0004-no-squash-merge.md) | |
-| 문서 추가·수정, 결정 기록 | 이 문서, [ADR 0003](decisions/0003-docs-structure.md) | [ADR 목록](decisions/README.md), [ADR 템플릿](decisions/template.md) |
+| 문서 추가·수정, 결정 기록 | 이 문서, [ADR 0003](decisions/0003-docs-structure.md), [ADR 0005](decisions/0005-adr-scope-and-partial-supersede.md) | [ADR 목록](decisions/README.md), [ADR 템플릿](decisions/template.md) |
 
 ## 상태 정의
 
@@ -28,6 +28,8 @@
 | `SUPERSEDED` | 다른 문서나 ADR이 대체했다. 대체한 쪽을 기준으로 쓴다 |
 
 상태가 없는 문서는 근거로 쓰지 않는다.
+
+머리에 `Partially superseded by` 줄이 있는 ADR은 일부 항목만 대체된 것이다. 문서는 유효하지만 그 줄에 적힌 항목은 대체한 ADR을 기준으로 쓴다 ([ADR 0005](decisions/0005-adr-scope-and-partial-supersede.md)).
 
 ## 문서 목록
 
@@ -43,3 +45,4 @@
 | 결정 | [ADR 0002: git 작업 방식](decisions/0002-git-workflow.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0003: 에이전트 참조 문서 체계](decisions/0003-docs-structure.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0004: squash 머지 금지](decisions/0004-no-squash-merge.md) | APPROVED | 2026-12-22 |
+| 결정 | [ADR 0005: ADR 단위와 부분 대체](decisions/0005-adr-scope-and-partial-supersede.md) | APPROVED | 2026-12-22 |

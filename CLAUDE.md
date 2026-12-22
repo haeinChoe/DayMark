@@ -30,7 +30,7 @@ Issue·브랜치·커밋·PR은 dev-flow 스킬을 따른다 ([ADR 0002](docs/de
 
 - 모든 문서 머리에 `Status`, `Last reviewed`, `Origin`을 둔다. 상태 정의는 [`docs/README.md`](docs/README.md)
 - 에이전트가 새로 제안한 내용은 `DRAFT`로 쓴다. 사람이 결정했거나 PR 리뷰로 승인한 내용만 `APPROVED`다
-- 플랫폼, 기술 스택, 데이터 구조, 외부 서비스처럼 되돌리기 어려운 결정은 ADR로 남긴다 ([템플릿](docs/decisions/template.md)). 결정이 바뀌면 기존 ADR을 고치지 않고 새 ADR로 대체한다
+- 플랫폼, 기술 스택, 데이터 구조, 외부 서비스처럼 되돌리기 어려운 결정은 ADR로 남긴다 ([템플릿](docs/decisions/template.md)). ADR 하나에는 결정 하나만 담고, 결정이 바뀌면 기존 ADR 본문을 고치지 않고 새 ADR로 대체한다 (전체·부분 대체 표시는 [ADR 목록](docs/decisions/README.md))
 - 문서를 추가하거나 상태를 바꾸면 `docs/README.md`의 문서 목록도 고친다
 - 문서는 한국어로 쓴다. 파일 이름은 영어 소문자와 하이픈
 

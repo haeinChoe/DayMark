@@ -4,8 +4,11 @@
 > Last reviewed: YYYY-MM-DD
 > Origin: 관련 Issue 또는 대화
 
+<!-- ADR 하나에는 결정 하나만 담는다. 기존 ADR을 대체하면 아래 '대체 범위'를 쓰고, 기존 ADR 머리에 대체 표시를 단다 (ADR 0005) -->
+
 - 결정일: YYYY-MM-DD
 - 관련 Issue: #번호
+- 대체 범위: 없음 (기존 ADR을 대체하면 어느 ADR의 무엇을 대체하는지)
 
 ## 배경
 
