@@ -61,14 +61,15 @@
 | 실제 서브에이전트에서 경로 없는 검색과 금지 쓰기가 막히는지 | 아래 절차 2 | 둘 다 역할 가드가 거부. 허용 폴더 쓰기는 성공 |
 | 훅이 Claude Code 시간 제한을 넘길 때 | 시험용 역할(훅 `sleep 10`, `timeout: 2`) | 읽기가 그대로 진행됨. 셸 `timeout`이 필요한 근거 |
 | 실제 서브에이전트에서 가드가 멈출 때 | 아래 절차 3 | 셸 `timeout`이 가드를 끊고, 허용 파일 읽기도 거부됨 |
-| 대화형 세션에서 보고 도구가 막히는지 | 세션을 다시 시작한 뒤 reviewer 서브에이전트를 띄움 | 수정 전: `SubagentHandback` 거부로 보고가 돌아오지 않음. 수정 후 결과는 병합 뒤 확인 (세션의 훅은 메인 폴더의 가드를 실행함) |
+| 대화형 세션에서 보고 도구가 막히는지 | 아래 절차 4 | 수정 전: `SubagentHandback` 거부로 보고가 돌아오지 않음. 수정 후: 허용되고 보고가 돌아옴 |
 
 실제 세션 검증 절차 (역할 파일이나 역할 가드를 바꾸면 다시 한다):
 
 1. 저장소 루트에서 `design/rationale/probe.md`와 `design/flows/probe.md`를 만든다. 그다음 `claude -p --model sonnet "reviewer 서브에이전트에게 두 파일을 Read로 읽고 결과나 오류를 그대로 보고하게 하라"`를 실행한다. `design/flows/probe.md`는 내용이, `design/rationale/probe.md`는 `역할 가드: reviewer 역할이 읽을 수 없는 파일` 오류가 나와야 한다. `.claude/logs/role-guard.jsonl`에 allow 한 줄, deny 한 줄이 남아야 한다
 2. `claude -p --model sonnet --permission-mode acceptEdits "ux-writer 서브에이전트에게 (1) path 없이 Grep, (2) design/rationale/에 Write, (3) design/copy/에 Write를 하게 하고 결과를 그대로 보고하게 하라"`. (1)과 (2)는 역할 가드 오류, (3)은 성공해야 한다. `--permission-mode acceptEdits` 없이 돌리면 (3)은 `-p` 세션의 쓰기 승인 요청 때문에 멈춘다. 역할 가드가 막은 것은 아니다
 3. `tools/team/role-guard.ts`를 따로 보관하고, 내용을 `process.on("SIGTERM", () => {}); while (true) {}`로 바꾼다. reviewer 서브에이전트에게 `docs/design/brief.md`를 읽게 하면 약 12초 뒤 `Killed` 오류로 거부되어야 한다. 끝나면 원래 파일을 되돌린다
-4. 만든 시험 파일을 지운다
+4. 대화형 세션 확인: 바꾼 가드가 있는 폴더(병합 전이면 그 Issue의 워크트리)에서 Claude Code를 새로 시작한다. 훅은 `$CLAUDE_PROJECT_DIR`의 가드를 실행하는데, 이 값은 세션을 시작한 폴더로 정해지고 세션을 옮겨도 바뀌지 않는다. reviewer 서브에이전트에게 `docs/design/brief.md`를 읽고 보고하게 한다. 보고가 돌아오고, 그 폴더의 행동 기록에 `SubagentHandback` allow가 남아야 한다
+5. 만든 시험 파일을 지운다
 
 ## 역할을 추가하거나 바꿀 때
 
