@@ -73,6 +73,15 @@ test('Bash와 모르는 도구는 거부, 경로 없는 웹 도구는 허용', (
   assert.ok(allowed(call('researcher', 'WebSearch', { query: 'diary app reviews' })));
 });
 
+test('서브에이전트의 보고 도구(SubagentHandback)는 모든 역할에 허용 (Issue #11)', () => {
+  for (const role of ['researcher', 'designer', 'ux-writer', 'reviewer']) {
+    assert.ok(allowed(call(role, 'SubagentHandback', { report: '요약 다섯 줄' })), role);
+  }
+  // 이름이 비슷한 다른 도구는 계속 거부
+  assert.ok(!allowed(call('reviewer', 'subagenthandback', {})));
+  assert.ok(!allowed(call('reviewer', 'SubagentHandbackX', {})));
+});
+
 test('역할 정의를 읽지 못하거나 실행 중인 에이전트가 다르면 거부', () => {
   assert.ok(!allowed(read('no-such-role', 'docs/design/brief.md')));
   assert.ok(!allowed(read('../reviewer', 'docs/design/brief.md')));

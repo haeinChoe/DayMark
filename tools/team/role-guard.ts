@@ -19,6 +19,10 @@ export type Decision = { allow: true } | { allow: false; reason: string };
 
 // 파일 경로가 없는 도구 중 허용하는 것. 역할이 실제로 쓸 수 있는지는 역할 파일의 tools 목록이 정한다.
 const PATHLESS_ALLOWED = new Set(['WebSearch', 'WebFetch', 'TodoWrite']);
+// Claude Code가 서브에이전트에 붙이는 도구 중 허용하는 것. 역할 파일의 tools 목록에는 적지 않는다.
+// SubagentHandback: 대화형 세션의 서브에이전트가 결과 보고를 오케스트레이터에게 돌려주는 도구. 파일에 접근하지 않는다.
+// 이것을 막으면 어떤 역할도 보고를 돌려주지 못한다 (Issue #11).
+const HARNESS_ALLOWED = new Set(['SubagentHandback']);
 // 어떤 역할도 쓰면 안 되는 경로 (역할 정의와 강제 장치 자체).
 const PROTECTED = ['.claude', 'tools', '.git', '.github', 'package.json'];
 
@@ -105,7 +109,7 @@ export function decide(root: string, roleName: string, input: HookInput): Decisi
     case 'Bash':
       return deny('디자인 팀 역할은 Bash를 쓰지 않음. 명령 실행이 필요하면 오케스트레이터에게 요청할 것');
     default:
-      if (PATHLESS_ALLOWED.has(tool)) return { allow: true };
+      if (PATHLESS_ALLOWED.has(tool) || HARNESS_ALLOWED.has(tool)) return { allow: true };
       return deny(`역할 가드가 허용하지 않는 도구: ${tool || '(이름 없음)'}`);
   }
 }
