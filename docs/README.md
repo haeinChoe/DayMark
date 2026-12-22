@@ -39,7 +39,7 @@
 | --- | --- | --- | --- |
 | 제품 | [제품 개요](product/overview.md) | APPROVED | 2026-12-22 |
 | 제품 | [데이터 정직성](product/data-honesty.md) | APPROVED | 2026-12-22 |
-| 제품 | [MVP 요구사항 명세서](product/requirements.md) | DRAFT | 2026-12-22 |
+| 제품 | [MVP 요구사항 명세서](product/requirements.md) | DRAFT | 2026-12-23 |
 | 제품 | [출시](product/release.md) | APPROVED | 2026-12-22 |
 | 디자인 | [MVP 디자인 브리프](design/brief.md) | APPROVED | 2026-12-22 |
 | 탐색 | [아침 브리핑과 넘김 경험 (2026-11-16)](product/exploration/2026-11-16-morning-briefing.md) | DRAFT | 2026-12-22 |
@@ -48,10 +48,10 @@
 | 디자인 산출물 | [사용자 불만과 기대 조사](../design/research/insights.md) | DRAFT | 2026-12-22 |
 | 디자인 산출물 | [무드보드 후보](../design/research/moodboard.md) | DRAFT | 2026-12-22 |
 | 디자인 산출물 | [종이 다이어리 형식 조사](../design/research/diary-formats.md) | DRAFT | 2026-12-22 |
-| 디자인 산출물 | [유저 플로우](../design/flows/flow.md) | DRAFT | 2026-12-22 |
-| 디자인 산출물 | [화면 목록](../design/flows/screens.md) | DRAFT | 2026-12-22 |
-| 디자인 산출물 | [상태 매트릭스](../design/flows/states.md) | DRAFT | 2026-12-22 |
-| 디자인 산출물 | [열린 질문](../design/flows/open-questions.md) | DRAFT | 2026-12-22 |
+| 디자인 산출물 | [유저 플로우](../design/flows/flow.md) | DRAFT | 2026-12-23 |
+| 디자인 산출물 | [화면 목록](../design/flows/screens.md) | DRAFT | 2026-12-23 |
+| 디자인 산출물 | [상태 매트릭스](../design/flows/states.md) | DRAFT | 2026-12-23 |
+| 디자인 산출물 | [열린 질문](../design/flows/open-questions.md) | DRAFT | 2026-12-23 |
 | 결정 | [ADR 목록](decisions/README.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0001: 플랫폼 방향](decisions/0001-platform-direction.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0002: git 작업 방식](decisions/0002-git-workflow.md) | APPROVED | 2026-12-22 |
