@@ -1,0 +1,44 @@
+# DayMark 문서 지도
+
+> Status: APPROVED
+> Last reviewed: 2026-12-22
+> Origin: [ADR 0003](decisions/0003-docs-structure.md)
+
+문서의 진입점이다. 모든 문서를 읽지 말고, 아래 표에서 현재 작업에 필요한 문서만 읽는다. 판단 우선순위는 [`CLAUDE.md`](../CLAUDE.md)를 따른다.
+
+## 작업별 읽기 순서
+
+| 작업 | 먼저 읽을 문서 | 필요할 때 추가로 |
+| --- | --- | --- |
+| 모든 작업 | `CLAUDE.md`, 현재 Issue, 이 문서 | |
+| 제품 기능 (일기 생성, 화면, 사용자 메모) | [제품 개요](product/overview.md), [데이터 정직성](product/data-honesty.md) | 탐색 메모는 참고만 ([exploration/](product/exploration/)) |
+| 외부 소스 연동 | [제품 개요](product/overview.md)의 일기 소스, [데이터 정직성](product/data-honesty.md), [출시](product/release.md)의 심사 비용 | |
+| 플랫폼·프레임워크·기술 선택 | [ADR 0001](decisions/0001-platform-direction.md) | [ADR 목록](decisions/README.md) |
+| 출시 준비 (스토어, 테스터, 권한 심사) | [출시](product/release.md) | [ADR 0001](decisions/0001-platform-direction.md) |
+| Issue·브랜치·커밋·PR | dev-flow 스킬, [ADR 0002](decisions/0002-git-workflow.md) | |
+| 문서 추가·수정, 결정 기록 | 이 문서, [ADR 0003](decisions/0003-docs-structure.md) | [ADR 목록](decisions/README.md), [ADR 템플릿](decisions/template.md) |
+
+## 상태 정의
+
+| 상태 | 의미 |
+| --- | --- |
+| `DRAFT` | 탐색 중이거나 검토 전인 제안. 단독으로 구현의 근거로 쓰지 않는다 |
+| `APPROVED` | 사람이 결정했거나 승인한 현재 기준. 구현과 리뷰의 근거로 쓴다 |
+| `DEPRECATED` | 더 이상 쓰지 않는다. 대체 문서가 있으면 함께 적는다 |
+| `SUPERSEDED` | 다른 문서나 ADR이 대체했다. 대체한 쪽을 기준으로 쓴다 |
+
+상태가 없는 문서는 근거로 쓰지 않는다.
+
+## 문서 목록
+
+| 영역 | 문서 | 상태 | 최종 검토일 |
+| --- | --- | --- | --- |
+| 제품 | [제품 개요](product/overview.md) | APPROVED | 2026-12-22 |
+| 제품 | [데이터 정직성](product/data-honesty.md) | APPROVED | 2026-12-22 |
+| 제품 | [출시](product/release.md) | APPROVED | 2026-12-22 |
+| 탐색 | [아침 브리핑과 넘김 경험 (2026-11-16)](product/exploration/2026-11-16-morning-briefing.md) | DRAFT | 2026-12-22 |
+| 탐색 | [조각에서 일기로 (2026-11-20)](product/exploration/2026-11-20-fragments-to-diary.md) | DRAFT | 2026-12-22 |
+| 결정 | [ADR 목록](decisions/README.md) | APPROVED | 2026-12-22 |
+| 결정 | [ADR 0001: 플랫폼 방향](decisions/0001-platform-direction.md) | APPROVED | 2026-12-22 |
+| 결정 | [ADR 0002: git 작업 방식](decisions/0002-git-workflow.md) | APPROVED | 2026-12-22 |
+| 결정 | [ADR 0003: 에이전트 참조 문서 체계](decisions/0003-docs-structure.md) | APPROVED | 2026-12-22 |
