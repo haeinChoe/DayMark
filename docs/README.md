@@ -12,6 +12,7 @@
 | --- | --- | --- |
 | 모든 작업 | `CLAUDE.md`, 현재 Issue, 이 문서 | |
 | 제품 기능 (일기 생성, 화면, 사용자 메모) | [제품 개요](product/overview.md), [데이터 정직성](product/data-honesty.md) | 탐색 메모는 참고만 ([exploration/](product/exploration/)) |
+| 디자인 (화면, 흐름, 디자인 에이전트 팀) | [MVP 디자인 브리프](design/brief.md), [데이터 정직성](product/data-honesty.md) | [제품 개요](product/overview.md) |
 | 외부 소스 연동 | [제품 개요](product/overview.md)의 일기 소스, [데이터 정직성](product/data-honesty.md), [출시](product/release.md)의 심사 비용 | |
 | 플랫폼·프레임워크·기술 선택 | [ADR 0001](decisions/0001-platform-direction.md) | [ADR 목록](decisions/README.md) |
 | 출시 준비 (스토어, 테스터, 권한 심사) | [출시](product/release.md) | [ADR 0001](decisions/0001-platform-direction.md) |
@@ -38,6 +39,7 @@
 | 제품 | [제품 개요](product/overview.md) | APPROVED | 2026-12-22 |
 | 제품 | [데이터 정직성](product/data-honesty.md) | APPROVED | 2026-12-22 |
 | 제품 | [출시](product/release.md) | APPROVED | 2026-12-22 |
+| 디자인 | [MVP 디자인 브리프](design/brief.md) | APPROVED | 2026-12-22 |
 | 탐색 | [아침 브리핑과 넘김 경험 (2026-11-16)](product/exploration/2026-11-16-morning-briefing.md) | DRAFT | 2026-12-22 |
 | 탐색 | [조각에서 일기로 (2026-11-20)](product/exploration/2026-11-20-fragments-to-diary.md) | DRAFT | 2026-12-22 |
 | 결정 | [ADR 목록](decisions/README.md) | APPROVED | 2026-12-22 |
