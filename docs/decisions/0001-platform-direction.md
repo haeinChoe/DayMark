@@ -3,6 +3,7 @@
 > Status: APPROVED
 > Last reviewed: 2026-12-22
 > Origin: 컨셉 결정 대화(2026-12-22)
+> Partially superseded by: [ADR 0007](0007-react-native.md) — 결정의 프레임워크 항목 (React Native로 확정)
 
 - 결정일: 2026-12-22
 - 관련 Issue: 없음 (Issue 흐름 도입 전 결정)
