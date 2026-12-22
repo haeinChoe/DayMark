@@ -1,0 +1,57 @@
+name: 버그
+description: 의도와 다르게 동작하는 것
+title: "[버그] "
+labels: [bug]
+body:
+  - type: textarea
+    id: symptom
+    attributes:
+      label: 증상
+      description: 무엇이 어떻게 잘못됐나
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 재현 방법
+      value: "1. "
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 환경
+      description: 기기, OS, 앱 버전 등
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 조건
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: input
+    id: slug
+    attributes:
+      label: 브랜치 slug
+      description: "작업 브랜치 agent/{Issue 번호}-{slug} 에 쓰임. 소문자와 하이픈"
+      placeholder: fix-login-crash
+    validations:
+      required: true
+  - type: dropdown
+    id: agent_permission
+    attributes:
+      label: 에이전트 작업 범위
+      description: 선택한 범위만 허용. 어느 범위도 머지·force push는 포함하지 않음
+      options:
+        - 조사와 진단만 허용 — 파일 변경 금지
+        - 파일 수정과 검증까지 허용 — 커밋 금지
+        - 검증된 로컬 커밋까지 허용
+        - 검증된 로컬 커밋 및 push·PR 생성까지 허용 — 머지 금지
+    validations:
+      required: true
