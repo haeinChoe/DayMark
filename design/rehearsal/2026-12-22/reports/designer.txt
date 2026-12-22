@@ -1,0 +1,5 @@
+파일 (design/ 아래): flows/memo-capture-flow.md, flows/memo-capture-screens.md, flows/memo-capture-states.md, rationale/memo-capture.md
+1. '메모 남기기' 첫 단계(플로우, 화면 목록, 상태 매트릭스, 의도)를 DRAFT로 작성했고 시안은 만들지 않았습니다.
+2. `design/copy/` 문구표가 없어 화면 글자는 키와 뜻만 적었습니다. 시안 전에 문구표가 필요합니다.
+3. 승인 때 정할 것: 메모 수정·삭제, 사진만 있는 메모, 지난 날짜 메모, 날짜 경계, 글 길이, 사진 수, 그리고 오늘 0개를 '기록 없음'과 구분하는 해석.
+4. 저장소 루트 Glob은 역할 가드에 막혀 허용 경로만 검색했습니다. `docs/README.md` 문서 목록은 제 허용 경로 밖이라 고치지 않았으니, 필요하면 다른 역할이 반영해야 합니다.

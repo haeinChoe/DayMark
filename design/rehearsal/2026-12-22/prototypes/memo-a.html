@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>메모 남기기</title>
+<style>
+  body{margin:0;background:#e9e4dc;color:#2b2723;font:16px/1.6 sans-serif}
+  main{max-width:390px;margin:0 auto;padding:20px}
+  h1{font-size:20px} h2{font-size:16px;margin-top:28px}
+  textarea{width:100%;height:96px;box-sizing:border-box;font:inherit;padding:12px}
+  button{font:inherit;min-height:48px;padding:0 20px;background:#4c5a48;color:#fff;border:0;border-radius:8px}
+  li{margin:8px 0} .diary p{margin:6px 0} .src{font-size:14px;color:#5c554d}
+</style>
+</head>
+<body>
+<main>
+  <h1>12월 22일 화요일</h1>
+  <label for="memo">지금 메모</label>
+  <textarea id="memo"></textarea>
+  <button>남기기</button>
+
+  <h2>오늘 남긴 메모</h2>
+  <ul>
+    <li>07:10 일찍 일어남</li>
+    <li>12:40 민수랑 김치찌개</li>
+    <li>19:05 비 와서 버스 탐</li>
+  </ul>
+
+  <h2>오늘 일기</h2>
+  <div class="diary">
+    <p>일찍 일어나 개운하게 아침을 시작했다. <span class="src">07:10 메모</span></p>
+    <p>점심에는 민수와 김치찌개를 먹으며 오랜만에 크게 웃었다. <span class="src">12:40 메모</span></p>
+    <p>저녁에는 비가 와서 버스를 탔다. <span class="src">19:05 메모</span></p>
+  </div>
+
+  <h2>지난 날</h2>
+  <ul>
+    <li>12월 21일: 기록 없음 (연결 안 됨)</li>
+    <li>12월 20일: 기록 없음</li>
+  </ul>
+</main>
+</body>
+</html>
