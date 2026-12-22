@@ -44,7 +44,7 @@
 | 디자인 | [MVP 디자인 브리프](design/brief.md) | APPROVED | 2026-12-22 |
 | 탐색 | [아침 브리핑과 넘김 경험 (2026-11-16)](product/exploration/2026-11-16-morning-briefing.md) | DRAFT | 2026-12-22 |
 | 탐색 | [조각에서 일기로 (2026-11-20)](product/exploration/2026-11-20-fragments-to-diary.md) | DRAFT | 2026-12-22 |
-| 디자인 | [디자인 에이전트 팀](design/team.md) | DRAFT | 2026-12-22 |
+| 디자인 | [디자인 에이전트 팀](design/team.md) | DRAFT | 2026-12-23 |
 | 디자인 산출물 | [사용자 불만과 기대 조사](../design/research/insights.md) | DRAFT | 2026-12-22 |
 | 디자인 산출물 | [무드보드 후보](../design/research/moodboard.md) | DRAFT | 2026-12-22 |
 | 디자인 산출물 | [유저 플로우](../design/flows/flow.md) | DRAFT | 2026-12-22 |
