@@ -41,7 +41,7 @@
 | 제품 | [데이터 정직성](product/data-honesty.md) | APPROVED | 2026-12-22 |
 | 제품 | [MVP 요구사항 명세서](product/requirements.md) | DRAFT | 2026-12-23 |
 | 제품 | [출시](product/release.md) | APPROVED | 2026-12-22 |
-| 디자인 | [MVP 디자인 브리프](design/brief.md) | APPROVED | 2026-12-22 |
+| 디자인 | [MVP 디자인 브리프](design/brief.md) | APPROVED | 2026-12-23 |
 | 탐색 | [아침 브리핑과 넘김 경험 (2026-11-16)](product/exploration/2026-11-16-morning-briefing.md) | DRAFT | 2026-12-22 |
 | 탐색 | [조각에서 일기로 (2026-11-20)](product/exploration/2026-11-20-fragments-to-diary.md) | DRAFT | 2026-12-22 |
 | 디자인 | [디자인 에이전트 팀](design/team.md) | DRAFT | 2026-12-22 |
