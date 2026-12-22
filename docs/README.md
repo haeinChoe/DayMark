@@ -14,7 +14,7 @@
 | 제품 기능 (일기 생성, 화면, 사용자 메모) | [제품 개요](product/overview.md), [데이터 정직성](product/data-honesty.md) | 탐색 메모는 참고만 ([exploration/](product/exploration/)) |
 | 디자인 (화면, 흐름, 디자인 에이전트 팀) | [MVP 디자인 브리프](design/brief.md), [데이터 정직성](product/data-honesty.md) | [제품 개요](product/overview.md) |
 | 외부 소스 연동 | [제품 개요](product/overview.md)의 일기 소스, [데이터 정직성](product/data-honesty.md), [출시](product/release.md)의 심사 비용 | |
-| 플랫폼·프레임워크·기술 선택 | [ADR 0001](decisions/0001-platform-direction.md), [ADR 0007](decisions/0007-react-native.md) | [ADR 목록](decisions/README.md) |
+| 플랫폼·프레임워크·기술 선택 | [ADR 0001](decisions/0001-platform-direction.md), [ADR 0007](decisions/0007-react-native.md), [ADR 0008](decisions/0008-expo.md) | [ADR 목록](decisions/README.md) |
 | 출시 준비 (스토어, 테스터, 권한 심사) | [출시](product/release.md) | [ADR 0001](decisions/0001-platform-direction.md) |
 | Issue·브랜치·커밋·PR | dev-flow 스킬, [ADR 0002](decisions/0002-git-workflow.md), [ADR 0004](decisions/0004-no-squash-merge.md) | |
 | 문서 추가·수정, 결정 기록 | 이 문서, [ADR 0003](decisions/0003-docs-structure.md), [ADR 0005](decisions/0005-adr-scope-and-partial-supersede.md) | [ADR 목록](decisions/README.md), [ADR 템플릿](decisions/template.md) |
@@ -52,3 +52,4 @@
 | 결정 | [ADR 0005: ADR 단위와 부분 대체](decisions/0005-adr-scope-and-partial-supersede.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0006: 저장소 도구 스크립트 TypeScript](decisions/0006-tooling-typescript.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0007: 앱 프레임워크 React Native](decisions/0007-react-native.md) | APPROVED | 2026-12-22 |
+| 결정 | [ADR 0008: React Native 개발 방식 Expo](decisions/0008-expo.md) | APPROVED | 2026-12-22 |
