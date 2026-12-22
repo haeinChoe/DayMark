@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decide, type HookInput } from './role-guard.ts';
 
@@ -106,14 +106,48 @@ test('심볼릭 링크로 허용 폴더를 우회하지 못함, 보호 경로는
   }
 });
 
-test('훅으로 실행: 허용은 종료 코드 0, 거부는 2와 이유, 입력이 깨지면 2', () => {
-  const run = (role: string, stdin: string) =>
-    spawnSync(process.execPath, [GUARD, role], { input: stdin, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: repo } });
-  const ok = run('reviewer', JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'docs/design/brief.md') }, cwd: repo }));
-  assert.equal(ok.status, 0, ok.stderr);
-  const no = run('reviewer', JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'design/rationale/a.md') }, cwd: repo }));
-  assert.equal(no.status, 2);
-  assert.match(no.stderr, /역할 가드: reviewer 역할이 읽을 수 없는 파일: design\/rationale\/a\.md/);
-  const bad = run('reviewer', '{깨진 JSON');
-  assert.equal(bad.status, 2);
+test('훅으로 실행: 허용은 종료 코드 0, 거부는 2와 이유, 입력이 깨지면 2. 판정마다 행동 기록을 남김', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'role-guard-log-'));
+  const log = join(dir, 'guard.jsonl');
+  try {
+    const run = (role: string, stdin: string) =>
+      spawnSync(process.execPath, [GUARD, role], { input: stdin, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: repo, DM_GUARD_LOG: log } });
+    const ok = run('reviewer', JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'docs/design/brief.md') }, cwd: repo, agent_type: 'reviewer', agent_id: 'a1' }));
+    assert.equal(ok.status, 0, ok.stderr);
+    const no = run('reviewer', JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'design/rationale/a.md') }, cwd: repo }));
+    assert.equal(no.status, 2);
+    assert.match(no.stderr, /역할 가드: reviewer 역할이 읽을 수 없는 파일: design\/rationale\/a\.md/);
+    const web = run('researcher', JSON.stringify({ tool_name: 'WebSearch', tool_input: { query: 'diary app reviews' }, cwd: repo }));
+    assert.equal(web.status, 0, web.stderr);
+    const bad = run('reviewer', '{깨진 JSON');
+    assert.equal(bad.status, 2);
+
+    const entries = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.equal(entries.length, 3, '입력이 깨진 호출은 판정 전에 거부되어 기록 없음');
+    assert.deepEqual(
+      entries.map((e) => [e.role, e.tool, e.decision]),
+      [['reviewer', 'Read', 'allow'], ['reviewer', 'Read', 'deny'], ['researcher', 'WebSearch', 'allow']],
+    );
+    assert.equal(entries[0].agent_id, 'a1');
+    assert.equal(entries[0].target, join(repo, 'docs/design/brief.md'));
+    assert.match(entries[1].reason, /design\/rationale\/a\.md/);
+    assert.equal(entries[2].target, 'diary app reviews');
+
+    const off = spawnSync(process.execPath, [GUARD, 'reviewer'], {
+      input: JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'docs/design/brief.md') }, cwd: repo }),
+      encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: repo, DM_GUARD_LOG: 'off' },
+    });
+    assert.equal(off.status, 0);
+    assert.equal(readFileSync(log, 'utf8').trim().split('\n').length, 3, 'off 면 기록하지 않음');
+
+    writeFileSync(join(dir, 'afile'), '');
+    const unwritable = spawnSync(process.execPath, [GUARD, 'reviewer'], {
+      input: JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'design/rationale/a.md') }, cwd: repo }),
+      encoding: 'utf8', timeout: 10000,
+      env: { ...process.env, CLAUDE_PROJECT_DIR: repo, DM_GUARD_LOG: join(dir, 'afile', 'x.jsonl') },
+    });
+    assert.equal(unwritable.status, 2, '기록에 실패해도 판정은 그대로');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

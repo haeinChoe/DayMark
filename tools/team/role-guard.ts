@@ -3,7 +3,7 @@
 // 허용이면 종료 코드 0, 거부면 이유를 stderr에 쓰고 종료 코드 2 (Claude Code가 도구 호출을 막음).
 // 판정할 수 없으면 거부한다 (fail closed).
 
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirFullyAllowed, loadRole, matchesAny, type Role } from './roles.ts';
@@ -110,6 +110,44 @@ export function decide(root: string, roleName: string, input: HookInput): Decisi
   }
 }
 
+// 행동 기록: 판정 하나를 JSON 한 줄로 남긴다. 에이전트가 실제로 무엇을 읽고 쓰려 했는지 보려는 것.
+// 기본 위치는 .claude/logs/role-guard.jsonl (git에 올리지 않음. 역할은 .claude를 읽지 못함).
+// DM_GUARD_LOG 로 위치를 바꾸고, off 면 남기지 않는다. 기록에 실패해도 판정은 바뀌지 않는다.
+export const DEFAULT_LOG = '.claude/logs/role-guard.jsonl';
+
+export function describeTarget(input: HookInput): string {
+  const ti = input.tool_input ?? {};
+  for (const key of ['file_path', 'notebook_path', 'url', 'query']) {
+    const v = str(ti[key]);
+    if (v) return v;
+  }
+  const path = str(ti.path);
+  const pattern = str(ti.pattern) ?? str(ti.glob);
+  return [path ?? '(path 없음)', pattern].filter(Boolean).join(' ');
+}
+
+function writeLog(root: string, roleName: string, input: HookInput & { agent_id?: string }, d: Decision): void {
+  const target = process.env.DM_GUARD_LOG;
+  if (target === 'off') return;
+  const file = target || join(root, DEFAULT_LOG);
+  const entry = {
+    ts: new Date().toISOString(),
+    role: roleName,
+    agent_type: input.agent_type ?? null,
+    agent_id: input.agent_id ?? null,
+    tool: input.tool_name ?? null,
+    target: describeTarget(input),
+    decision: d.allow ? 'allow' : 'deny',
+    reason: d.allow ? null : d.reason,
+  };
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    appendFileSync(file, `${JSON.stringify(entry)}\n`);
+  } catch {
+    // 기록은 관찰용이다. 실패해도 판정을 바꾸지 않는다.
+  }
+}
+
 function main(): void {
   const roleName = process.argv[2] ?? '';
   let input: HookInput;
@@ -121,6 +159,7 @@ function main(): void {
   }
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
   const d = decide(root, roleName, input);
+  writeLog(root, roleName, input, d);
   if (d.allow) process.exit(0);
   process.stderr.write(`역할 가드: ${d.reason}\n`);
   process.exit(2);
