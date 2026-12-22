@@ -16,7 +16,7 @@ ADR 하나에는 결정 하나만 담는다. 결정이 바뀌면 기존 ADR의 �
 
 | 작업 | 읽을 ADR |
 | --- | --- |
-| 플랫폼·프레임워크·기술 스택 선택, iOS 관련 판단 | [0001](0001-platform-direction.md), [0007](0007-react-native.md) |
+| 플랫폼·프레임워크·기술 스택 선택, iOS 관련 판단 | [0001](0001-platform-direction.md), [0007](0007-react-native.md), [0008](0008-expo.md) |
 | Issue·브랜치·커밋·PR, 저장소 설정 | [0002](0002-git-workflow.md), [0004](0004-no-squash-merge.md) (세부 규칙은 dev-flow 스킬) |
 | 문서 추가·수정, 결정 기록 | [0003](0003-docs-structure.md), [0005](0005-adr-scope-and-partial-supersede.md) |
 | 저장소 도구 스크립트 (`tools/`) | [0006](0006-tooling-typescript.md) |
@@ -32,3 +32,4 @@ ADR 하나에는 결정 하나만 담는다. 결정이 바뀌면 기존 ADR의 �
 | [0005](0005-adr-scope-and-partial-supersede.md) | ADR 단위와 부분 대체 | APPROVED | 2026-12-22 |
 | [0006](0006-tooling-typescript.md) | 저장소 도구 스크립트: TypeScript | APPROVED | 2026-12-22 |
 | [0007](0007-react-native.md) | 앱 프레임워크: React Native | APPROVED | 2026-12-22 |
+| [0008](0008-expo.md) | React Native 개발 방식: Expo | APPROVED | 2026-12-22 |
