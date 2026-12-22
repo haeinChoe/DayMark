@@ -47,7 +47,7 @@
 | 디자인 | [디자인 에이전트 팀](design/team.md) | DRAFT | 2026-12-22 |
 | 디자인 산출물 | [사용자 불만과 기대 조사](../design/research/insights.md) | DRAFT | 2026-12-22 |
 | 디자인 산출물 | [무드보드 후보](../design/research/moodboard.md) | DRAFT | 2026-12-22 |
-| 디자인 산출물 | [종이 다이어리 형식 조사](../design/research/diary-formats.md) | DRAFT | 2026-12-22 |
+| 디자인 산출물 | [종이 다이어리 형식 조사](../design/research/diary-formats.md) | DRAFT | 2026-12-23 |
 | 디자인 산출물 | [유저 플로우](../design/flows/flow.md) | DRAFT | 2026-12-23 |
 | 디자인 산출물 | [화면 목록](../design/flows/screens.md) | DRAFT | 2026-12-23 |
 | 디자인 산출물 | [상태 매트릭스](../design/flows/states.md) | DRAFT | 2026-12-23 |
