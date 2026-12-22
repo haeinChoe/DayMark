@@ -1,0 +1,12 @@
+{
+  "name": "daymark",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"tools/**/*.test.ts\"",
+    "check:roles": "node tools/team/check-roles.ts"
+  }
+}
