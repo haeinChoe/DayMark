@@ -40,14 +40,19 @@ function realpathNearest(abs: string): string {
   return join(realpathSync(cur), ...rest);
 }
 
-// 저장소 루트 기준 상대 경로. 루트 밖이면 null.
+// Issue 워크트리(.worktrees/<이름>/) 안의 경로는 그 워크트리 기준으로 바꾼다.
+// 메인 폴더에서 시작한 세션은 워크트리에서 일해도 루트가 메인 폴더로 남기 때문이다 (Issue #15).
+// 바꾼 경로에도 같은 규칙이 적용되므로 금지 경로는 워크트리 안에서도 막힌다.
+const WORKTREE_PREFIX = /^\.worktrees\/[^/]+(?:\/|$)/;
+
+// 저장소(또는 그 안의 워크트리) 루트 기준 상대 경로. 저장소 밖이면 null.
 export function toRepoPath(root: string, cwd: string, p: string): string | null {
   const realRoot = realpathSync(root);
   const real = realpathNearest(resolve(cwd, p));
   const rel = relative(realRoot, real);
   if (rel === '') return '';
   if (rel.startsWith('..') || isAbsolute(rel)) return null;
-  return rel.split(sep).join('/');
+  return rel.split(sep).join('/').replace(WORKTREE_PREFIX, '');
 }
 
 function isProtected(rel: string): boolean {

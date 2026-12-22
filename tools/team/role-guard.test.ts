@@ -44,6 +44,35 @@ test('상대 경로는 cwd 기준으로 풀고, 상위 경로로 빠져나가면
   assert.ok(!allowed(call('reviewer', 'Read', {})), 'file_path가 없으면 거부');
 });
 
+test('메인 폴더에서 시작한 세션: 워크트리 안의 경로도 같은 규칙으로 판정 (Issue #15)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'dm-guard-wt-'));
+  try {
+    cpSync(join(repo, '.claude/agents'), join(root, '.claude/agents'), { recursive: true });
+    const wt = join(root, '.worktrees/agent-1-x');
+    mkdirSync(join(wt, 'design/rationale'), { recursive: true });
+    mkdirSync(join(wt, 'design/flows'), { recursive: true });
+    symlinkSync(join(wt, 'design/rationale'), join(wt, 'design/flows/link'));
+    // 세션이 메인 폴더에 있을 때와 워크트리로 옮겼을 때 모두 확인
+    for (const cwd of [root, wt]) {
+      const run = (role: string, tool: string, ti: Record<string, unknown>) =>
+        decide(root, role, { tool_name: tool, tool_input: ti, cwd }).allow;
+      assert.ok(run('reviewer', 'Read', { file_path: join(wt, 'docs/design/brief.md') }));
+      assert.ok(run('reviewer', 'Grep', { pattern: 'x', path: join(wt, 'design/flows') }));
+      assert.ok(run('reviewer', 'Write', { file_path: join(wt, 'design/reviews/r1.md') }));
+      assert.ok(!run('reviewer', 'Read', { file_path: join(wt, 'design/rationale/why.md') }), '설계 의도');
+      assert.ok(!run('reviewer', 'Read', { file_path: join(wt, 'design/flows/link/why.md') }), '심볼릭 링크 우회');
+      assert.ok(!run('reviewer', 'Read', { file_path: `${wt}/design/flows/../rationale/why.md` }), '상위 경로 우회');
+      assert.ok(!run('reviewer', 'Write', { file_path: join(wt, 'design/flows/a.md') }), '남의 산출물');
+      assert.ok(!run('designer', 'Write', { file_path: join(wt, '.claude/agents/designer.md') }), '역할 정의');
+      assert.ok(!run('designer', 'Write', { file_path: join(wt, 'tools/team/role-guard.ts') }), '강제 장치');
+      for (const p of [wt, join(root, '.worktrees')]) assert.ok(!run('designer', 'Grep', { pattern: 'x', path: p }), '워크트리 전체 검색');
+    }
+    assert.ok(decide(root, 'reviewer', { tool_name: 'Read', tool_input: { file_path: 'docs/design/brief.md' }, cwd: wt }).allow, '워크트리 cwd 기준 상대 경로');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('쓰기는 자기 산출물 폴더에만', () => {
   assert.ok(allowed(call('reviewer', 'Write', { file_path: join(repo, 'design/reviews/r1.md') })));
   assert.ok(!allowed(call('reviewer', 'Write', { file_path: join(repo, 'design/flows/a.md') })));
