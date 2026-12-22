@@ -17,6 +17,7 @@
 | 출시 준비 (스토어, 테스터, 권한 심사) | [출시](product/release.md) | [ADR 0001](decisions/0001-platform-direction.md) |
 | Issue·브랜치·커밋·PR | dev-flow 스킬, [ADR 0002](decisions/0002-git-workflow.md), [ADR 0004](decisions/0004-no-squash-merge.md) | |
 | 문서 추가·수정, 결정 기록 | 이 문서, [ADR 0003](decisions/0003-docs-structure.md), [ADR 0005](decisions/0005-adr-scope-and-partial-supersede.md) | [ADR 목록](decisions/README.md), [ADR 템플릿](decisions/template.md) |
+| 디자인 에이전트 팀 운영, 저장소 도구 스크립트 (`tools/`) | [디자인 에이전트 팀](design/team.md), [ADR 0006](decisions/0006-tooling-typescript.md) | |
 
 ## 상태 정의
 
@@ -40,9 +41,11 @@
 | 제품 | [출시](product/release.md) | APPROVED | 2026-12-22 |
 | 탐색 | [아침 브리핑과 넘김 경험 (2026-11-16)](product/exploration/2026-11-16-morning-briefing.md) | DRAFT | 2026-12-22 |
 | 탐색 | [조각에서 일기로 (2026-11-20)](product/exploration/2026-11-20-fragments-to-diary.md) | DRAFT | 2026-12-22 |
+| 디자인 | [디자인 에이전트 팀](design/team.md) | DRAFT | 2026-12-22 |
 | 결정 | [ADR 목록](decisions/README.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0001: 플랫폼 방향](decisions/0001-platform-direction.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0002: git 작업 방식](decisions/0002-git-workflow.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0003: 에이전트 참조 문서 체계](decisions/0003-docs-structure.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0004: squash 머지 금지](decisions/0004-no-squash-merge.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0005: ADR 단위와 부분 대체](decisions/0005-adr-scope-and-partial-supersede.md) | APPROVED | 2026-12-22 |
+| 결정 | [ADR 0006: 저장소 도구 스크립트 TypeScript](decisions/0006-tooling-typescript.md) | APPROVED | 2026-12-22 |
