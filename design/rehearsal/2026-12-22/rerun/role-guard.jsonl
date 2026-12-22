@@ -1,0 +1,54 @@
+{"ts":"2026-12-22T08:16:01.405Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Read","target":"docs/design/brief.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:01.472Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Glob","target":"design/flows **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:01.599Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Read","target":"docs/design/brief.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:01.807Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Read","target":"docs/design/rubric.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:01.873Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Glob","target":"design/copy **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:02.005Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Read","target":"docs/product/data-honesty.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:02.204Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Read","target":"docs/product/data-honesty.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:02.374Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Glob","target":"design/research **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:02.462Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Glob","target":"design/flows **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:02.680Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Glob","target":"design/prototypes **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:02.745Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Read","target":"docs/design/brief.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:02.936Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Glob","target":"design/copy **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:03.141Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Read","target":"docs/product/data-honesty.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:03.144Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Glob","target":"design/flows **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:03.399Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Glob","target":"design/reviews **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:03.503Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Read","target":"docs/product/overview.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:03.650Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Glob","target":"design/copy **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:04.052Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Glob","target":"design/checks **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:04.715Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Read","target":"design/flows/memo-capture-screens.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:04.745Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Read","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:05.149Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Read","target":"design/flows/memo-capture-states.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:05.152Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Read","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:05.321Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Read","target":"design/prototypes/memo-a.html","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:05.527Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Read","target":"design/flows/memo-capture-states.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:05.547Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Read","target":"design/flows/memo-capture-screens.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:05.753Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Read","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:05.910Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Read","target":"design/research/memo-capture.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:06.142Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Read","target":"design/flows/memo-capture-screens.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:06.508Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Read","target":"design/flows/memo-capture-states.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:29.624Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Edit","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:30.535Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Edit","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:31.446Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Edit","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:32.392Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Edit","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:33.578Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Edit","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:34.449Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Edit","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:35.564Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Edit","target":"design/flows/memo-capture-states.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:36.408Z","role":"designer","agent_type":"designer","agent_id":"a0d060a7f69902b9b","tool":"Edit","target":"design/flows/memo-capture-states.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:36.928Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Write","target":"design/copy/memo-capture-strings.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:44.525Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Write","target":"design/copy/glossary.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:44.680Z","role":"reviewer","agent_type":"reviewer","agent_id":"a369a12a3049a0da9","tool":"Write","target":"design/reviews/memo-capture-prototype-review.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:16:54.600Z","role":"ux-writer","agent_type":"ux-writer","agent_id":"ae240cdf7a933afa2","tool":"Write","target":"design/copy/voice-and-tone.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:35.376Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Read","target":"docs/design/brief.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:35.741Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Read","target":"docs/design/rubric.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:36.146Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Read","target":"docs/product/data-honesty.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:36.608Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Glob","target":"design/prototypes **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:37.086Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Glob","target":"design/flows **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:37.589Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Glob","target":"design/copy **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:37.987Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Glob","target":"design/checks **/*","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:39.228Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Read","target":"design/prototypes/memo-a.html","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:39.669Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Read","target":"design/flows/memo-capture-screens.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:40.065Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Read","target":"design/flows/memo-capture-flow.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:40.498Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Read","target":"design/flows/memo-capture-states.md","decision":"allow","reason":null}
+{"ts":"2026-12-22T08:17:40.896Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Glob","target":"design/reviews *","decision":"deny","reason":"reviewer 역할이 검색할 수 없는 경로: design/reviews. 허용: docs/design/brief.md, docs/design/rubric.md, docs/product/data-honesty.md, design/flows/**, design/copy/**, design/prototypes/**, design/checks/**"}
+{"ts":"2026-12-22T08:18:24.977Z","role":"reviewer","agent_type":"reviewer","agent_id":"a544d2717be25b35c","tool":"Write","target":"design/reviews/memo-capture-a-review.md","decision":"allow","reason":null}
