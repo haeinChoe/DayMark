@@ -3,6 +3,7 @@
 > Status: APPROVED
 > Last reviewed: 2026-12-22
 > Origin: Issue #1, guardbench 저장소들의 문서 체계
+> Partially superseded by: [ADR 0005](0005-adr-scope-and-partial-supersede.md) — 결정이 바뀔 때의 처리 (ADR 단위, 부분 대체)
 
 - 결정일: 2026-12-22
 - 관련 Issue: #1
