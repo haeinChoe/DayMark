@@ -8,7 +8,8 @@ hooks:
     - matcher: "*"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/tools/team/role-guard.ts" reviewer || exit 2
+          command: timeout -k 2 10 node "$CLAUDE_PROJECT_DIR/tools/team/role-guard.ts" reviewer || exit 2
+          timeout: 30
 dm_reads:
   - docs/design/brief.md
   - docs/design/rubric.md

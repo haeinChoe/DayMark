@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -187,5 +187,38 @@ test('훅 명령: node가 없거나 가드를 실행하지 못하면 종료 코�
     }
   } finally {
     rmSync(empty, { recursive: true, force: true });
+  }
+});
+
+test('훅 명령: 가드가 멈추면 셸 timeout 이 끊고 종료 코드 2로 막음 (Claude Code 시간 제한보다 먼저)', async () => {
+  // 동기 코드에서 멈춘 가드. 가드 안의 타이머로는 끊을 수 없는 경우.
+  const hung = mkdtempSync(join(tmpdir(), 'role-guard-hung-'));
+  mkdirSync(join(hung, 'tools/team'), { recursive: true });
+  writeFileSync(join(hung, 'tools/team/role-guard.ts'), 'process.on("SIGTERM", () => {});\nwhile (true) {}\n');
+  const input = JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'docs/design/brief.md') }, cwd: repo });
+  const runAsync = (role: string) => new Promise<{ role: string; code: number | null; ms: number }>((done) => {
+    const started = Date.now();
+    // 자기 프로세스 그룹으로 띄워, 안전 장치가 셸 아래의 멈춘 node까지 한꺼번에 끊을 수 있게 한다.
+    const child = spawn('/bin/sh', ['-c', hookCommand(role)], {
+      detached: true, stdio: ['pipe', 'ignore', 'ignore'],
+      env: { PATH: `${nodeDir}:/usr/bin:/bin`, CLAUDE_PROJECT_DIR: hung },
+    });
+    // 셸 timeout 이 없으면 끝나지 않으므로, 테스트가 멈추지 않게 25초에 그룹 전체를 끊고 실패로 기록한다.
+    const safety = setTimeout(() => { try { process.kill(-child.pid!, 'SIGKILL'); } catch {} }, 25000);
+    child.on('exit', (code) => {
+      clearTimeout(safety);
+      try { process.kill(-child.pid!, 'SIGKILL'); } catch {} // 남은 자식 정리
+      done({ role, code, ms: Date.now() - started });
+    });
+    child.stdin.end(input);
+  });
+  try {
+    const results = await Promise.all(ROLES.map(runAsync));
+    for (const r of results) {
+      assert.equal(r.code, 2, `${r.role}: 멈춘 가드의 종료 코드 ${r.code}`);
+      assert.ok(r.ms < 20000, `${r.role}: ${r.ms}ms. 훅 timeout: 30초 안에 끝나야 함`);
+    }
+  } finally {
+    rmSync(hung, { recursive: true, force: true });
   }
 });

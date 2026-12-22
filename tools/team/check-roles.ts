@@ -45,12 +45,22 @@ export function checkRoleText(fileName: string, text: string): string[] {
 
   // Claude Code 훅은 종료 코드 2일 때만 도구 호출을 막는다. node가 없거나 실행에 실패하면(1, 127 등)
   // 호출이 그대로 진행되므로, 명령 끝의 `|| exit 2` 로 어떤 실패든 막히게 한다.
-  const guard = new RegExp(`role-guard\\.ts"?\\s+${stem}\\s*(\\|\\|\\s*exit\\s+2)?\\s*$`, 'm');
+  // 훅이 Claude Code의 시간 제한(timeout:)을 넘겨도 호출이 그대로 진행된다 (실제 세션에서 확인).
+  // 그래서 셸 timeout 으로 그보다 먼저 끊고, 끊기면 `|| exit 2` 로 막는다.
+  const guard = new RegExp(`^\\s*command:\\s*(timeout\\s+-k\\s+(\\d+)\\s+(\\d+)\\s+)?node\\s+"?\\$CLAUDE_PROJECT_DIR/tools/team/role-guard\\.ts"?\\s+${stem}\\s*(\\|\\|\\s*exit\\s+2)?\\s*$`, 'm');
   if (!/^hooks:\s*$/m.test(role.frontmatterText) || !/PreToolUse:/.test(role.frontmatterText)) add('역할 전용 PreToolUse 훅이 없음');
   else {
     const m = guard.exec(role.frontmatterText);
     if (!m) add(`훅이 role-guard.ts ${stem} 를 실행하지 않음`);
-    else if (!m[1]) add('훅 명령 끝에 `|| exit 2` 가 없음. 가드가 실행되지 못하면 도구 호출이 그대로 진행됨');
+    else {
+      if (!m[4]) add('훅 명령 끝에 `|| exit 2` 가 없음. 가드가 실행되지 못하면 도구 호출이 그대로 진행됨');
+      if (!m[1]) add('훅 명령이 `timeout -k <초> <초>` 로 감싸여 있지 않음. 가드가 멈추면 Claude Code 시간 제한에 걸려 도구 호출이 그대로 진행됨');
+      else {
+        const limit = /^\s*timeout:\s*(\d+)\s*$/m.exec(role.frontmatterText);
+        const shell = Number(m[2]) + Number(m[3]);
+        if (!limit || Number(limit[1]) < shell + 10) add(`훅의 timeout: 초가 없거나 셸 timeout(${shell}초)보다 10초 이상 길지 않음`);
+      }
+    }
     if (!/matcher:\s*["']\*["']/.test(role.frontmatterText)) add('훅 matcher가 모든 도구("*")가 아님');
   }
 
