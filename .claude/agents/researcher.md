@@ -8,7 +8,7 @@ hooks:
     - matcher: "*"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/tools/team/role-guard.ts" researcher
+          command: node "$CLAUDE_PROJECT_DIR/tools/team/role-guard.ts" researcher || exit 2
 dm_reads:
   - docs/design/brief.md
   - docs/product/overview.md

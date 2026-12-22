@@ -16,7 +16,7 @@ hooks:
     - matcher: "*"
       hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/tools/team/role-guard.ts" sample
+          command: node "$CLAUDE_PROJECT_DIR/tools/team/role-guard.ts" sample || exit 2
 dm_reads:
   - docs/design/brief.md
   - design/flows/**
@@ -59,6 +59,7 @@ test('모델, 도구, 훅 설정이 어긋나면 실패', () => {
   has(swap('tools: Read, Write', 'tools: Read, Bash'), /허용하지 않는 도구: Bash/);
   has(swap('tools: Read, Write\n', ''), /tools 허용 목록이 없음/);
   has(swap('role-guard.ts" sample', 'role-guard.ts" other'), /role-guard\.ts sample/);
+  has(swap(' || exit 2', ''), /\|\| exit 2/);
   has(swap('matcher: "*"', 'matcher: "Read"'), /matcher/);
   has(swap('hooks:\n', 'nohooks:\n'), /PreToolUse 훅이 없음/);
   has(swap('model: sonnet', 'model: sonnet\npermissionMode: plan'), /permissionMode/);

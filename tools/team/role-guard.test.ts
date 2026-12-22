@@ -151,3 +151,41 @@ test('훅으로 실행: 허용은 종료 코드 0, 거부는 2와 이유, 입력
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// 역할 파일에 적힌 훅 명령을 Claude Code처럼 셸로 그대로 실행한다.
+function hookCommand(role: string): string {
+  const text = readFileSync(join(repo, '.claude/agents', `${role}.md`), 'utf8');
+  const m = /^\s+command:\s+(.*)$/m.exec(text);
+  assert.ok(m, `${role}: 훅 명령을 찾지 못함`);
+  return m[1];
+}
+const ROLES = ['researcher', 'designer', 'ux-writer', 'reviewer'];
+const nodeDir = dirname(process.execPath);
+
+test('훅 명령: 가드가 정상이면 허용과 거부를 그대로 전달', () => {
+  for (const role of ROLES) {
+    const run = (file: string) => spawnSync('/bin/sh', ['-c', hookCommand(role)], {
+      input: JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, file) }, cwd: repo }),
+      encoding: 'utf8', env: { PATH: `${nodeDir}:/usr/bin:/bin`, CLAUDE_PROJECT_DIR: repo, DM_GUARD_LOG: 'off' },
+    });
+    const ok = run('docs/design/brief.md');
+    assert.equal(ok.status, 0, `${role}: ${ok.stderr}`);
+    const no = run('.claude/agents/reviewer.md');
+    assert.equal(no.status, 2, `${role}: 역할 파일은 어떤 역할도 못 읽음`);
+  }
+});
+
+test('훅 명령: node가 없거나 가드를 실행하지 못하면 종료 코드 2로 막음 (fail closed)', () => {
+  const input = JSON.stringify({ tool_name: 'Read', tool_input: { file_path: join(repo, 'docs/design/brief.md') }, cwd: repo });
+  const empty = mkdtempSync(join(tmpdir(), 'role-guard-empty-'));
+  try {
+    for (const role of ROLES) {
+      const noNode = spawnSync('/bin/sh', ['-c', hookCommand(role)], { input, encoding: 'utf8', env: { PATH: '/nonexistent', CLAUDE_PROJECT_DIR: repo } });
+      assert.equal(noNode.status, 2, `${role}: node가 없을 때 ${noNode.status}`);
+      const noScript = spawnSync('/bin/sh', ['-c', hookCommand(role)], { input, encoding: 'utf8', env: { PATH: `${nodeDir}:/usr/bin:/bin`, CLAUDE_PROJECT_DIR: empty } });
+      assert.equal(noScript.status, 2, `${role}: 가드 스크립트가 없을 때 ${noScript.status}`);
+    }
+  } finally {
+    rmSync(empty, { recursive: true, force: true });
+  }
+});

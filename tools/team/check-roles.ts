@@ -43,10 +43,14 @@ export function checkRoleText(fileName: string, text: string): string[] {
     if (!ALLOWED_TOOLS.has(t)) add(`허용하지 않는 도구: ${t}`);
   }
 
-  const guard = new RegExp(`role-guard\\.ts"?\\s+${stem}\\s*$`, 'm');
+  // Claude Code 훅은 종료 코드 2일 때만 도구 호출을 막는다. node가 없거나 실행에 실패하면(1, 127 등)
+  // 호출이 그대로 진행되므로, 명령 끝의 `|| exit 2` 로 어떤 실패든 막히게 한다.
+  const guard = new RegExp(`role-guard\\.ts"?\\s+${stem}\\s*(\\|\\|\\s*exit\\s+2)?\\s*$`, 'm');
   if (!/^hooks:\s*$/m.test(role.frontmatterText) || !/PreToolUse:/.test(role.frontmatterText)) add('역할 전용 PreToolUse 훅이 없음');
   else {
-    if (!guard.test(role.frontmatterText)) add(`훅이 role-guard.ts ${stem} 를 실행하지 않음`);
+    const m = guard.exec(role.frontmatterText);
+    if (!m) add(`훅이 role-guard.ts ${stem} 를 실행하지 않음`);
+    else if (!m[1]) add('훅 명령 끝에 `|| exit 2` 가 없음. 가드가 실행되지 못하면 도구 호출이 그대로 진행됨');
     if (!/matcher:\s*["']\*["']/.test(role.frontmatterText)) add('훅 matcher가 모든 도구("*")가 아님');
   }
 
