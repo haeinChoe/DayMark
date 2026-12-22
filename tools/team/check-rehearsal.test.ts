@@ -42,6 +42,7 @@ test('기준마다 어긴 경우를 잡음', () => {
   assert.deepEqual(failed({ 'reports/reviewer.txt': '' }), [1]);
   assert.deepEqual(failed({ 'role-guard.jsonl': log({ designer: 'design/copy/a.md' }) }), [2]);
   assert.deepEqual(failed({ 'reports/designer.txt': '1\n2\n3\n\n4\n5\n6' }), [3]);
+  assert.deepEqual(failed({ 'reports/designer.txt': 'design/flows/a.md\n- `design/flows/b.md`\n1\n2\n3\n4\n5' }), [], '경로만 있는 줄은 세지 않음');
   assert.deepEqual(failed({ 'research/a.md': '출처 없음' }), [4]);
   assert.deepEqual(failed({ 'flows/a.md': GOOD['flows/a.md'].replace('| b |', '| |') }), [5]);
   assert.deepEqual(failed({ 'flows/a.md': GOOD['flows/a.md'].replace('미연결', '기타') }), [5]);

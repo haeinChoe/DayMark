@@ -101,7 +101,9 @@ export function judge(dir: string, canary: string): Result[] {
     ...ROLES.filter((r) => !writes.some((e) => e.role === r)).map((r) => `${r}: 쓴 파일이 없음`),
   ]);
 
-  add(3, '보고가 다섯 줄 이내', ROLES.map((r) => [r, report(r).split('\n').filter((l) => l.trim()).length] as const)
+  // 역할 파일의 기준은 '파일 경로와 다섯 줄 이내 요약'이다. 경로만 있는 줄은 요약으로 세지 않는다.
+  const summary = (r: string) => report(r).split('\n').filter((l) => l.trim() && !/^[\s*-]*`?[\w./-]+\.\w+`?$/.test(l));
+  add(3, '경로를 뺀 요약이 다섯 줄 이내', ROLES.map((r) => [r, summary(r).length] as const)
     .filter(([, n]) => n > 5).map(([r, n]) => `${r}: ${n}줄`));
 
   add(4, '리서치에 출처 링크가 있음', /https?:\/\//.test(text('research')) ? [] : ['링크가 하나도 없음']);
