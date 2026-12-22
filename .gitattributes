@@ -1,0 +1,6 @@
+# 줄바꿈을 저장소 안에서는 LF로 통일 (어느 PC·설정으로 커밋해도 같은 결과)
+* text=auto eol=lf
+
+# Windows 전용 스크립트는 CRLF여야 동작함
+*.bat text eol=crlf
+*.cmd text eol=crlf
