@@ -1,2 +1,5 @@
 # 역할 가드의 행동 기록 (tools/team/role-guard.ts). 로컬 관찰용
 .claude/logs/
+
+# 무드보드용으로 받은 다른 회사의 화면. 공개 저장소에 올리지 않고 로컬에서만 본다
+design/research/screens/
