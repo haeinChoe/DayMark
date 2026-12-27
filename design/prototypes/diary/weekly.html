@@ -31,15 +31,23 @@ button, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 button:disabled { cursor: default; opacity: 1; color: var(--soft); }
 :focus-visible { outline: 2px solid var(--olive); outline-offset: -2px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sr { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 #page { width: 100%; max-width: 412px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; background: var(--paper); display: flex; flex-direction: column; }
 
-header { display: flex; align-items: center; gap: 10px; padding: 8px 18px 6px 6px; border-bottom: 2px solid var(--ink); }
+header { display: flex; align-items: center; gap: 10px; padding: 2px 18px 2px 6px; border-bottom: 2px solid var(--ink); }
 .back { width: 48px; height: 48px; flex: none; display: grid; place-items: center; }
 .back span { width: 11px; height: 11px; margin-left: 4px; border-left: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(45deg); }
 .month { font: 300 40px/0.95 var(--f-num); }
-header h1 { margin: 0; flex: 1; font: 400 13px/1.5 var(--f-ui); }
+header h1 { margin: 0; font: 400 13px/1.5 var(--f-ui); }
+.titles { flex: 1; min-width: 0; }
+.tpl { display: block; font-size: 12px; line-height: 1.5; color: var(--soft); }
+.amount { display: flex; align-items: center; justify-content: flex-end; padding: 0 10px 0 18px; border-bottom: 1px solid var(--hair); color: var(--soft); }
+.amount > span { margin-right: auto; font-size: 12px; }
+.amount button { min-width: 64px; min-height: 48px; font-size: 13px; }
+.amount button i { display: inline-block; padding: 3px 8px; font-style: normal; border: 1px solid transparent; border-radius: 2px; }
+.amount button[aria-pressed="true"] { color: var(--ink); }
+.amount button[aria-pressed="true"] i { border-color: var(--ink); }
 header .year { font: 300 15px/1.5 var(--f-num); letter-spacing: .12em; color: var(--soft); }
 
 .day { display: grid; grid-template-columns: 60px minmax(0, 1fr); border-bottom: 1px solid var(--hair); position: relative; }
@@ -50,11 +58,13 @@ header .year { font: 300 15px/1.5 var(--f-num); letter-spacing: .12em; color: va
 .sat .date { color: var(--sat); }
 .line { padding: 0 18px 0 4px; }
 
-.day.quiet { min-height: 50px; }
+.day.quiet { min-height: 40px; }
+.day.quiet .date { padding-top: 4px; }
+.day.quiet .date b { font-size: 21px; }
 .day.quiet .line { display: flex; align-items: center; color: var(--soft); font-size: 13px; }
-.day.future { min-height: 41px; }
-.day.future .date { flex-direction: row; justify-content: center; align-items: baseline; gap: 4px; color: var(--soft); padding-top: 9px; }
-.day.future .date b { font-size: 20px; }
+.day.future { min-height: 27px; }
+.day.future .date { flex-direction: row; justify-content: center; align-items: baseline; gap: 4px; color: var(--soft); padding-top: 4px; }
+.day.future .date b { font-size: 18px; }
 .day.future.sat .date { color: var(--sat); }
 
 button.day { width: 100%; text-align: left; min-height: 56px; }
@@ -71,7 +81,7 @@ textarea::placeholder { color: var(--soft); opacity: 1; }
 .day.open.today .date b { background: var(--olive); color: #fff; font-weight: 400; width: 46px; height: 46px; display: grid; place-items: center; }
 .day.open .date span { margin-top: 5px; }
 .todaytag { color: var(--olive); }
-.open .line { display: flex; flex-direction: column; padding-top: 6px; padding-bottom: 4px; animation: in .24s ease-out; }
+.open .line { display: flex; flex-direction: column; padding-top: 2px; padding-bottom: 0; animation: in .24s ease-out; }
 @keyframes in { from { opacity: 0; transform: translateY(-4px); } }
 
 .prose { margin: 0; font: 400 18px/48px var(--f-body); background: var(--rule) repeat; }
@@ -90,7 +100,7 @@ textarea::placeholder { color: var(--soft); opacity: 1; }
 .answer span { font: 400 17px/1.7 var(--f-body); }
 .answer em { font-style: normal; font-size: 12px; color: var(--olive); border-bottom: 2px solid var(--olive); margin-right: 8px; }
 
-.spacer { flex: 1; min-height: 8px; background: var(--rule) repeat; }
+.spacer { flex: 1; min-height: 0; background: var(--rule) repeat; }
 .qtoggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; border-top: 1px dashed var(--hair); text-align: left; color: var(--olive); }
 .qtoggle[aria-expanded="true"] .chev { transform: translateY(2px) rotate(225deg); }
 .qlist { list-style: none; margin: 0; padding: 0; }
@@ -104,7 +114,7 @@ textarea::placeholder { color: var(--soft); opacity: 1; }
 .bar button:first-child { padding-left: 0; text-align: left; }
 .bar button:not(:disabled):not(.more) { text-decoration: underline; text-underline-offset: 4px; }
 .bar .more { margin-left: auto; font-size: 20px; letter-spacing: 1px; }
-.help { margin: 2px 0 6px; font-size: 12px; line-height: 1.5; color: var(--soft); }
+.help { margin: 0; font-size: 12px; line-height: 1.4; color: var(--soft); }
 
 .edithead { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ink); }
 .edithead h3 { margin: 0; font: 400 15px/1.4 var(--f-ui); }
@@ -151,6 +161,7 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
 </head>
 <body>
 <main id="page"></main>
+<p class="sr" id="live" role="status"></p>
 <div id="layer" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div></div>
 
 <script src="../../copy/strings.js"></script>
@@ -186,19 +197,26 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
   const memosOf = iso => iso === TODAY ? S.today.memos.concat(S.today.fourthMemo) : past(iso).memos;
   const versionOf = iso => iso === TODAY ? S.today.versions.four.B : past(iso).diary.B;
 
+  /* 분량 이름과 예시 자료의 키. 고치고 뺀 것은 날과 분량마다 따로, 질문과 답은 날에 하나 */
+  const AMOUNTS = [["oneLine", "S3.amount.oneLine"], ["threeLines", "S3.amount.threeLines"], ["page", "S3.amount.page"]];
+  const amountName = () => t(AMOUNTS.find(a => a[0] === state.amount)[1]);
+
   let state;
   function freshDiary(iso) {
     const v = versionOf(iso);
-    return {
-      sentences: v.threeLines.map(s => Object.assign({}, s, { original: s.text, edited: false, removed: false })),
-      questions: v.questions,
-      answers: {}
-    };
+    const texts = {};
+    AMOUNTS.forEach(([id]) => { texts[id] = v[id].map(s => Object.assign({}, s, { original: s.text, edited: false, removed: false })); });
+    return { texts, questions: v.questions, answers: {} };
   }
   function reset() {
-    state = { open: TODAY, edit: false, qOpen: false, toast: null,
+    state = { open: TODAY, amount: "threeLines", edit: false, qOpen: false, toast: null,
       diary: { [TODAY]: freshDiary(TODAY), [YESTERDAY]: freshDiary(YESTERDAY) } };
   }
+  const sentencesOf = iso => state.diary[iso].texts[state.amount];
+  const sameAsOther = iso => {
+    const join = id => state.diary[iso].texts[id].filter(s => !s.removed).map(s => s.text).join(" ");
+    return AMOUNTS.some(([id]) => id !== state.amount && join(id) === join(state.amount));
+  };
 
   /* 화면 */
 
@@ -222,8 +240,8 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
   /* 접힌 날: 두 줄 안에 표시까지 온전히 들어가는 문장까지만. 첫 문장은 길어도 모두 보인다 */
   function fit() {
     $page.querySelectorAll(".one").forEach(el => {
-      const kept = state.diary[el.dataset.day].sentences.filter(s => !s.removed);
-      if (!kept.length) { el.textContent = t("S3.read.empty.title"); return; }
+      const kept = sentencesOf(el.dataset.day).filter(s => !s.removed);
+      if (!kept.length) { el.textContent = t("S3.amount.empty.title"); return; }
       const limit = parseFloat(getComputedStyle(el).lineHeight) * 2.5;
       for (let n = kept.length; n > 0; n--) {
         el.innerHTML = kept.slice(0, n).map(s => withMarks(s.text, tagsOf(s))).join(" ") + (n < kept.length ? " …" : "");
@@ -250,15 +268,14 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
   }
 
   function prose(iso) {
-    const d = state.diary[iso];
     let number = 0;
-    const parts = d.sentences.map((s, i) => s.removed ? "" : withMarks(s.text, sourceMark(iso, s, i, ++number))).filter(Boolean);
+    const parts = sentencesOf(iso).map((s, i) => s.removed ? "" : withMarks(s.text, sourceMark(iso, s, i, ++number))).filter(Boolean);
     if (!parts.length) return emptyBody(true);
-    return `<p class="prose">${parts.join(" ")}</p><p class="help">${h("S3.read.markHelp")}</p>`;
+    return `<p class="prose">${parts.join(" ")}</p><p class="help">${h("S3.read.markHelp")}</p>${sameAsOther(iso) ? `<p class="help">${h("S3.amount.same")}</p>` : ""}`;
   }
 
   function emptyBody(withHelp) {
-    return `<div class="empty"><p class="quote">${h("S3.read.empty.title")}</p>${withHelp ? `<p class="note">${h("S3.read.empty.body")}</p>` : ""}</div>`;
+    return `<div class="empty"><p class="quote">${h("S3.amount.empty.title")}</p>${withHelp ? `<p class="note">${h("S3.amount.empty.body")}</p>` : ""}</div>`;
   }
 
   function answers(d) {
@@ -282,25 +299,25 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
 
   function readBody(iso) {
     const d = state.diary[iso];
-    const nothing = d.sentences.every(s => s.removed) && !Object.keys(d.answers).length;
+    const nothing = sentencesOf(iso).every(s => s.removed) && !Object.keys(d.answers).length;
     return `${prose(iso)}${answers(d)}
       <div class="spacer"></div>
       ${questions(d)}
       <div class="bar">
         <button data-act="edit" data-key="edit">${h("S3.read.edit")}</button>
         <button data-act="sources" data-key="sources" aria-haspopup="dialog">${h("S3.read.sources")}</button>
-        <button data-act="copy" data-key="copy" ${nothing ? "disabled" : ""}>${h("S3.hasDiary.transcribe")}</button>
+        <button data-act="copy" data-key="copy" ${nothing ? `disabled aria-label="${h("S3.amount.nothingToCopy.a11y", { amount: amountName() })}"` : ""}>${h("S3.hasDiary.transcribe")}</button>
         <button class="more" data-act="menu" data-key="menu" aria-haspopup="dialog" aria-label="${h("S3.read.menu.a11y")}"><span aria-hidden="true">&#8943;</span></button>
       </div>`;
   }
 
   function editBody(iso) {
-    const d = state.diary[iso];
-    const kept = d.sentences.map((s, i) => [s, i]).filter(([s]) => !s.removed);
-    const gone = d.sentences.map((s, i) => [s, i]).filter(([s]) => s.removed);
+    const kept = sentencesOf(iso).map((s, i) => [s, i]).filter(([s]) => !s.removed);
+    const gone = sentencesOf(iso).map((s, i) => [s, i]).filter(([s]) => s.removed);
     return `<div class="edithead"><h3 id="edit-title" tabindex="-1" data-key="edit-title">${h("S3.edit.title")}</h3>
         <button class="done" data-act="done" data-key="done">${h("S3.edit.done")}</button></div>
-      ${state.toast !== null ? `<div class="toast" role="status"><span>${h("S3.edit.removedToast")}</span>
+      <p class="help">${h("S3.amount.editScope", { amount: amountName() })}</p>
+      ${state.toast !== null ? `<div class="toast"><span>${h("S3.amount.removedToast")}</span>
         <button data-act="restore" data-i="${state.toast}" data-key="undo">${h("S3.afterRemove.undo")}</button></div>` : ""}
       ${kept.length ? `<ol class="rows">${kept.map(([s, i]) => `
         <li><p>${withMarks(s.text, tagsOf(s))}</p>
@@ -339,8 +356,11 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
     const first = asDate(WEEK[0]);
     $page.innerHTML = `<header><button class="back" data-act="back" data-key="back" aria-label="${h("common.any.back.a11y")}"><span aria-hidden="true"></span></button>
         <span class="month" aria-hidden="true">${first.getMonth() + 1}</span>
-        <h1>${h("S3.week.title", { from: dateText(WEEK[0], false), to: dateText(WEEK[6], false) })}</h1>
-        <span class="year" aria-hidden="true">${first.getFullYear()}</span></header>` + WEEK.map(band).join("");
+        <div class="titles"><span class="tpl">${h("S3.template.weekly")}</span>
+        <h1>${h("S3.week.title", { from: dateText(WEEK[0], false), to: dateText(WEEK[6], false) })}</h1></div>
+        <span class="year" aria-hidden="true">${first.getFullYear()}</span></header>
+      <div class="amount" role="group" aria-label="${h("S3.amount.label")}"><span aria-hidden="true">${h("S3.amount.label")}</span>
+        ${AMOUNTS.map(([id, key]) => `<button data-act="amount" data-amount="${id}" data-key="amount-${id}" aria-pressed="${state.amount === id}"><i>${h(key)}</i></button>`).join("")}</div>` + WEEK.map(band).join("");
     fit();
     if (key) focusOn(key);
   }
@@ -371,12 +391,16 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
     if (key) focusOn(key);
   }
 
+  /* 강조는 낭독되지 않을 수 있어 숨긴 글자를 단어 앞뒤에 넣는다 */
+  const hidden = text => text ? `<span class="sr">${esc(text)}</span>` : "";
+
   function memoList(memos, basis) {
+    const [before, after] = t("S4.interpreted.word.a11y").split("{word}");
     return memos.map(m => {
       let text = esc(m.text);
       (basis || []).forEach(word => {
         const w = esc(word);
-        text = text.split(w).join(`<mark aria-label="${h("S4.interpreted.word.a11y", { word })}">${w}</mark>`);
+        text = text.split(w).join(`<mark>${hidden(before)}${w}${hidden(after)}</mark>`);
       });
       return `<p class="memo"><small>${h("common.any.memoTime", { time: m.time })}</small><span>${text}</span></p>`;
     }).join("");
@@ -385,7 +409,7 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
 
   function sourceSheet(i) {
     const iso = state.open;
-    const s = state.diary[iso].sentences[i];
+    const s = sentencesOf(iso)[i];
     const memos = basedOn(iso, s.memos);
     const interp = s.interpreted;
     const note = interp ? `<p class="note interp">${h("S4.interpreted.note")}</p>` : "";
@@ -440,13 +464,14 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
 
   function changeSheet(i) {
     const iso = state.open;
-    const s = state.diary[iso].sentences[i];
+    const s = sentencesOf(iso)[i];
     const interpNote = s.interpreted ? `<p class="note interp">${h("S4.interpreted.note")}</p>` : "";
     openSheet(t("S6.common.title"), `
       ${s.interpreted && !s.edited ? `<p class="label">${interpTag()}</p>` : ""}
       <textarea aria-label="${h("S6.common.input.a11y")}">${esc(s.text)}</textarea>
       <p class="note" id="empty-note" role="status" hidden>${h("S6.emptySentence.note")}</p>
       ${s.edited ? "" : interpNote}
+      <p class="note">${h("S3.amount.editScope", { amount: amountName() })}</p>
       <div class="btns">
         <button class="btn remove" id="remove" aria-label="${h("S6.common.remove")}: ${esc(s.text)}">${h("S6.common.remove")}</button>
         ${s.edited ? `<button class="btn" id="original">${h("S6.common.restoreOriginal")}</button>` : ""}
@@ -478,6 +503,7 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
       state.toast = i;
       render();
       closeSheet("undo");
+      announce(t("S3.amount.removedToast"));
     });
     const original = $sheet.querySelector("#original");
     if (original) original.addEventListener("click", () => commit(s.original));
@@ -485,7 +511,22 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
 
   /* 동작 */
 
+  /* 늘 있는 상태 영역의 글자만 바꾼다. 같은 글이 이어져도 다시 읽히도록 비운 뒤 넣는다 */
+  let announcing = 0;
+  function announce(text) {
+    const live = document.getElementById("live");
+    clearTimeout(announcing);
+    live.textContent = "";
+    if (text) announcing = setTimeout(() => { live.textContent = text; }, 100);
+  }
+
   const actions = {
+    amount(el) {
+      state.amount = el.dataset.amount;
+      state.toast = null;
+      render(el.dataset.key);
+      announce(t("S3.amount.selected.a11y", { amount: amountName() }));
+    },
     open(el) {
       state.open = el.dataset.day;
       state.edit = false; state.qOpen = false; state.toast = null;
@@ -501,15 +542,17 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
     done() { state.edit = false; state.toast = null; render("edit"); },
     remove(el) {
       const i = +el.dataset.i;
-      state.diary[state.open].sentences[i].removed = true;
+      sentencesOf(state.open)[i].removed = true;
       state.toast = i;
       render("undo");
+      announce(t("S3.amount.removedToast"));
     },
     restore(el) {
       const i = +el.dataset.i;
-      state.diary[state.open].sentences[i].removed = false;
+      sentencesOf(state.open)[i].removed = false;
       state.toast = null;
       render("change-" + i);
+      announce(t("S3.removed.restored"));
     },
     copy() {},
     back() {}
@@ -538,12 +581,16 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
   const memoText = id => memosOf(TODAY).find(m => m.id === id).text;
   const today = () => state.diary[TODAY];
   const answerFirst = () => { today().answers[today().questions[0].id] = memoText("m1"); };
-  const editSecond = () => { const s = today().sentences[1]; s.text = memoText("m3"); s.edited = true; };
-  const removeSecond = () => { today().sentences[1].removed = true; state.edit = true; state.toast = 1; };
+  const editSecond = () => { const s = sentencesOf(TODAY)[1]; s.text = memoText("m3"); s.edited = true; };
+  const removeSecond = () => { sentencesOf(TODAY)[1].removed = true; state.edit = true; state.toast = 1; };
 
   const STATES = [
     ["read", "읽기", () => {}],
     ["day22", "22일 펼침", () => { state.open = YESTERDAY; }],
+    ["read-one", "읽기, 한 문장", () => { state.amount = "oneLine"; }],
+    ["read-three", "읽기, 세 문장", () => { state.amount = "threeLines"; }],
+    ["read-long", "읽기, 긴 글", () => { state.amount = "page"; }],
+    ["edited-other", "세 문장에서 고친 뒤 긴 글 보기", () => { editSecond(); state.amount = "page"; }],
     ["source", "근거 보기(해석 문장)", () => sourceSheet(1)],
     ["questions", "질문 펼침", () => { state.qOpen = true; }],
     ["answer-input", "답 쓰기", () => { state.qOpen = true; render(); answerSheet(today().questions[0].id); }],
@@ -552,7 +599,7 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
     ["change", "문장 고치기 시트", () => { state.edit = true; render(); changeSheet(1); }],
     ["removed", "문장 뺀 뒤", removeSecond],
     ["edited-read", "고친 뒤 읽기", editSecond],
-    ["empty", "문장을 모두 뺀 화면", () => { today().sentences.forEach(s => { s.removed = true; }); }],
+    ["empty", "문장을 모두 뺀 화면", () => { sentencesOf(TODAY).forEach(s => { s.removed = true; }); }],
     ["edited-source", "고친 문장 근거 보기", () => { editSecond(); render(); sourceSheet(1); }],
     ["sources", "메모 원문 보기", () => allSourcesSheet()],
     ["menu", "메뉴", () => menuSheet()]
@@ -564,6 +611,7 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
       const found = STATES.find(s => s[0] === id);
       if (!found) return false;
       closeSheet();
+      announce("");
       if (document.activeElement) document.activeElement.blur();
       reset();
       render();

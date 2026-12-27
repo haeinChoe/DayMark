@@ -28,18 +28,19 @@
   button, textarea { font: inherit; color: inherit; }
   button { background: none; border: 0; padding: 0; cursor: pointer; min-width: 48px; min-height: 48px; }
   button:focus-visible, textarea:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  mark { position: relative; }
 
   /* 표지, 책등, 종이 묶음 */
   .app { width: min(100%, 412px); margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--cover); position: relative; padding: 0 9px 10px 0; }
-  .bar { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 0 0 6px; color: #fbf8ee; flex: none; }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 0 0 6px; color: #fbf8ee; flex: none; }
   .bar button { color: #fbf8ee; }
   .bar h2 { flex: 1; margin: 0 0 0 8px; font-size: 16px; font-weight: 500; }
   .bar .done { padding: 0 12px; font-size: 14px; font-weight: 600; }
   .bar svg { display: block; margin: auto; }
   .paper {
     flex: 1; display: flex; flex-direction: column; position: relative;
-    padding: 14px 24px 8px 30px;
+    padding: 10px 24px 4px 30px;
     background:
       linear-gradient(90deg, rgba(49,40,20,.20) 0, rgba(49,40,20,.07) 7px, rgba(255,255,255,.55) 17px, rgba(255,255,255,0) 28px),
       var(--paper);
@@ -50,14 +51,14 @@
   /* 인쇄된 머리 */
   .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; padding-bottom: 9px; border-bottom: 3px double var(--print); color: var(--print); flex: none; }
   .date { display: flex; align-items: flex-end; gap: 9px; }
-  .day { font-size: 82px; line-height: .86; font-weight: 200; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .day { font-size: 70px; line-height: .86; font-weight: 200; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
   .ym { font-size: 13px; line-height: 1.45; font-weight: 400; padding-bottom: 1px; white-space: nowrap; }
   .ym b { display: block; font-weight: 600; font-size: 16px; }
-  .cal { border-collapse: collapse; font-size: 12px; line-height: 16px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cal { border-collapse: collapse; font-size: 12px; line-height: 14px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
   .cal th { font-weight: 500; color: var(--print); border-bottom: 1px solid var(--hair); }
   .cal td, .cal th { width: 22px; padding: 0; }
   .cal td:first-child, .cal th:first-child { color: var(--red); }
-  .cal .now { display: inline-block; width: 18px; height: 16px; border-radius: 8px; background: var(--print); color: #fff; font-weight: 600; }
+  .cal .now { display: inline-block; width: 18px; height: 14px; border-radius: 7px; background: var(--print); color: #fff; font-weight: 600; }
 
   /* 줄 친 면: 한 줄 48px */
   .ruled { flex: 1; padding-top: 4px; background: repeating-linear-gradient(transparent 0 38px, var(--rule) 38px 39px, transparent 39px 48px) 0 4px; }
@@ -65,13 +66,23 @@
   .s.on { background: var(--wash); box-shadow: 0 0 0 2px var(--wash); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .tail { white-space: nowrap; }
   /* 표시는 앞 문장에 붙이고 다음 문장과는 띄운다. 번호와 글자는 한 테두리에 묶는다 */
-  .mark { display: inline-flex; align-items: center; justify-content: flex-start; vertical-align: top; height: 48px; margin: 0 -12px; padding: 0 17px 9px 13px; position: relative; font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--print); }
+  /* 오른쪽에는 음수 여백을 두지 않는다. 누르는 영역이 글의 폭을 넘지 않아야 한다 */
+  .mark { display: inline-flex; align-items: center; justify-content: flex-start; vertical-align: top; height: 48px; margin: 0 0 0 -16px; padding: 0 5px 9px 17px; position: relative; font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--print); }
   .chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 18px; height: 18px; white-space: nowrap; font-weight: 600; border: 1px solid var(--print); border-radius: 9px; background: var(--paper); }
   .labeled .chip { padding: 0 6px; }
   .chip em { font-style: normal; }
   .interp { color: var(--red); }
 
-  .help { margin: 0; font-size: 12px; line-height: 48px; color: var(--soft); }
+  .help { margin: 0; font-size: 12px; line-height: 24px; color: var(--soft); }
+  .under { flex: none; border-top: 1px solid var(--hair); }
+
+  /* 분량: 인쇄된 보기에 동그라미를 친 모양. 고른 것은 테두리와 굵기로도 알린다 */
+  .amount { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--rule); }
+  .amount > span { flex: 1; font-size: 12px; color: var(--print); }
+  .amount button { min-width: 64px; font-size: 13px; color: var(--soft); }
+  .amount button span { display: inline-block; padding: 0 10px; line-height: 26px; border: 1.5px solid transparent; border-radius: 50%; }
+  .amount button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+  .amount button[aria-pressed="true"] span { border-color: var(--print); }
   .qtoggle { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 48px; text-align: left; font-size: 14px; font-weight: 500; color: var(--print); }
   .qtoggle::after { content: ""; width: 8px; height: 8px; margin: 0 6px 4px 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); flex: none; }
   .qtoggle[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: -4px; }
@@ -84,7 +95,7 @@
   .answer .text { flex: 1; text-align: left; font-family: var(--serif); font-size: 18px; line-height: 48px; min-width: 0; }
   .answer .tag { font-size: 12px; font-weight: 600; color: var(--print); flex: none; }
 
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 8px; border-top: 1px solid var(--hair); padding-top: 6px; flex: none; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; border-top: 1px solid var(--rule); flex: none; }
   .foot button { font-size: 14px; font-weight: 500; color: var(--print); padding: 0 6px; }
   .foot button:disabled { color: #6b6f69; font-weight: 300; cursor: default; }
   .emptybody { margin: 0; font-size: 14px; line-height: 48px; color: var(--soft); }
@@ -102,7 +113,7 @@
   .removed p { color: var(--soft); }
 
   /* 메뉴와 시트 */
-  .menu { position: absolute; top: 48px; right: 14px; z-index: 5; background: #fffdf6; border: 1px solid var(--hair); box-shadow: 0 8px 24px rgba(20,30,25,.25); min-width: 210px; padding: 4px 0; }
+  .menu { position: absolute; top: 44px; right: 14px; z-index: 5; background: #fffdf6; border: 1px solid var(--hair); box-shadow: 0 8px 24px rgba(20,30,25,.25); min-width: 210px; padding: 4px 0; }
   .menu button { display: block; width: 100%; text-align: left; padding: 0 18px; font-size: 15px; }
   .menu button + button { border-top: 1px solid var(--rule); color: var(--red); }
   .veil { position: fixed; inset: 0; background: rgba(24,32,28,.45); z-index: 10; display: flex; align-items: flex-end; justify-content: center; }
@@ -132,6 +143,7 @@
 <body>
 <div class="app" id="app"></div>
 <div id="layer"></div>
+<p class="sr" id="live" role="status"></p>
 
 <script src="../../copy/strings.js"></script>
 <script src="../../copy/sample-diary.js"></script>
@@ -171,15 +183,21 @@
     s.append(p); return s;
   }
 
+  var AMOUNTS = ["oneLine", "threeLines", "page"];
   function fresh() {
-    return {
-      mode: "read", menu: false, qOpen: false, answers: {}, notice: null, on: null,
-      sentences: version.page.map(function (s, i) {
+    var sets = {};
+    AMOUNTS.forEach(function (a) {
+      sets[a] = version[a].map(function (s, i) {
         return { id: i, text: s.text, original: s.text, memos: s.memos, interpreted: s.interpreted, basis: s.basis, removed: false };
-      })
-    };
+      });
+    });
+    /* 문장은 분량마다 따로, 질문과 답은 하나 */
+    return { mode: "read", menu: false, qOpen: false, answers: {}, notice: null, on: null, amount: "page", sets: sets };
   }
-  function kept() { return state.sentences.filter(function (s) { return !s.removed; }); }
+  function sentences() { return state.sets[state.amount]; }
+  function kept(amount) { return state.sets[amount || state.amount].filter(function (s) { return !s.removed; }); }
+  function amountName(a) { return t("S3.amount." + (a || state.amount)); }
+  function ta(key) { return t(key, { amount: amountName() }); }
   function memo(id) { return memos.find(function (m) { return m.id === id; }); }
   function isEdited(s) { return s.text !== s.original; }
 
@@ -219,20 +237,19 @@
   function entry() {
     var p = h("p", { class: "entry" });
     kept().forEach(function (s, i) {
-      var cut = s.text.lastIndexOf(" ");
+      /* 표시와 함께 줄을 넘는 글은 마지막 낱말, 길어도 여섯 글자. 띄어쓰기 없는 긴 글이 넘치지 않게 한다 */
+      var cut = Math.max(s.text.lastIndexOf(" ") + 1, s.text.length - 6);
       p.append(h("span", { class: "s" + (state.on === s.id ? " on" : "") },
-        s.text.slice(0, cut + 1),
-        h("span", { class: "tail" }, s.text.slice(cut + 1), markFor(s, i + 1))), " ");
+        s.text.slice(0, cut),
+        h("span", { class: "tail" }, s.text.slice(cut), markFor(s, i + 1))), " ");
     });
     return p;
   }
 
-  function questions() {
-    var open = version.questions.filter(function (q) { return !state.answers[q.id]; });
-    var done = version.questions.filter(function (q) { return state.answers[q.id]; });
+  /* 저장한 답은 본문 바로 아래 줄에 둔다 */
+  function answers() {
     var out = [];
-    /* 저장한 답은 본문 바로 아래에 둔다. 남은 질문은 그 뒤에 온다 */
-    done.forEach(function (q) {
+    version.questions.filter(function (q) { return state.answers[q.id]; }).forEach(function (q) {
       var a = state.answers[q.id];
       out.push(
         h("p", { class: "asked" }, q.text),
@@ -240,6 +257,12 @@
           btn(a, function () { openAnswer(q); }, { class: "text", "aria-label": t("S3.questionAnswered.a11y", { answer: a }), "data-q": q.id }),
           btn(t("common.answer.mark"), function () { openAnswerSource(q); }, { class: "tag", "aria-label": t("common.answer.mark.a11y"), "data-tag": q.id })));
     });
+    return out;
+  }
+
+  function questions() {
+    var open = version.questions.filter(function (q) { return !state.answers[q.id]; });
+    var out = [];
     if (open.length) {
       out.push(btn(t("S3.read.questions", { count: open.length }), function () { state.qOpen = !state.qOpen; render(); focus(".qtoggle"); },
         { class: "qtoggle", "aria-expanded": String(state.qOpen) }));
@@ -255,34 +278,57 @@
     return out;
   }
 
+  function setAmount(a) {
+    state.amount = a; state.notice = null; state.on = null; state.menu = false;
+    render(); focus('[data-amount="' + a + '"]');
+  }
+  function amountPicker() {
+    return h("div", { class: "amount", role: "group", "aria-label": t("S3.amount.label") },
+      h("span", { "aria-hidden": "true" }, t("S3.amount.label")),
+      AMOUNTS.map(function (a) {
+        var on = a === state.amount;
+        return btn(h("span", null, amountName(a)), function () { setAmount(a); },
+          { "aria-pressed": String(on), "data-amount": a, "aria-label": on && t("S3.amount.selected.a11y", { amount: amountName(a) }) });
+      }));
+  }
+  function sameAsOther() {
+    var text = function (a) { return kept(a).map(function (s) { return s.text; }).join(" "); };
+    return kept().length > 0 && AMOUNTS.some(function (a) { return a !== state.amount && text(a) === text(state.amount); });
+  }
+
   function readView() {
+    var copyOff = !kept().length && !Object.keys(state.answers).length;
     var menuBtn = btn(icon("M5 12h.01M12 12h.01M19 12h.01"), function () {
       state.menu = !state.menu; render(); focus(state.menu ? ".menu button" : ".menubtn");
     }, { class: "menubtn", "aria-label": t("S3.read.menu.a11y"), "aria-expanded": String(state.menu), "aria-haspopup": "true" });
     var closeMenu = function () { state.menu = false; render(); focus(".menubtn"); };
     return [
-      h("div", { class: "bar" }, btn(icon("M15 5l-7 7 7 7"), function () {}, { "aria-label": t("common.any.back.a11y") }), menuBtn),
+      h("div", { class: "bar" }, btn(icon("M15 5l-7 7 7 7"), function () {}, { "aria-label": t("common.any.back.a11y") }), h("h2", null, t("S3.template.daily")), menuBtn),
       state.menu && h("div", { class: "menu" }, btn(t("S3.hasDiary.regenerate"), closeMenu), btn(t("S3.hasDiary.delete"), closeMenu)),
       h("main", { class: "paper" },
         printedHead(),
         h("div", { class: "ruled" },
           kept().length ? entry() : emptyNotice(),
+          answers()),
+        h("div", { class: "under" },
+          sameAsOther() && h("p", { class: "help" }, ta("S3.amount.same")),
           kept().length > 0 && h("p", { class: "help" }, t("S3.read.markHelp")),
-          questions()),
+          questions(),
+          amountPicker()),
         h("div", { class: "foot" },
           btn(t("S3.read.edit"), function () { state.mode = "edit"; state.notice = null; render(); focus(".done"); }, { class: "editbtn" }),
           btn(t("S3.read.sources"), openAll, { class: "allbtn", "aria-haspopup": "dialog" }),
           btn(t("S3.hasDiary.transcribe"), function () {},
-            { class: "copybtn", disabled: !kept().length && !Object.keys(state.answers).length })))
+            { class: "copybtn", disabled: copyOff, "aria-label": copyOff && ta("S3.amount.nothingToCopy.a11y") })))
     ];
   }
 
   function emptyNotice() {
-    return [h("p", { class: "entry" }, t("S3.read.empty.title")), h("p", { class: "emptybody" }, t("S3.read.empty.body"))];
+    return [h("p", { class: "entry" }, ta("S3.amount.empty.title")), h("p", { class: "emptybody" }, ta("S3.amount.empty.body"))];
   }
 
   function editView() {
-    var list = kept(), gone = state.sentences.filter(function (s) { return s.removed; });
+    var list = kept(), gone = sentences().filter(function (s) { return s.removed; });
     var rows = list.map(function (s) {
       return h("div", { class: "row" },
         h("p", null,
@@ -290,8 +336,8 @@
           isEdited(s) && h("span", { class: "flags" }, t("common.edited.mark")),
           s.text),
         h("div", { class: "acts" },
-          btn(t("S6.common.remove"), function () { remove(s); }, { "data-remove": s.id, "aria-label": t("S6.common.remove") + ": " + s.text }),
-          btn(t("S3.read.edit"), function () { openEdit(s); }, { "data-edit": s.id, "aria-label": t("S3.common.sentence.a11y", { sentence: s.text }) })));
+          btn(t("S6.common.title"), function () { openEdit(s); }, { "data-edit": s.id, "aria-label": t("S3.common.sentence.a11y", { sentence: s.text }) }),
+          btn(t("S6.common.remove"), function () { remove(s); }, { "data-remove": s.id, "aria-label": t("S6.common.remove") + ": " + s.text })));
     });
     return [
       h("div", { class: "bar" },
@@ -299,9 +345,10 @@
         btn(t("S3.edit.done"), function () { state.mode = "read"; state.notice = null; render(); focus(".editbtn"); }, { class: "done" })),
       h("main", { class: "paper" },
         printedHead(),
-        state.notice && h("div", { class: "notice", role: "status" },
-          h("span", null, t(state.notice.key)),
-          state.notice.undo != null && btn(t("S3.afterRemove.undo"), function () { restore(state.sentences[state.notice.undo]); }, { class: "undo" })),
+        h("p", { class: "scope" }, ta("S3.amount.editScope")),
+        state.notice && h("div", { class: "notice" },
+          h("span", null, ta(state.notice.key)),
+          state.notice.undo != null && btn(t("S3.afterRemove.undo"), function () { restore(sentences()[state.notice.undo]); }, { class: "undo" })),
         list.length ? rows : emptyNotice()[0],
         gone.length > 0 && h("section", { class: "removed" },
           h("h2", { class: "label" }, t("S3.removed.title")),
@@ -313,10 +360,20 @@
   }
 
   function remove(s) {
-    s.removed = true; state.notice = { key: "S3.edit.removedToast", undo: s.id }; render(); focus(".undo");
+    s.removed = true; state.notice = { key: "S3.amount.removedToast", undo: s.id }; render(); focus(".undo");
+    announce(ta(state.notice.key));
   }
   function restore(s) {
     s.removed = false; state.notice = { key: "S3.removed.restored" }; render(); focus('[data-edit="' + s.id + '"]');
+    announce(ta(state.notice.key));
+  }
+  /* 늘 있는 알림 칸의 글자만 바꾼다. 비운 뒤 넣어야 같은 글도 다시 알려진다 */
+  var announcing;
+  function announce(text) {
+    var live = document.getElementById("live");
+    clearTimeout(announcing);
+    live.textContent = "";
+    if (text) announcing = setTimeout(function () { live.textContent = text; }, 100);
   }
 
   function render() {
@@ -328,8 +385,13 @@
   function spaceMarks() {
     var prev = null;
     app.querySelectorAll(".mark").forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (prev && Math.abs(r.top - prev.top) < 40 && r.left < prev.right) {
+      var r = el.getBoundingClientRect(), edge = el.closest(".entry").getBoundingClientRect().left;
+      /* 마지막 낱말이 아주 짧고 줄 첫머리에 오면 왼쪽으로 나가지 않게 민다 */
+      if (r.left < edge) {
+        el.style.marginLeft = (parseFloat(getComputedStyle(el).marginLeft) + edge - r.left) + "px";
+        r = el.getBoundingClientRect();
+      }
+      if (prev&& Math.abs(r.top - prev.top) < 40 && r.left < prev.right) {
         el.style.marginLeft = (parseFloat(getComputedStyle(el).marginLeft) + prev.right - r.left + 1) + "px";
         r = el.getBoundingClientRect();
       }
@@ -378,7 +440,10 @@
     words.sort(function (a, b) { return m.text.indexOf(a) - m.text.indexOf(b); }).forEach(function (w) {
       var i = rest.indexOf(w);
       if (i < 0) return;
-      body.append(rest.slice(0, i), h("mark", { title: t("S4.interpreted.word.a11y", { word: w }) }, w));
+      /* title은 읽는 중에 전달되지 않는 일이 많아, 문구를 낱말 앞뒤의 숨긴 글자로 넣는다 */
+      var around = t("S4.interpreted.word.a11y", { word: "\u0000" }).split("\u0000");
+      body.append(rest.slice(0, i), h("mark", null,
+        h("span", { class: "sr" }, around[0]), w, h("span", { class: "sr" }, around[1] || ",")));
       rest = rest.slice(i + w.length);
     });
     body.append(rest);
@@ -389,7 +454,7 @@
   }
 
   function openSource(id) {
-    var s = state.sentences[id], list = s.memos.map(memo);
+    var s = sentences()[id], list = s.memos.map(memo);
     state.on = id; render();
     var why = s.interpreted && [h("h3", { class: "interp" }, t("common.interpreted.mark")), h("p", { class: "note" }, t("S4.interpreted.note"))];
     openSheet(t("S4.common.title"), [
@@ -446,6 +511,7 @@
     area.oninput = function () {
       var v = area.value.trim();
       save.disabled = !v || v === s.text;
+      if (emptyNote.hidden === !v) announce(v ? "" : t("S6.emptySentence.note"));
       emptyNote.hidden = !!v;
     };
     /* 해석 설명은 앱이 쓴 문장 곁에 둔다. 이미 고쳤으면 고치기 전 문장 아래다 */
@@ -453,6 +519,7 @@
     openSheet(t("S6.common.title"), [
       !isEdited(s) && why,
       area, emptyNote,
+      h("p", { class: "note" }, ta("S3.amount.editScope")),
       h("div", { class: "buttons" },
         btn(t("S6.common.remove"), function () { dropSheet(); remove(s); }, { class: "left" }),
         btn(t("common.any.cancel"), closeSheet), save),
@@ -466,23 +533,27 @@
 
   /* 검사용 연결. 답과 고친 문장은 예시 파일의 다른 글을 빌려 쓴다 */
   function demoAnswer() { state.answers[version.questions[1].id] = today.memos[1].text; }
-  function demoEdit() { state.sentences[1].text = today.versions.four.A.page[1].text; }
+  function demoEdit() { state.sets.page[1].text = today.versions.four.A.page[1].text; }
   var STATES = [
     ["read", "읽기", function () {}],
+    ["read-one", "읽기: 한 문장", function () { setAmount("oneLine"); }],
+    ["read-three", "읽기: 세 문장", function () { setAmount("threeLines"); }],
+    ["read-long", "읽기: 긴 글", function () { setAmount("page"); }],
+    ["edited-other", "긴 글을 고친 뒤 세 문장 보기", function () { demoEdit(); setAmount("threeLines"); }],
     ["source", "근거 보기 (해석 문장)", function () { openSource(1); }],
     ["questions", "질문 펼침", function () { state.qOpen = true; render(); }],
     ["answer-input", "답 쓰기 시트", function () { state.qOpen = true; render(); openAnswer(version.questions[1]); }],
     ["answered", "답 저장 뒤", function () { demoAnswer(); state.qOpen = true; render(); reveal(version.questions[1].id); }],
     ["edit", "손보기", function () { state.mode = "edit"; render(); }],
-    ["edit-sentence", "문장 고치기 시트", function () { state.mode = "edit"; render(); openEdit(state.sentences[1]); }],
-    ["removed", "문장 뺀 뒤", function () { state.mode = "edit"; remove(state.sentences[3]); }],
-    ["empty", "문장을 모두 뺀 읽기", function () { state.sentences.forEach(function (s) { s.removed = true; }); render(); }],
+    ["edit-sentence", "문장 고치기 시트", function () { state.mode = "edit"; render(); openEdit(state.sets.page[1]); }],
+    ["removed", "문장 뺀 뒤", function () { state.mode = "edit"; remove(state.sets.page[3]); }],
+    ["empty", "문장을 모두 뺀 읽기", function () { state.sets.page.forEach(function (s) { s.removed = true; }); render(); }],
     ["edited-read","고친 뒤 읽기", function () { demoEdit(); render(); }],
     ["source-edited", "근거 보기 (직접 고친 문장)", function () { demoEdit(); openSource(1); }],
     ["all-sources", "근거 메모 모두 보기", openAll],
     ["menu", "메뉴", function () { state.menu = true; render(); }]
   ];
-  function reset() { dropSheet(); opener = null; state = fresh(); render(); window.scrollTo(0, 0); }
+  function reset() { dropSheet(); announce(""); opener = null; state = fresh(); render(); window.scrollTo(0, 0); }
   window.PROTO = {
     list: function () { return STATES.map(function (s) { return { id: s[0], desc: s[1] }; }); },
     show: function (id) {

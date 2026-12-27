@@ -31,31 +31,41 @@
   .bar { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 4px 8px; }
   .icon { width: 48px; height: 48px; display: grid; place-items: center; }
   .icon svg { width: 24px; height: 24px; }
+  .tpl { font-size: 13px; color: var(--soft); }
   .bar h2 { margin: 0; flex: 1; padding-left: 24px; font: 600 17px var(--sans); }
   .done { padding: 0 16px; font-weight: 600; }
 
   main { flex: 1; display: flex; flex-direction: column; padding: 0 32px 12px; }
-  .date { margin: 0; padding: 4px 0 12px; border-bottom: 3px solid var(--ink); font: 500 15px var(--sans); letter-spacing: .04em; }
+  .date { margin: 0; font: 400 13px var(--sans); color: var(--soft); }
 
-  .poem { padding-top: 34px; }
-  .poem p { margin: 0 0 34px; font: 500 27px/1.62 var(--serif); letter-spacing: -.02em; }
-  .poem p:last-child { margin-bottom: 0; }
+  /* 분량이 달라도 같은 종이: 글꼴과 여백은 같고 크기만 다르다 */
+  .note-text { padding-top: 32px; font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; }
+  .note-text p { margin: 0; }
+  /* 표시의 누르는 영역(48px)이 위아래 줄끼리 겹치지 않도록 줄 높이는 49px 이상 */
+  .note-text.one { font-size: 31px; line-height: 52px; }
+  .note-text.three { font-size: 25px; line-height: 49px; }
+  .note-text.long { font-size: 21px; line-height: 49px; }
   .tail { white-space: nowrap; }
-  .src { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; margin: -8px 0; vertical-align: middle; }
+  .src { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; margin: -8px 4px -8px 0; vertical-align: middle; }
+  .src .pill { gap: 4px; min-height: 20px; padding: 0 6px; border: 0; border-radius: 4px; background: var(--wash); font-weight: 400; }
+  .src .pill .interp { font-weight: 600; }
   .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border: 1px solid var(--soft); border-radius: 99px; font: 500 12px/1 var(--sans); letter-spacing: 0; color: var(--soft); white-space: nowrap; }
   .pill .interp { color: var(--red); font-weight: 600; }
 
-  /* 세 문장이 모두 있을 때만 찍는 끝 표시 */
-  .end { width: 11px; height: 11px; margin: 36px auto 4px; background: var(--red); transform: rotate(45deg); }
+  .help { margin: 12px 0 0; font-size: 13px; color: var(--soft); }
+  .spacer { flex: 1; min-height: 24px; }
 
-  .help { margin: 14px 0 0; font-size: 13px; color: var(--soft); }
-  .spacer { flex: 1; min-height: 16px; }
-
-  .mine { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .mine { margin-top: 24px; }
   .mine .answer { display: block; width: 100%; text-align: left; font: 400 18px/1.6 var(--serif); padding: 8px 0; }
   .mine .mark { display: inline-flex; align-items: center; }
 
-  .qtoggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; border-top: 1px solid var(--line); text-align: left; font-size: 15px; padding: 8px 0; }
+  .amount { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+  .amount .name { margin-right: auto; font-size: 13px; color: var(--soft); }
+  .amount button { position: relative; padding: 0 10px; font-size: 15px; color: var(--soft); }
+  .amount button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+  .amount button[aria-pressed="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 7px; height: 3px; background: currentColor; }
+
+  .qtoggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; font-size: 15px; padding: 8px 0; }
   .qtoggle::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .qtoggle[aria-expanded="true"]::after { transform: rotate(225deg); }
   .questions h3 { margin: 8px 0 0; font: 600 13px var(--sans); color: var(--soft); }
@@ -65,21 +75,22 @@
   .outline { border: 1px solid var(--ink); border-radius: 4px; padding: 0 16px; font-size: 15px; font-weight: 500; }
   .outline:disabled { border-color: var(--line); }
 
-  .actions { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
   .quiet { font-size: 15px; font-weight: 500; color: var(--ink); padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; }
   .quiet:disabled { font-weight: 400; color: var(--soft); text-decoration: none; }
   .empty-body { margin: 8px 0 0; font-size: 15px; color: var(--soft); }
   .question { margin: 8px 0 0; font-size: 14px; color: var(--soft); }
 
-  .edit-hint { margin: 16px 0 0; font-size: 14px; color: var(--soft); }
-  .block { margin-top: 16px; padding: 16px 0 0; border-top: 1px solid var(--line); }
-  .block p { margin: 0 0 10px; font: 500 20px/1.6 var(--serif); }
+  .edit-hint { margin: 12px 0 0; font-size: 14px; color: var(--soft); }
+  .block { margin-top: 32px; }
+  .block p { margin: 0 0 10px; font: 400 20px/1.7 var(--serif); }
   .block .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 8px; }
   .notice { margin: 16px 0 0; padding: 12px 14px; background: var(--wash); font-size: 14px; }
-  .removed { margin-top: 28px; }
+  .removed { margin-top: 48px; }
   .removed h3 { margin: 0; font: 600 13px var(--sans); color: var(--soft); }
+  .removed .block { margin-top: 16px; }
   .removed .block p { color: var(--soft); font-size: 17px; }
-  .empty { padding-top: 40px; font: 500 20px/1.6 var(--serif); }
+  .empty { margin: 0; padding-top: 40px; font: 400 20px/1.7 var(--serif); }
 
   .menu { position: absolute; top: 56px; right: 8px; z-index: 5; width: 240px; background: #fff; border: 1px solid var(--ink); border-radius: 6px; box-shadow: 0 8px 24px rgb(27 40 98 / .18); padding: 4px 0; }
   .menu button { display: block; width: 100%; text-align: left; padding: 8px 16px; font-size: 15px; }
@@ -91,7 +102,7 @@
   .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .sheet-head h2 { margin: 0; font: 600 17px var(--sans); }
   .sheet-head button { font-size: 15px; padding: 0 8px; }
-  .quote { margin: 4px 0 8px; font: 500 19px/1.6 var(--serif); }
+  .quote { margin: 4px 0 8px; font: 400 19px/1.7 var(--serif); }
   .label { margin: 16px 0 4px; font: 600 13px var(--sans); color: var(--soft); }
   .memo { margin: 8px 0 0; padding: 12px 14px; background: #fff; }
   .memo time { display: block; font-size: 13px; color: var(--soft); }
@@ -101,6 +112,9 @@
   textarea { display: block; width: 100%; min-height: 120px; padding: 12px; border: 1px solid var(--ink); border-radius: 4px; background: #fff; font-size: 18px; line-height: 1.6; resize: vertical; }
   textarea::placeholder { color: var(--soft); }
   .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .buttons .end { display: flex; gap: 12px; margin-left: auto; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #live { top: 0; }
   .primary { background: var(--ink); color: #fff; border-radius: 4px; padding: 0 24px; font-weight: 600; }
   .primary:disabled { background: var(--wash); color: var(--soft); }
 
@@ -113,6 +127,7 @@
 </head>
 <body>
 <div class="app" id="app"></div>
+<div class="sr" id="live" role="status"></div>
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <script src="../../copy/strings.js"></script>
@@ -124,6 +139,11 @@
   var ver = day.versions.four.B;
   var memos = {};
   day.memos.concat(day.fourthMemo).forEach(function (m) { memos[m.id] = m; });
+  var amounts = [
+    { id: "one", key: "S3.amount.oneLine", data: "oneLine" },
+    { id: "three", key: "S3.amount.threeLines", data: "threeLines" },
+    { id: "long", key: "S3.amount.page", data: "page" }
+  ];
 
   // 문구표에 없는 키는 키 이름이 그대로 보인다
   function t(key, vars) {
@@ -142,16 +162,24 @@
 
   var app = document.getElementById("app");
   var sheet = document.getElementById("sheet");
-  var state, opener = null;
+  var live = document.getElementById("live");
+  var state, opener = null, liveTimer;
 
+  // 늘 있는 상태 요소의 글자만 바꿔 알린다. 비웠다가 넣어 같은 글도 다시 읽힌다
+  function announce(text) {
+    clearTimeout(liveTimer);
+    live.textContent = "";
+    if (text) liveTimer = setTimeout(function () { live.textContent = text; }, 100);
+  }
+
+  // 문장은 분량마다 따로, 질문과 답은 하나
   function reset() {
-    state = {
-      editing: false, menu: false, qOpen: false, notice: "", undo: null,
-      answers: {},
-      sentences: ver.threeLines.map(function (s) {
+    state = { amount: "three", editing: false, menu: false, qOpen: false, notice: "", undo: null, answers: {}, docs: {} };
+    amounts.forEach(function (a) {
+      state.docs[a.id] = ver[a.data].map(function (s) {
         return { original: s.text, text: s.text, memos: s.memos, interpreted: s.interpreted, basis: s.basis, edited: false, removed: false };
-      })
-    };
+      });
+    });
   }
 
   function el(tag, attrs) {
@@ -183,7 +211,17 @@
     if (node) node.focus();
   }
 
-  function present() { return state.sentences.filter(function (s) { return !s.removed; }); }
+  function sentences() { return state.docs[state.amount]; }
+  function present(id) { return state.docs[id || state.amount].filter(function (s) { return !s.removed; }); }
+  function amountName() {
+    return t(amounts.filter(function (a) { return a.id === state.amount; })[0].key);
+  }
+  function amountVars() { return { amount: amountName(), length: amountName() }; }
+  function sameAsOther() {
+    function joined(id) { return present(id).map(function (s) { return s.text; }).join(" "); }
+    var now = joined(state.amount);
+    return !!now && amounts.some(function (a) { return a.id !== state.amount && joined(a.id) === now; });
+  }
   function answered() { return ver.questions.filter(function (q) { return state.answers[q.id]; }); }
   function open() { return ver.questions.filter(function (q) { return !state.answers[q.id]; }); }
   function times(s) { return s.memos.map(function (id) { return memos[id].time; }).join(", "); }
@@ -202,6 +240,7 @@
 
     var bar = el("header", { class: "bar" },
       el("button", { class: "icon", "aria-label": t("common.any.back.a11y") }, icon('<path d="M15 5l-7 7 7 7"/>')),
+      el("span", { class: "tpl" }, t("S3.template.freenote")),
       menuButton,
       state.menu && renderMenu());
 
@@ -210,16 +249,19 @@
 
     var list = present();
     if (list.length) {
-      main.appendChild(el("article", { class: "poem" }, list.map(sentenceNode)));
-      if (list.length === 3) main.appendChild(el("div", { class: "end", "aria-hidden": "true" }));
+      // 문장을 문단 하나로 잇는다
+      main.appendChild(el("article", { class: "note-text " + state.amount },
+        el("p", {}, [].concat.apply([], list.map(sentenceNodes)))));
+      if (sameAsOther()) main.appendChild(el("p", { class: "help" }, t("S3.amount.same")));
       main.appendChild(el("p", { class: "help" }, t("S3.read.markHelp")));
     } else {
-      main.appendChild(el("p", { class: "empty" }, t("S3.read.empty.title")));
-      main.appendChild(el("p", { class: "empty-body" }, t("S3.read.empty.body")));
+      main.appendChild(el("p", { class: "empty" }, t("S3.amount.empty.title", amountVars())));
+      main.appendChild(el("p", { class: "empty-body" }, t("S3.amount.empty.body", amountVars())));
     }
 
     if (answered().length) main.appendChild(renderAnswers());
     main.appendChild(el("div", { class: "spacer" }));
+    main.appendChild(renderAmount());
 
     var rest = open();
     if (rest.length) {
@@ -243,39 +285,58 @@
     main.appendChild(el("div", { class: "actions" },
       el("button", { class: "quiet", "data-fk": "edit", onclick: function () { state.editing = true; state.menu = false; state.notice = ""; render(); window.scrollTo(0, 0); focusKey("done"); } }, t("S3.read.edit")),
       el("button", { class: "quiet", "data-fk": "all", "aria-haspopup": "dialog", onclick: allSheet }, t("S3.read.sources")),
-      el("button", { class: "quiet", disabled: nothing }, t("S3.hasDiary.transcribe"))));
+      el("button", { class: "quiet", disabled: nothing, "aria-label": nothing ? t("S3.amount.nothingToCopy.a11y", amountVars()) : null }, t("S3.hasDiary.transcribe"))));
 
     app.appendChild(bar);
     app.appendChild(main);
   }
 
+  function renderAmount() {
+    return el("div", { class: "amount", role: "group", "aria-label": t("S3.amount.label") },
+      el("span", { class: "name", "aria-hidden": "true" }, t("S3.amount.label")),
+      amounts.map(function (a) {
+        var on = a.id === state.amount;
+        var name = t(a.key);
+        return el("button", {
+          "data-fk": "amount-" + a.id, "aria-pressed": String(on),
+          "aria-label": on ? t("S3.amount.selected.a11y", { amount: name, length: name }) : null,
+          onclick: function () { state.amount = a.id; state.notice = ""; state.undo = null; announce(""); render(); focusKey("amount-" + a.id); }
+        }, name);
+      }));
+  }
+
   function markContent(s) {
     var parts = [];
-    parts.push(el("span", {}, t(s.memos.length > 1 ? "common.polished.sourceMore" : "common.polished.source", { time: memos[s.memos[0]].time, count: s.memos.length - 1 })));
-    if (s.edited) parts.push(el("span", {}, t("common.edited.mark")));
+    if (s.edited) {
+      parts.push(el("span", {}, t("common.edited.mark")));
+    } else {
+      parts.push(el("span", {}, memos[s.memos[0]].time));
+      if (s.memos.length > 1) parts.push(el("span", { "aria-hidden": "true" }, "+" + (s.memos.length - 1)));
+    }
     if (s.interpreted) parts.push(el("span", { class: "interp" }, t("common.interpreted.mark")));
     return el("span", { class: "pill", "aria-hidden": "true" }, parts);
   }
 
-  function sentenceNode(s) {
-    var index = state.sentences.indexOf(s);
+  function sentenceNodes(s) {
+    var index = sentences().indexOf(s);
     // 보이는 글자가 이름에 같은 순서로 들어가야 한다
     var label = s.memos.length > 1
       ? t("common.polished.sourceMore.a11y", { time: memos[s.memos[0]].time, count: s.memos.length - 1 })
       : t("S3.read.sourceMark.a11y", { number: present().indexOf(s) + 1, time: times(s) });
-    if (s.edited) label += ", " + t("common.edited.mark");
     if (s.interpreted) label += ", " + t("common.interpreted.mark");
+    // 직접 고친 문장은 화면처럼 메모 시각을 말하지 않고, 문장으로 구별한다
+    if (s.edited) label = t("common.edited.mark") + (s.interpreted ? ", " + t("common.interpreted.mark") : "") + ": " + s.text;
     var cut = s.text.lastIndexOf(" ");
     var head = cut > 0 ? s.text.slice(0, cut + 1) : "";
     var last = s.text.slice(head.length);
     var button = el("button", { class: "src", "data-fk": "src-" + index, "aria-label": label, "aria-haspopup": "dialog", onclick: function () { sourceSheet(s); } }, markContent(s));
     // 끝 두 글자만 표시와 묶는다. 표시가 길어도 넘치지 않고 문장에서 떨어지지 않는다
-    return el("p", {}, head, last.slice(0, -2), el("span", { class: "tail" }, last.slice(-2) + " ", button));
+    return [head, last.slice(0, -2), el("span", { class: "tail" }, last.slice(-2) + "\u00a0", button), " "];
   }
 
   function renderMenu() {
     function close() { state.menu = false; render(); focusKey("menu"); }
-    return el("div", { class: "menu", onclick: null },
+    return el("div", { class: "menu" },
       el("button", { "data-fk": "menu-first", onclick: close }, t("S3.hasDiary.regenerate")),
       el("button", { class: "danger", onclick: close }, t("S3.hasDiary.delete")));
   }
@@ -298,15 +359,17 @@
       el("h2", {}, t("S3.edit.title")),
       el("button", { class: "done", "data-fk": "done", onclick: done }, t("S3.edit.done"))));
 
-    var main = el("main", {}, el("h1", { class: "date" }, dateText));
+    var main = el("main", {},
+      el("h1", { class: "date" }, dateText),
+      el("p", { class: "edit-hint" }, t("S3.amount.editScope", amountVars())));
     if (state.notice) {
       var undone = state.undo;
       main.appendChild(el("div", { class: "notice" },
-        el("span", { role: "status" }, state.notice),
+        el("span", {}, state.notice),
         undone && undone.removed && el("div", {}, el("button", { class: "quiet", "data-fk": "undo", onclick: function () { restore(undone); } }, t("S3.afterRemove.undo")))));
     }
 
-    state.sentences.forEach(function (s, i) {
+    sentences().forEach(function (s, i) {
       if (s.removed) return;
       var tags = [];
       if (s.edited) tags.push(el("span", {}, t("common.edited.mark")));
@@ -318,14 +381,14 @@
           el("button", { class: "outline", "data-fk": "fix-" + i, "aria-label": t("S3.common.sentence.a11y", { sentence: s.text }), onclick: function () { fixSheet(s); } }, t("S6.common.title")),
           el("button", { class: "quiet", "aria-label": t("S6.common.remove") + ": " + s.text, onclick: function () { remove(s); } }, t("S6.common.remove")))));
     });
-    if (!present().length) main.appendChild(el("p", { class: "empty" }, t("S3.read.empty.title")));
+    if (!present().length) main.appendChild(el("p", { class: "empty" }, t("S3.amount.empty.title", amountVars())));
 
-    var gone = state.sentences.filter(function (s) { return s.removed; });
+    var gone = sentences().filter(function (s) { return s.removed; });
     if (gone.length) {
       main.appendChild(el("section", { class: "removed" },
         el("h3", {}, t("S3.removed.title")),
         gone.map(function (s) {
-          var i = state.sentences.indexOf(s);
+          var i = sentences().indexOf(s);
           return el("div", { class: "block" },
             el("p", {}, s.text),
             el("button", {
@@ -339,10 +402,11 @@
 
   function remove(s) {
     s.removed = true;
-    state.notice = t("S3.edit.removedToast");
+    state.notice = t("S3.amount.removedToast", amountVars());
     state.undo = s;
     render();
     focusKey("undo");
+    announce(state.notice);
   }
 
   function restore(s) {
@@ -350,7 +414,8 @@
     state.notice = t("S3.removed.restored");
     state.undo = null;
     render();
-    focusKey("fix-" + state.sentences.indexOf(s));
+    focusKey("fix-" + sentences().indexOf(s));
+    announce(state.notice);
   }
 
   /* 시트 */
@@ -380,7 +445,10 @@
       nodes = [].concat.apply([], nodes.map(function (n) {
         if (typeof n !== "string" || n.indexOf(word) < 0) return [n];
         var at = n.indexOf(word);
-        return [n.slice(0, at), el("mark", { "aria-label": t("S4.interpreted.word.a11y", { word: word }) }, word), n.slice(at + word.length)];
+        // 문구에서 단어 앞뒤의 글을 떼어 화면 읽기용으로만 둔다
+        var around = t("S4.interpreted.word.a11y", { word: "\n" }).split("\n");
+        return [n.slice(0, at), around[0] && el("span", { class: "sr" }, around[0]), el("mark", {}, word),
+          around[1] && el("span", { class: "sr" }, around[1]), n.slice(at + word.length)];
       }));
     });
     return el("div", { class: "memo" },
@@ -409,7 +477,7 @@
   }
 
   function fixSheet(s) {
-    var index = state.sentences.indexOf(s);
+    var index = sentences().indexOf(s);
     var input = el("textarea", { "aria-label": t("S6.common.input.a11y") });
     input.value = s.text;
     var note = el("p", { class: "note", role: "status" });
@@ -433,14 +501,19 @@
         s.edited && el("span", {}, t("common.edited.mark")),
         el("span", { class: "interp" }, t("common.interpreted.mark"))));
     }
-    if (s.edited) body.push(el("p", { class: "label" }, t("S6.common.original")), el("p", { class: "quote" }, s.original));
+    if (s.edited) {
+      body.push(el("p", { class: "label" }, t("S6.common.original")), el("p", { class: "quote" }, s.original),
+        el("button", { class: "quiet", onclick: function () { s.text = s.original; s.edited = false; render(); closeSheet(); focusKey("fix-" + index); } }, t("S6.common.restoreOriginal")));
+    }
     if (s.interpreted) body.push(el("p", { class: "note" }, t("S4.interpreted.note")));
     body.push(el("p", { class: "label" }, t("S6.common.sources")));
     s.memos.forEach(function (id) { body.push(memoCard(id, s.interpreted ? s.basis : [])); });
+    body.push(el("p", { class: "note" }, t("S3.amount.editScope", amountVars())));
     body.push(el("div", { class: "buttons" },
-      save,
       el("button", { class: "outline", onclick: function () { sheet.close(); remove(s); } }, t("S6.common.remove")),
-      s.edited && el("button", { class: "quiet", onclick: function () { s.text = s.original; s.edited = false; render(); closeSheet(); focusKey("fix-" + index); } }, t("S6.common.restoreOriginal"))));
+      el("div", { class: "end" },
+        el("button", { class: "quiet", onclick: closeSheet }, t("common.any.cancel")),
+        save)));
     showSheet(t("S6.common.title"), body);
     check();
   }
@@ -485,32 +558,49 @@
   // 답 자리에는 지어낸 내용 대신 입력창의 안내 글을 넣는다
   function demoAnswer() { state.answers[ver.questions[0].id] = t("S5.empty.placeholder"); }
   function demoEdit() {
-    var s = state.sentences[2];
+    var s = sentences()[2];
     s.text = day.fourthMemo.text;
     s.edited = true;
   }
   function demoEditInterpreted() {
-    var s = state.sentences[1];
+    var s = sentences()[1];
     s.text = memos.m3.text;
     s.edited = true;
   }
+  function sheetFrom(key, fn, index) {
+    render(); focusKey(key); fn(sentences()[index]);
+  }
+  function editRemoved() {
+    state.editing = true;
+    sentences()[1].removed = true;
+    state.undo = sentences()[1];
+    state.notice = t("S3.amount.removedToast", amountVars());
+  }
   var states = [
     ["read", "읽기", function () {}],
-    ["source-interpreted", "근거 보기 (해석 문장)", function () { render(); focusKey("src-1"); sourceSheet(state.sentences[1]); }],
-    ["source-two", "근거 보기 (메모 둘)", function () { render(); focusKey("src-0"); sourceSheet(state.sentences[0]); }],
+    ["read-one", "읽기 (한 문장)", function () { state.amount = "one"; }],
+    ["read-three", "읽기 (세 문장)", function () { state.amount = "three"; }],
+    ["read-long", "읽기 (긴 글)", function () { state.amount = "long"; }],
+    ["source-interpreted", "근거 보기 (해석 문장)", function () { sheetFrom("src-1", sourceSheet, 1); }],
+    ["source-two", "근거 보기 (메모 둘)", function () { sheetFrom("src-0", sourceSheet, 0); }],
+    ["source-one", "근거 보기 (한 문장)", function () { state.amount = "one"; sheetFrom("src-0", sourceSheet, 0); }],
     ["questions", "질문 펼침", function () { state.qOpen = true; }],
     ["answer-sheet", "답 쓰기", function () { state.qOpen = true; render(); focusKey("q-" + ver.questions[0].id); answerSheet(ver.questions[0]); }],
     ["answered", "답 저장 뒤", demoAnswer],
     ["edit", "손보기", function () { state.editing = true; }],
-    ["edit-sheet", "문장 고치기", function () { state.editing = true; render(); focusKey("fix-1"); fixSheet(state.sentences[1]); }],
-    ["removed", "문장 뺀 뒤 (손보기)", function () { state.editing = true; state.sentences[1].removed = true; state.undo = state.sentences[1]; state.notice = t("S3.edit.removedToast"); }],
-    ["read-removed", "문장 뺀 뒤 읽기", function () { state.sentences[1].removed = true; }],
+    ["edit-one", "손보기 (한 문장)", function () { state.amount = "one"; state.editing = true; }],
+    ["edit-long", "손보기 (긴 글)", function () { state.amount = "long"; state.editing = true; }],
+    ["edit-sheet", "문장 고치기", function () { state.editing = true; sheetFrom("fix-1", fixSheet, 1); }],
+    ["removed", "문장 뺀 뒤 (손보기)", editRemoved],
+    ["read-removed", "문장 뺀 뒤 읽기", function () { sentences()[1].removed = true; }],
     ["read-edited", "고친 뒤 읽기", demoEdit],
     ["read-edited-interpreted", "해석 문장을 고친 뒤 읽기", demoEditInterpreted],
-    ["source-edited-interpreted", "근거 보기 (고친 해석 문장)", function () { demoEditInterpreted(); render(); focusKey("src-1"); sourceSheet(state.sentences[1]); }],
-    ["menu", "메뉴",function () { state.menu = true; }],
+    ["edited-then-long", "세 문장에서 고치고 빼고 긴 글 보기", function () { demoEdit(); sentences()[1].removed = true; state.amount = "long"; }],
+    ["source-edited-interpreted", "근거 보기 (고친 해석 문장)", function () { demoEditInterpreted(); sheetFrom("src-1", sourceSheet, 1); }],
+    ["menu", "메뉴", function () { state.menu = true; }],
     ["all-sources", "메모 원문 모두 보기", function () { render(); focusKey("all"); allSheet(); }],
-    ["empty", "세 문장을 모두 뺌", function () { state.sentences.forEach(function (s) { s.removed = true; }); }]
+    ["empty", "문장을 모두 뺌 (세 문장)", function () { sentences().forEach(function (s) { s.removed = true; }); }],
+    ["empty-one", "문장을 모두 뺌 (한 문장)", function () { state.amount = "one"; sentences().forEach(function (s) { s.removed = true; }); }]
   ];
 
   window.PROTO = {
@@ -520,6 +610,7 @@
       if (!found) return;
       if (sheet.open) sheet.close();
       opener = null;
+      announce("");
       reset();
       found[2]();
       if (!sheet.open) render();
