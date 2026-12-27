@@ -185,6 +185,22 @@ window.STRINGS = {
   "S3.read.empty.title": { screen: "S3", state: "읽기", text: "남은 문장이 없어요" },
   "S3.read.empty.body": { screen: "S3", state: "읽기", text: "뺀 문장은 '고치기'에서 되돌릴 수 있어요." },
 
+  // S3 템플릿, 분량
+  "S3.template.daily": { screen: "S3", state: "읽기", text: "데일리" },
+  "S3.template.weekly": { screen: "S3", state: "읽기", text: "위클리" },
+  "S3.template.freenote": { screen: "S3", state: "읽기", text: "프리노트" },
+  "S3.amount.label": { screen: "S3", state: "읽기", text: "분량" },
+  "S3.amount.oneLine": { screen: "S3", state: "읽기", text: "한 문장" },
+  "S3.amount.threeLines": { screen: "S3", state: "읽기", text: "세 문장" },
+  "S3.amount.page": { screen: "S3", state: "읽기", text: "긴 글" },
+  "S3.amount.selected.a11y": { screen: "S3", state: "읽기", text: "지금 보는 분량: {amount}" },
+  "S3.amount.same": { screen: "S3", state: "읽기", text: "다른 분량과 글이 같아요." },
+  "S3.amount.removedToast": { screen: "S3", state: "손보기", text: "지금 분량에서만 뺐어요. 다른 분량에는 남아 있을 수 있어요." },
+  "S3.amount.editScope": { screen: "S3", state: "손보기", text: "고친 내용은 지금 분량({amount})에만 적용돼요." },
+  "S3.amount.empty.title": { screen: "S3", state: "읽기", text: "이 분량에는 남은 문장이 없어요" },
+  "S3.amount.empty.body": { screen: "S3", state: "읽기", text: "'고치기'에서 뺀 문장을 되돌리거나 다른 분량을 볼 수 있어요." },
+  "S3.amount.nothingToCopy.a11y": { screen: "S3", state: "읽기", text: "옮겨 쓰기, 이 분량에는 옮겨 쓸 문장이 없어 누를 수 없어요" },
+
   // S4 근거 보기
   "S4.common.title": { screen: "S4", state: "공통", text: "이 문장의 근거" },
   "S4.common.sentence": { screen: "S4", state: "공통", text: "일기 문장" },
