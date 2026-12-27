@@ -52,6 +52,11 @@
 | 디자인 산출물 | [화면 목록](../design/flows/screens.md) | DRAFT | 2026-12-23 |
 | 디자인 산출물 | [상태 매트릭스](../design/flows/states.md) | DRAFT | 2026-12-23 |
 | 디자인 산출물 | [열린 질문](../design/flows/open-questions.md) | DRAFT | 2026-12-23 |
+| 디자인 산출물 | [화면 문구 안내](../design/copy/copy-table.md) | DRAFT | 2026-12-23 |
+| 디자인 산출물 | [용어집](../design/copy/glossary.md) | DRAFT | 2026-12-23 |
+| 디자인 산출물 | [보이스와 톤](../design/copy/voice-and-tone.md) | DRAFT | 2026-12-23 |
+| 디자인 산출물 | [시안 자동 검사 결과](../design/checks/prototypes.md) | DRAFT | 2026-12-23 |
+| 디자인 산출물 | [시안 테스트 과제](../design/checks/blind-test.md) | DRAFT | 2026-12-23 |
 | 결정 | [ADR 목록](decisions/README.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0001: 플랫폼 방향](decisions/0001-platform-direction.md) | APPROVED | 2026-12-22 |
 | 결정 | [ADR 0002: git 작업 방식](decisions/0002-git-workflow.md) | APPROVED | 2026-12-22 |

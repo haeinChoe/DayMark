@@ -73,7 +73,8 @@
 
 | 확인 | 명령 | 결과 (2026-12-22, 이미지와 단위 테스트는 2026-12-23) |
 | --- | --- | --- |
-| 단위 테스트 | `npm test` | 42개 통과 |
+| 단위 테스트 | `npm test` | 43개 통과 |
+| 시안의 모든 상태를 브라우저로 띄우는 검사 | `node tools/team/check-prototypes.ts [화면을 저장할 폴더]` | [시안 자동 검사 결과](../../design/checks/prototypes.md). `playwright-cli`와 Chromium이 필요함 |
 | 역할 파일 검사 | `npm run check:roles` | 역할 4개, 문제 없음 |
 | 실제 서브에이전트에서 금지 읽기가 막히는지 | 아래 절차 1 | 허용 파일은 읽고, `design/rationale/` 읽기는 역할 가드가 거부. 행동 기록에 두 판정이 에이전트 ID와 함께 남음 |
 | 루트 아래 `.worktrees/` 안의 파일을 다룰 때 | 절차 1과 같은 방식. 파일을 `.worktrees/probe/` 아래에 두고 절대 경로로 지시 | 브리프 읽기와 `design/reviews/` 쓰기는 허용, `design/rationale/` 읽기와 `design/flows/` 쓰기는 거부 |
