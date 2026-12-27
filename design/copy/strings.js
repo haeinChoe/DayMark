@@ -168,6 +168,23 @@ window.STRINGS = {
   "S3.nothingToCopy.note": { screen: "S3", state: "옮길 문장 없음", text: "이 길이에는 옮겨 쓸 문장이 없어요" },
   "S3.nothingToCopy.button.a11y": { screen: "S3", state: "옮길 문장 없음", text: "옮겨 쓰기, 이 길이에는 옮겨 쓸 문장이 없어 누를 수 없어요" },
 
+  // S3 읽기, 손보기, 주간
+  "S3.read.questions": { screen: "S3", state: "읽기", text: "메모에 없어 비워 둔 질문 {count}개 보기" },
+  "S3.read.sources": { screen: "S3", state: "읽기", text: "근거 메모 모두 보기" },
+  "S3.read.edit": { screen: "S3", state: "읽기", text: "고치기" },
+  "S3.read.menu.a11y": { screen: "S3", state: "읽기", text: "일기 메뉴: 다시 만들기, 지우기" },
+  "S3.read.sourceMark.a11y": { screen: "S3", state: "읽기", text: "{number}번째 문장의 근거: {time} 메모" },
+  "S3.read.markHelp": { screen: "S3", state: "읽기", text: "문장 끝 표시를 누르면 그 문장의 메모가 보여요." },
+  "S3.edit.title": { screen: "S3", state: "손보기", text: "일기 고치기" },
+  "S3.edit.done": { screen: "S3", state: "손보기", text: "고치기 마치기" },
+  "S3.week.title": { screen: "S3", state: "읽기", text: "{from}부터 {to}까지" },
+  "S3.week.day.a11y": { screen: "S3", state: "읽기", text: "{date}, {status}" },
+  "S3.week.memoOnly": { screen: "S3", state: "읽기", text: "메모만 있음" },
+  "S3.week.future.a11y": { screen: "S3", state: "읽기", text: "아직 오지 않은 날" },
+  "S3.edit.removedToast": { screen: "S3", state: "손보기", text: "문장을 뺐어요." },
+  "S3.read.empty.title": { screen: "S3", state: "읽기", text: "남은 문장이 없어요" },
+  "S3.read.empty.body": { screen: "S3", state: "읽기", text: "뺀 문장은 '고치기'에서 되돌릴 수 있어요." },
+
   // S4 근거 보기
   "S4.common.title": { screen: "S4", state: "공통", text: "이 문장의 근거" },
   "S4.common.sentence": { screen: "S4", state: "공통", text: "일기 문장" },

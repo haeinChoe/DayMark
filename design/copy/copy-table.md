@@ -1,8 +1,8 @@
 # 문구표
 
 > Status: DRAFT
-> Last reviewed: 2026-12-23
-> Origin: UX 라이터 에이전트, Issue #29
+> Last reviewed: 2026-12-28
+> Origin: UX 라이터 에이전트, Issue #29, Issue #31
 
 ## 파일
 
@@ -28,6 +28,7 @@
 - S4에서 메모가 있는 하루 화면으로 가는 버튼은 수정한 메모면 `S4.changed.viewNow`, 그 밖에는 `S4.common.viewMemo`다. 삭제한 메모에는 두지 않는다
 - `S7.common.newDiary`는 옮겨 쓰는 중에 다시 만들기가 끝났을 때 보인다
 - `S7.common.formatValue`는 형식 버튼의 글이다. `{format}`에는 형식 이름 또는 `S7.noFormat.name`을 넣는다
+- `S3.read.*`, `S3.edit.*`, `S3.week.*`는 일기 화면 시안(`prototypes/diary/`)의 문구다. 형식마다 길이가 하나라 길이 전환이 없으므로 '이 길이'를 말하는 문구(`S3.emptyBody.*`, `S3.afterRemove.toast`, `S6.common.scope`) 대신 쓴다
 - `S4.interpreted.note`는 해석 문장의 설명이다. 직접 고친 문장의 S4에서는 '고치기 전 문장' 쪽에 둔다
 
 ## 문구를 따로 두지 않은 상태
