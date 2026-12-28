@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DayMark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cover: #31463d;
+    --paper: #fbf8ee;
+    --ink: #23262b;
+    --print: #3d5a4d;
+    --soft: #5b605a;
+    --rule: #d9ddd0;
+    --hair: #b9c2b4;
+    --red: #a23d2c;
+    --wash: #f2e6ae;
+    --serif: "Gowun Batang", "Noto Serif KR", "Nanum Myeongjo", serif;
+    --sans: "IBM Plex Sans KR", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: #cfd0c6; }
+  body { margin: 0; color: var(--ink); font-family: var(--sans); word-break: keep-all; overflow-wrap: anywhere; }
+  button, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; min-width: 48px; min-height: 48px; }
+  button:focus-visible, textarea:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+  .sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  mark { position: relative; }
+
+  /* 표지, 책등, 종이 묶음 */
+  .app { width: min(100%, 412px); margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--cover); position: relative; padding: 0 9px 10px 0; }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 0 0 6px; color: #fbf8ee; flex: none; }
+  .bar button { color: #fbf8ee; }
+  .bar h2 { flex: 1; margin: 0 0 0 8px; font-size: 16px; font-weight: 500; }
+  .bar .done { padding: 0 12px; font-size: 14px; font-weight: 600; }
+  .bar svg { display: block; margin: auto; }
+  .paper {
+    flex: 1; display: flex; flex-direction: column; position: relative;
+    padding: 10px 24px 4px 30px;
+    background:
+      linear-gradient(90deg, rgba(49,40,20,.20) 0, rgba(49,40,20,.07) 7px, rgba(255,255,255,.55) 17px, rgba(255,255,255,0) 28px),
+      var(--paper);
+    border-radius: 0 7px 7px 0;
+    box-shadow: 1px 1px 0 #d8d4c4, 2px 2px 0 #f4f1e5, 3px 3px 0 #d0ccbc, 4px 4px 0 #eeebde, 5px 5px 0 #bfbbac;
+  }
+
+  /* 인쇄된 머리 */
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; padding-bottom: 9px; border-bottom: 3px double var(--print); color: var(--print); flex: none; }
+  .date { display: flex; align-items: flex-end; gap: 9px; }
+  .day { font-size: 70px; line-height: .86; font-weight: 200; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .ym { font-size: 13px; line-height: 1.45; font-weight: 400; padding-bottom: 1px; white-space: nowrap; }
+  .ym b { display: block; font-weight: 600; font-size: 16px; }
+  .cal { border-collapse: collapse; font-size: 12px; line-height: 14px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cal th { font-weight: 500; color: var(--print); border-bottom: 1px solid var(--hair); }
+  .cal td, .cal th { width: 22px; padding: 0; }
+  /* 인쇄된 무늬: 옅은 숫자, 오늘은 밑줄만. 누를 것처럼 보이지 않게 한다 */
+  .cal { cursor: default; user-select: none; }
+  .cal td { color: #686d66; }
+  .cal td:first-child, .cal th:first-child { color: var(--red); }
+  .cal .now { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; color: var(--ink); }
+
+  /* 줄 친 면: 한 줄 48px */
+  .ruled { flex: 1; padding-top: 4px; background: repeating-linear-gradient(transparent 0 38px, var(--rule) 38px 39px, transparent 39px 48px) 0 4px; }
+  .entry { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 48px; }
+  .s.on { background: var(--wash); box-shadow: 0 0 0 2px var(--wash); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .tail { white-space: nowrap; }
+  /* 표시는 앞 문장에 붙이고 다음 문장과는 띄운다. 번호와 글자는 한 테두리에 묶는다 */
+  /* 오른쪽에는 음수 여백을 두지 않는다. 누르는 영역이 글의 폭을 넘지 않아야 한다 */
+  .mark { display: inline-flex; align-items: center; justify-content: flex-start; vertical-align: top; height: 48px; margin: 0 0 0 -16px; padding: 0 5px 9px 17px; position: relative; font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--print); }
+  .chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 18px; height: 18px; white-space: nowrap; font-weight: 600; border: 1px solid var(--print); border-radius: 9px; background: var(--paper); }
+  .labeled .chip { padding: 0 6px; }
+  .chip em { font-style: normal; }
+  .interp { color: var(--red); }
+
+  .help { margin: 0; font-size: 12px; line-height: 24px; color: var(--soft); }
+  .under { flex: none; border-top: 1px solid var(--hair); }
+
+  /* 분량: 인쇄된 보기에 동그라미를 친 모양. 고른 것은 테두리와 굵기로도 알린다 */
+  .amount { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--rule); }
+  .amount > span { flex: 1; font-size: 12px; color: var(--print); }
+  .amount button { min-width: 64px; font-size: 13px; color: var(--soft); }
+  .amount button span { display: inline-block; padding: 0 10px; line-height: 26px; border: 1.5px solid transparent; border-radius: 50%; }
+  .amount button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+  .amount button[aria-pressed="true"] span { border-color: var(--print); }
+  .qtoggle { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 48px; text-align: left; font-size: 14px; font-weight: 500; color: var(--print); }
+  .qtoggle::after { content: ""; width: 8px; height: 8px; margin: 0 6px 4px 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); flex: none; }
+  .qtoggle[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: -4px; }
+  .label { margin: 0; font-size: 12px; font-weight: 600; line-height: 48px; color: var(--print); }
+  .qrow { display: flex; flex-direction: column; align-items: flex-start; }
+  .qrow p { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 48px; }
+  .write { font-size: 14px; font-weight: 600; color: var(--print); text-decoration: underline; text-underline-offset: 4px; text-align: left; }
+  .asked { margin: 0; font-size: 13px; line-height: 48px; color: var(--soft); }
+  .answer { display: flex; align-items: flex-start; gap: 8px; }
+  .answer .text { flex: 1; text-align: left; font-family: var(--serif); font-size: 18px; line-height: 48px; min-width: 0; }
+  .answer .tag { font-size: 12px; font-weight: 600; color: var(--print); flex: none; }
+
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; border-top: 1px solid var(--rule); flex: none; }
+  .foot button { font-size: 14px; font-weight: 500; color: var(--print); padding: 0 6px; }
+  .foot button:disabled { color: #6b6f69; font-weight: 300; cursor: default; }
+  .emptybody { margin: 0; font-size: 14px; line-height: 48px; color: var(--soft); }
+
+  /* 손보기 */
+  .scope, .notice { font-size: 13px; line-height: 1.6; color: var(--soft); margin: 10px 0; }
+  .notice { display: flex; align-items: center; gap: 8px; color: var(--ink); background: #edeedd; padding: 4px 4px 4px 12px; }
+  .notice span { flex: 1; }
+  .notice button { font-weight: 600; color: var(--print); padding: 0 10px; }
+  .row { border-bottom: 1px solid var(--rule); padding: 10px 0 4px; }
+  .row p { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 1.75; }
+  .flags { font-size: 12px; font-weight: 600; color: var(--print); margin-right: 6px; font-family: var(--sans); }
+  .acts { display: flex; justify-content: flex-end; gap: 8px; }
+  .acts button { font-size: 14px; font-weight: 500; color: var(--print); padding: 0 10px; }
+  .removed p { color: var(--soft); }
+
+  /* 메뉴와 시트 */
+  .menu { position: absolute; top: 44px; right: 14px; z-index: 5; background: #fffdf6; border: 1px solid var(--hair); box-shadow: 0 8px 24px rgba(20,30,25,.25); min-width: 210px; padding: 4px 0; }
+  .menu button { display: block; width: 100%; text-align: left; padding: 0 18px; font-size: 15px; }
+  .menu button + button { border-top: 1px solid var(--rule); color: var(--red); }
+  .veil { position: fixed; inset: 0; background: rgba(24,32,28,.45); z-index: 10; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: min(100%, 412px); max-height: 86vh; overflow: auto; background: #fffdf6; border-radius: 14px 14px 0 0; padding: 8px 24px 20px; animation: up .2s ease-out; }
+  @keyframes up { from { transform: translateY(24px); opacity: 0; } }
+  .sheethead { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 3px double var(--print); margin-bottom: 8px; }
+  .sheethead h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 600; color: var(--print); }
+  .sheethead button { flex: none; font-size: 14px; font-weight: 500; color: var(--print); padding: 0 0 0 12px; text-align: right; }
+  .sheet h3 { font-size: 12px; font-weight: 600; color: var(--print); margin: 16px 0 4px; }
+  .sheet .quote { font-family: var(--serif); font-size: 17px; line-height: 1.75; margin: 0; }
+  .sheet .note { font-size: 13px; line-height: 1.65; color: var(--soft); margin: 8px 0; }
+  .memo { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--rule); padding: 6px 0 10px; }
+  .memo time, .memo .when { font-size: 12px; color: var(--soft); }
+  .memo span.body { font-size: 17px; line-height: 1.65; }
+  mark { background: var(--wash); color: inherit; font-weight: 600; }
+  textarea { width: 100%; min-height: 120px; resize: vertical; border: 1px solid var(--hair); background: var(--paper); padding: 10px 12px; font-family: var(--serif); font-size: 18px; line-height: 1.75; }
+  textarea::placeholder { color: var(--soft); opacity: 1; }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .buttons button { padding: 0 16px; font-size: 14px; font-weight: 500; color: var(--print); }
+  .buttons .primary { background: var(--print); color: #fff; font-weight: 600; }
+  .buttons .primary:disabled { background: #ebe7da; color: #5a5e58; cursor: default; }
+  .buttons .left { margin-right: auto; padding-left: 0; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="layer"></div>
+<p class="sr" id="live" role="status"></p>
+
+<script src="../../copy/strings.js"></script>
+<script src="../../copy/sample-diary.js"></script>
+<script>
+(function () {
+  var S = window.STRINGS, today = window.SAMPLE.today, version = today.versions.four.B;
+  var memos = today.memos.concat(today.fourthMemo);
+  var app = document.getElementById("app"), layer = document.getElementById("layer");
+  var state, opener;
+
+  function t(key, vars) {
+    var s = S[key] ? S[key].text : key;
+    return s.replace(/\{(\w+)\}/g, function (m, k) { return vars && k in vars ? vars[k] : m; });
+  }
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    for (var k in props || {}) {
+      var v = props[k];
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "onclick" || k === "oninput") el[k] = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    [].slice.call(arguments, 2).forEach(function add(c) {
+      if (Array.isArray(c)) c.forEach(add);
+      else if (c != null && c !== false) el.append(c);
+    });
+    return el;
+  }
+  function btn(label, fn, props) {
+    return h("button", Object.assign({ type: "button", onclick: fn }, props), label);
+  }
+  function icon(d) {
+    var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "22"); s.setAttribute("height", "22"); s.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "1.8"); p.setAttribute("stroke-linecap", "round");
+    s.append(p); return s;
+  }
+
+  var AMOUNTS = ["oneLine", "threeLines", "page"];
+  function fresh() {
+    var sets = {};
+    AMOUNTS.forEach(function (a) {
+      sets[a] = version[a].map(function (s, i) {
+        return { id: i, text: s.text, original: s.text, memos: s.memos, interpreted: s.interpreted, basis: s.basis, removed: false };
+      });
+    });
+    /* 문장은 분량마다 따로, 질문과 답은 하나 */
+    return { mode: "read", menu: false, qOpen: false, answers: {}, notice: null, on: null, amount: "page", sets: sets };
+  }
+  function sentences() { return state.sets[state.amount]; }
+  function kept(amount) { return state.sets[amount || state.amount].filter(function (s) { return !s.removed; }); }
+  function amountName(a) { return t("S3.amount." + (a || state.amount)); }
+  function ta(key) { return t(key, { amount: amountName() }); }
+  function memo(id) { return memos.find(function (m) { return m.id === id; }); }
+  function isEdited(s) { return s.text !== s.original; }
+
+  /* 날짜만으로 정해지는 인쇄면 */
+  function printedHead() {
+    var p = today.date.split("-").map(Number), y = p[0], m = p[1], d = p[2];
+    var date = new Date(y, m - 1, d);
+    var fmt = function (o, x) { return new Intl.DateTimeFormat("ko-KR", o).format(x); };
+    var weekday = fmt({ weekday: "long" }, date), month = fmt({ month: "long" }, date);
+    var first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
+    var rows = [], cells = [];
+    for (var i = 0; i < first; i++) cells.push(h("td"));
+    for (var n = 1; n <= last; n++) {
+      cells.push(h("td", null, n === d ? h("span", { class: "now" }, String(n)) : String(n)));
+      if (cells.length === 7 || n === last) { rows.push(h("tr", null, cells)); cells = []; }
+    }
+    var names = [0, 1, 2, 3, 4, 5, 6].map(function (w) { return h("th", { scope: "col" }, fmt({ weekday: "narrow" }, new Date(2023, 0, 1 + w))); });
+    return h("header", { class: "head" },
+      h("h1", { class: "sr" }, t("S3.common.title", { date: t("common.any.date", { month: m, day: d, weekday: weekday }) })),
+      h("div", { class: "date", "aria-hidden": "true" },
+        h("div", { class: "day" }, String(d)),
+        h("div", { class: "ym" }, String(y), h("b", null, month), weekday)),
+      state.mode === "read" && h("table", { class: "cal", "aria-hidden": "true" }, h("thead", null, h("tr", null, names)), h("tbody", null, rows)));
+  }
+
+  function markFor(s, number) {
+    var labels = [];
+    if (s.interpreted) labels.push(h("em", { class: "interp" }, t("common.interpreted.mark")));
+    if (isEdited(s)) labels.push(h("em", null, t("common.edited.mark")));
+    var name = t("S3.read.sourceMark.a11y", { number: number, time: s.memos.map(function (id) { return memo(id).time; }).join(", ") });
+    if (s.interpreted) name +=", " + t("common.interpreted.mark");
+    if (isEdited(s)) name += ", " + t("common.edited.mark");
+    return btn(h("span", { class: "chip" }, h("span", null, String(number)), labels),function () { openSource(s.id); },
+      { class: "mark" + (labels.length ? " labeled" : ""), "aria-label": name, "data-s": s.id, "aria-haspopup": "dialog" });
+  }
+
+  function entry() {
+    var p = h("p", { class: "entry" });
+    kept().forEach(function (s, i) {
+      /* 표시와 함께 줄을 넘는 글은 마지막 낱말, 길어도 여섯 글자. 띄어쓰기 없는 긴 글이 넘치지 않게 한다 */
+      var cut = Math.max(s.text.lastIndexOf(" ") + 1, s.text.length - 6);
+      p.append(h("span", { class: "s" + (state.on === s.id ? " on" : "") },
+        s.text.slice(0, cut),
+        h("span", { class: "tail" }, s.text.slice(cut), markFor(s, i + 1))), " ");
+    });
+    return p;
+  }
+
+  /* 저장한 답은 본문 바로 아래 줄에 둔다 */
+  function answers() {
+    var out = [];
+    version.questions.filter(function (q) { return state.answers[q.id]; }).forEach(function (q) {
+      var a = state.answers[q.id];
+      out.push(
+        h("p", { class: "asked" }, q.text),
+        h("div", { class: "answer" },
+          btn(a, function () { openAnswer(q); }, { class: "text", "aria-label": t("S3.questionAnswered.a11y", { answer: a }), "data-q": q.id }),
+          btn(t("common.answer.mark"), function () { openAnswerSource(q); }, { class: "tag", "aria-label": t("common.answer.mark.a11y"), "data-tag": q.id })));
+    });
+    return out;
+  }
+
+  function questions() {
+    var open = version.questions.filter(function (q) { return !state.answers[q.id]; });
+    var out = [];
+    if (open.length) {
+      out.push(btn(t("S3.read.questions", { count: open.length }), function () { state.qOpen = !state.qOpen; render(); focus(".qtoggle"); },
+        { class: "qtoggle", "aria-expanded": String(state.qOpen) }));
+      if (state.qOpen) {
+        out.push(h("h2", { class: "label" }, t("S3.questionEmpty.sectionTitle")));
+        open.forEach(function (q) {
+          out.push(h("div", { class: "qrow" }, h("p", null, q.text),
+            btn(t("S3.questionEmpty.placeholder"), function () { openAnswer(q); },
+              { class: "write", "aria-label": t("S3.questionEmpty.a11y", { question: q.text }), "data-q": q.id })));
+        });
+      }
+    }
+    return out;
+  }
+
+  function setAmount(a) {
+    state.amount = a; state.notice = null; state.on = null; state.menu = false;
+    render(); focus('[data-amount="' + a + '"]');
+  }
+  function amountPicker() {
+    return h("div", { class: "amount", role: "group", "aria-label": t("S3.amount.label") },
+      h("span", { "aria-hidden": "true" }, t("S3.amount.label")),
+      AMOUNTS.map(function (a) {
+        var on = a === state.amount;
+        return btn(h("span", null, amountName(a)), function () { setAmount(a); },
+          { "aria-pressed": String(on), "data-amount": a, "aria-label": on && t("S3.amount.selected.a11y", { amount: amountName(a) }) });
+      }));
+  }
+  function sameAsOther() {
+    var text = function (a) { return kept(a).map(function (s) { return s.text; }).join(" "); };
+    return kept().length > 0 && AMOUNTS.some(function (a) { return a !== state.amount && text(a) === text(state.amount); });
+  }
+
+  function readView() {
+    var copyOff = !kept().length && !Object.keys(state.answers).length;
+    var menuBtn = btn(icon("M5 12h.01M12 12h.01M19 12h.01"), function () {
+      state.menu = !state.menu; render(); focus(state.menu ? ".menu button" : ".menubtn");
+    }, { class: "menubtn", "aria-label": t("S3.read.menu.a11y"), "aria-expanded": String(state.menu), "aria-haspopup": "true" });
+    var closeMenu = function () { state.menu = false; render(); focus(".menubtn"); };
+    return [
+      h("div", { class: "bar" }, btn(icon("M15 5l-7 7 7 7"), function () {}, { "aria-label": t("common.any.back.a11y") }), h("h2", null, t("S3.template.daily")), menuBtn),
+      state.menu && h("div", { class: "menu" }, btn(t("S3.hasDiary.regenerate"), closeMenu), btn(t("S3.hasDiary.delete"), closeMenu)),
+      h("main", { class: "paper" },
+        printedHead(),
+        h("div", { class: "ruled" },
+          kept().length ? entry() : emptyNotice(),
+          answers()),
+        h("div", { class: "under" },
+          sameAsOther() && h("p", { class: "help" }, ta("S3.amount.same")),
+          kept().length > 0 && h("p", { class: "help" }, t("S3.read.markHelp")),
+          questions(),
+          amountPicker()),
+        h("div", { class: "foot" },
+          btn(t("S3.read.edit"), function () { state.mode = "edit"; state.notice = null; render(); focus(".done"); }, { class: "editbtn" }),
+          btn(t("S3.read.sources"), openAll, { class: "allbtn", "aria-haspopup": "dialog" }),
+          btn(t("S3.hasDiary.transcribe"), function () {},
+            { class: "copybtn", disabled: copyOff, "aria-label": copyOff && ta("S3.amount.nothingToCopy.a11y") })))
+    ];
+  }
+
+  function emptyNotice() {
+    return [h("p", { class: "entry" }, ta("S3.amount.empty.title")), h("p", { class: "emptybody" }, ta("S3.amount.empty.body"))];
+  }
+
+  function editView() {
+    var list = kept(), gone = sentences().filter(function (s) { return s.removed; });
+    var rows = list.map(function (s) {
+      return h("div", { class: "row" },
+        h("p", null,
+          s.interpreted && h("span", { class: "flags interp" }, t("common.interpreted.mark")),
+          isEdited(s) && h("span", { class: "flags" }, t("common.edited.mark")),
+          s.text),
+        h("div", { class: "acts" },
+          btn(t("S6.common.title"), function () { openEdit(s); }, { "data-edit": s.id, "aria-label": t("S3.common.sentence.a11y", { sentence: s.text }) }),
+          btn(t("S6.common.remove"), function () { remove(s); }, { "data-remove": s.id, "aria-label": t("S6.common.remove") + ": " + s.text })));
+    });
+    return [
+      h("div", { class: "bar" },
+        h("h2", null, t("S3.edit.title")),
+        btn(t("S3.edit.done"), function () { state.mode = "read"; state.notice = null; render(); focus(".editbtn"); }, { class: "done" })),
+      h("main", { class: "paper" },
+        printedHead(),
+        h("p", { class: "scope" }, ta("S3.amount.editScope")),
+        state.notice && h("div", { class: "notice" },
+          h("span", null, ta(state.notice.key)),
+          state.notice.undo != null && btn(t("S3.afterRemove.undo"), function () { restore(sentences()[state.notice.undo]); }, { class: "undo" })),
+        list.length ? rows : emptyNotice()[0],
+        gone.length > 0 && h("section", { class: "removed" },
+          h("h2", { class: "label" }, t("S3.removed.title")),
+          gone.map(function (s) {
+            return h("div", { class: "row" }, h("p", null, s.text),
+              h("div", { class: "acts" }, btn(t("S3.removed.restore"), function () { restore(s); }, { "aria-label": t("S3.removed.restore.a11y", { sentence: s.text }) })));
+          })))
+    ];
+  }
+
+  function remove(s) {
+    s.removed = true; state.notice = { key: "S3.amount.removedToast", undo: s.id }; render(); focus(".undo");
+    announce(ta(state.notice.key));
+  }
+  function restore(s) {
+    s.removed = false; state.notice = { key: "S3.removed.restored" }; render(); focus('[data-edit="' + s.id + '"]');
+    announce(ta(state.notice.key));
+  }
+  /* 늘 있는 알림 칸의 글자만 바꾼다. 비운 뒤 넣어야 같은 글도 다시 알려진다 */
+  var announcing;
+  function announce(text) {
+    var live = document.getElementById("live");
+    clearTimeout(announcing);
+    live.textContent = "";
+    if (text) announcing = setTimeout(function () { live.textContent = text; }, 100);
+  }
+
+  function render() {
+    app.replaceChildren();
+    (state.mode === "read" ? readView() : editView()).forEach(function (n) { if (n) app.append(n); });
+    spaceMarks();
+  }
+  /* 아주 짧은 문장이 이어질 때 표시의 누르는 영역이 겹치지 않게 벌린다 */
+  function spaceMarks() {
+    var prev = null;
+    app.querySelectorAll(".mark").forEach(function (el) {
+      var r = el.getBoundingClientRect(), edge = el.closest(".entry").getBoundingClientRect().left;
+      /* 마지막 낱말이 아주 짧고 줄 첫머리에 오면 왼쪽으로 나가지 않게 민다 */
+      if (r.left < edge) {
+        el.style.marginLeft = (parseFloat(getComputedStyle(el).marginLeft) + edge - r.left) + "px";
+        r = el.getBoundingClientRect();
+      }
+      if (prev&& Math.abs(r.top - prev.top) < 40 && r.left < prev.right) {
+        el.style.marginLeft = (parseFloat(getComputedStyle(el).marginLeft) + prev.right - r.left + 1) + "px";
+        r = el.getBoundingClientRect();
+      }
+      prev = r;
+    });
+  }
+  function focus(sel) { var el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); }
+
+  function reveal(qid) {
+    var el = app.querySelector('.answer [data-q="' + qid + '"]');
+    if (el) el.scrollIntoView({ block: "nearest" });
+  }
+
+  /* 시트 */
+  function openSheet(title, body, returnTo, closeLabel) {
+    opener = returnTo;
+    var sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "st", tabindex: "-1" },
+      h("div", { class: "sheethead" }, h("h2", { id: "st" }, title), btn(closeLabel || t("common.any.close"), closeSheet, { class: "close" })),
+      body);
+    var veil = h("div", { class: "veil" }, sheet);
+    veil.onclick = function (e) { if (e.target === veil) closeSheet(); };
+    layer.replaceChildren(veil);
+    app.inert = true;
+    (sheet.querySelector("textarea") || sheet.querySelector(".close")).focus({ preventScroll: true });
+  }
+  function dropSheet() { layer.replaceChildren(); app.inert = false; }
+  function closeSheet() {
+    dropSheet();
+    var back = opener; opener = null;
+    if (state.on != null) { state.on = null; render(); }
+    if (back) focus(back);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (layer.firstChild) closeSheet();
+    else if (state.menu) { state.menu = false; render(); focus(".menubtn"); }
+  });
+  document.addEventListener("click", function (e) {
+    if (state.menu && !e.target.closest(".menu, .menubtn") && e.target.isConnected) { state.menu = false; render(); }
+  });
+
+  function memoBlock(m, basis) {
+    var body = h("span", { class: "body" });
+    var words = (basis || []).filter(function (w) { return m.text.indexOf(w) >= 0; });
+    var rest = m.text;
+    words.sort(function (a, b) { return m.text.indexOf(a) - m.text.indexOf(b); }).forEach(function (w) {
+      var i = rest.indexOf(w);
+      if (i < 0) return;
+      /* title은 읽는 중에 전달되지 않는 일이 많아, 문구를 낱말 앞뒤의 숨긴 글자로 넣는다 */
+      var around = t("S4.interpreted.word.a11y", { word: "\u0000" }).split("\u0000");
+      body.append(rest.slice(0, i), h("mark", null,
+        h("span", { class: "sr" }, around[0]), w, h("span", { class: "sr" }, around[1] || ",")));
+      rest = rest.slice(i + w.length);
+    });
+    body.append(rest);
+    return h("div", { class: "memo" }, h("span", { class: "when" }, t("common.any.memoTime", { time: m.time })), body);
+  }
+  function sourcesTitle(list) {
+    return h("h3", null, list.length > 1 ? t("S4.many.sources", { count: list.length }) : t("S4.one.sources"));
+  }
+
+  function openSource(id) {
+    var s = sentences()[id], list = s.memos.map(memo);
+    state.on = id; render();
+    var why = s.interpreted && [h("h3", { class: "interp" }, t("common.interpreted.mark")), h("p", { class: "note" }, t("S4.interpreted.note"))];
+    openSheet(t("S4.common.title"), [
+      isEdited(s)
+        ? [h("h3", null, t("S4.edited.before")), h("p", { class: "quote" }, s.original), why, h("h3", null, t("S4.edited.now")), h("p", { class: "quote" }, s.text),
+           h("p", { class: "note" }, h("span", { class: "flags" }, t("common.edited.mark")), s.interpreted && h("span", { class: "flags interp" }, t("common.interpreted.mark")))]
+        : [h("h3", null, t("S4.common.sentence")), h("p", { class: "quote" }, s.text), why],
+      sourcesTitle(list),
+      list.map(function (m) { return memoBlock(m, s.basis); })
+    ], '.mark[data-s="' + id + '"]');
+  }
+  function openAll() {
+    openSheet(t("S3.showSources.title"), [
+      h("p", { class: "note" }, t("S3.showSources.note")),
+      memos.map(function (m) { return memoBlock(m); })
+    ], ".allbtn", t("S3.showSources.close"));
+  }
+  function openAnswerSource(q) {
+    openSheet(t("S4.answer.title"), [
+      h("h3", null, t("S4.answer.question")), h("p", { class: "quote" }, q.text),
+      h("h3", null, t("S4.answer.answer")), h("p", { class: "quote" }, state.answers[q.id])
+    ], '[data-tag="' + q.id + '"]');
+  }
+
+  function openAnswer(q) {
+    var had = state.answers[q.id] || "";
+    var area = h("textarea", { "aria-label": t("S5.empty.input.a11y", { question: q.text }), placeholder: t("S5.empty.placeholder") });
+    area.value = had;
+    var save = btn(t("common.any.save"), function () {
+      var v = area.value.trim();
+      if (v) state.answers[q.id] = v; else delete state.answers[q.id];
+      dropSheet(); render(); focus('[data-q="' + q.id + '"]');
+      if (v) reveal(q.id);
+    }, { class: "primary", disabled: !had });
+    area.oninput = function () { save.disabled = !had && !area.value.trim(); };
+    openSheet(had ? t("S5.editAnswer.title") : t("S5.empty.title"), [
+      h("p", { class: "quote" }, q.text), area,
+      h("p", { class: "note" }, t(had ? "S5.editAnswer.emptyNote" : "S5.empty.note")),
+      h("div", { class: "buttons" },
+        had ? btn(t("S5.editAnswer.clear"), function () { delete state.answers[q.id]; dropSheet(); state.qOpen = true; render(); focus('[data-q="' + q.id + '"]'); }, { class: "left" })
+            : btn(t("S5.empty.skip"), closeSheet, { class: "left" }),
+        save)
+    ], '[data-q="' + q.id + '"]');
+  }
+
+  function openEdit(s) {
+    var list = s.memos.map(memo);
+    var area = h("textarea", { "aria-label": t("S6.common.input.a11y") });
+    area.value = s.text;
+    var emptyNote = h("p", { class: "note", hidden: true }, t("S6.emptySentence.note"));
+    var save = btn(t("common.any.save"), function () {
+      s.text = area.value.trim(); state.notice = null; dropSheet(); render(); focus('[data-edit="' + s.id + '"]');
+    }, { class: "primary", disabled: true });
+    area.oninput = function () {
+      var v = area.value.trim();
+      save.disabled = !v || v === s.text;
+      if (emptyNote.hidden === !v) announce(v ? "" : t("S6.emptySentence.note"));
+      emptyNote.hidden = !!v;
+    };
+    /* 해석 설명은 앱이 쓴 문장 곁에 둔다. 이미 고쳤으면 고치기 전 문장 아래다 */
+    var why = s.interpreted && [h("h3", { class: "interp" }, t("common.interpreted.mark")), h("p", { class: "note" }, t("S4.interpreted.note"))];
+    openSheet(t("S6.common.title"), [
+      !isEdited(s) && why,
+      area, emptyNote,
+      h("p", { class: "note" }, ta("S3.amount.editScope")),
+      h("div", { class: "buttons" },
+        btn(t("S6.common.remove"), function () { dropSheet(); remove(s); }, { class: "left" }),
+        btn(t("common.any.cancel"), closeSheet), save),
+      isEdited(s) && [
+        h("h3", null, t("S6.common.original")), h("p", { class: "quote" }, s.original), why,
+        h("div", { class: "buttons" }, btn(t("S6.common.restoreOriginal"), function () { area.value = s.original; area.oninput(); }))],
+      h("h3", null, t("S6.common.sources")),
+      list.map(function (m) { return memoBlock(m, s.basis); })
+    ], '[data-edit="' + s.id + '"]');
+  }
+
+  /* 검사용 연결. 답과 고친 문장은 예시 파일의 다른 글을 빌려 쓴다 */
+  function demoAnswer() { state.answers[version.questions[1].id] = today.memos[1].text; }
+  function demoEdit() { state.sets.page[1].text = today.versions.four.A.page[1].text; }
+  var STATES = [
+    ["read", "읽기", function () {}],
+    ["read-one", "읽기: 한 문장", function () { setAmount("oneLine"); }],
+    ["read-three", "읽기: 세 문장", function () { setAmount("threeLines"); }],
+    ["read-long", "읽기: 긴 글", function () { setAmount("page"); }],
+    ["edited-other", "긴 글을 고친 뒤 세 문장 보기", function () { demoEdit(); setAmount("threeLines"); }],
+    ["source", "근거 보기 (해석 문장)", function () { openSource(1); }],
+    ["questions", "질문 펼침", function () { state.qOpen = true; render(); }],
+    ["answer-input", "답 쓰기 시트", function () { state.qOpen = true; render(); openAnswer(version.questions[1]); }],
+    ["answered", "답 저장 뒤", function () { demoAnswer(); state.qOpen = true; render(); reveal(version.questions[1].id); }],
+    ["edit", "손보기", function () { state.mode = "edit"; render(); }],
+    ["edit-sentence", "문장 고치기 시트", function () { state.mode = "edit"; render(); openEdit(state.sets.page[1]); }],
+    ["removed", "문장 뺀 뒤", function () { state.mode = "edit"; remove(state.sets.page[3]); }],
+    ["empty", "문장을 모두 뺀 읽기", function () { state.sets.page.forEach(function (s) { s.removed = true; }); render(); }],
+    ["edited-read","고친 뒤 읽기", function () { demoEdit(); render(); }],
+    ["source-edited", "근거 보기 (직접 고친 문장)", function () { demoEdit(); openSource(1); }],
+    ["all-sources", "근거 메모 모두 보기", openAll],
+    ["menu", "메뉴", function () { state.menu = true; render(); }]
+  ];
+  function reset() { dropSheet(); announce(""); opener = null; state = fresh(); render(); window.scrollTo(0, 0); }
+  window.PROTO = {
+    list: function () { return STATES.map(function (s) { return { id: s[0], desc: s[1] }; }); },
+    show: function (id) {
+      var found = STATES.find(function (s) { return s[0] === id; });
+      if (!found) return;
+      reset(); found[2]();
+    }
+  };
+  reset();
+  if (document.fonts) document.fonts.ready.then(spaceMarks);
+})();
+</script>
+</body>
+</html>

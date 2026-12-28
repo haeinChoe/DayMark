@@ -1,5 +1,5 @@
 // 시안을 브라우저로 열어 모든 상태를 띄우고 기계적으로 볼 수 있는 것만 검사한다.
-// 사용: node tools/team/check-prototypes.ts [화면을 저장할 폴더]
+// 사용: node tools/team/check-prototypes.ts [화면을 저장할 폴더] [시안 ...]   시안은 design/prototypes/ 아래의 .html 이름 (기본 a b, 예: diary/page)
 // 검사: 스크립트 오류, 빈 문구, 명암비, 누르는 영역의 크기와 겹침, 이름 없는 버튼, 가로 넘침
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -59,13 +59,13 @@ async function main() {
   await new Promise<void>((d) => server.listen(0, '127.0.0.1', d));
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}/prototypes`;
   const one = (v: string) => new Promise<number>((done) => {
-    const s = `proto-${v}-${process.pid}`;
+    const file = v.replaceAll('/', '-'), s = `proto-${file}-${process.pid}`;
     const code = `async (page) => { const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && !/ERR_|favicon|404/.test(m.text()) && errors.push(m.text()));
       await page.setViewportSize({ width: 412, height: 892 }); await page.goto('${base}/${v}.html', { waitUntil: 'load' }); await page.emulateMedia({ reducedMotion: 'reduce' });
       const list = await page.evaluate(() => window.PROTO.list()); const res = [];
       for (const x of list) { const n = errors.length; await page.evaluate((id) => window.PROTO.show(id), x.id); await page.waitForTimeout(120);
         res.push({ id: x.id, bad: [...await page.evaluate(${inspect.toString()}), ...errors.slice(n).map((e) => '오류: ' + e)] });
-        ${shots ? `await page.screenshot({ path: '${shots}/${v}-' + x.id.replace(/[^\\w가-힣-]/g, '_') + '.png' });` : ''} }
+        ${shots ? `await page.screenshot({ path: '${shots}/${file}-' + x.id.replace(/[^\\w가-힣-]/g, '_') + '.png' });` : ''} }
       return 'RESULT' + JSON.stringify(res) + 'END'; }`;
     spawnSync('playwright-cli', [`-s=${s}`, 'open', '--browser', 'chromium', 'about:blank'], { timeout: 30000 });
     const c = spawn('playwright-cli', [`-s=${s}`, 'run-code', code]); let o = '';
@@ -86,7 +86,7 @@ async function main() {
       done(bad);
     });
   });
-  const bad = await Promise.all(['a', 'b'].map(one));
+  const bad = await Promise.all((process.argv.length > 3 ? process.argv.slice(3) : ['a', 'b']).map(one));
   server.close();
   process.exitCode = bad.some(Boolean) ? 1 : 0;
 }
