@@ -6,6 +6,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STAMP_FILE, trackReview } from './review-stamp.ts';
 import { dirFullyAllowed, loadRole, matchesAny, type Role } from './roles.ts';
 
 export type HookInput = {
@@ -157,6 +158,20 @@ function writeLog(root: string, roleName: string, input: HookInput & { agent_id?
   }
 }
 
+// 검토자가 본 산출물의 지문을 행동 기록 옆에 남긴다 (Issue #33). push와 PR 만들기 때 check-pr.ts가 읽는다.
+// 남기지 못하면 검토로 인정되지 않아 push가 막힌다. 검토자의 도구 호출은 막지 않는다.
+function writeReviewStamp(root: string, roleName: string, input: HookInput & { agent_id?: string }, d: Decision): void {
+  if (roleName !== 'reviewer' || !d.allow || process.env.DM_GUARD_LOG === 'off') return;
+  const dir = dirname(process.env.DM_GUARD_LOG || join(root, DEFAULT_LOG));
+  const p = str(input.tool_input?.file_path) ?? str(input.tool_input?.path);
+  const cwd = input.cwd ?? root;
+  try {
+    trackReview(join(dir, STAMP_FILE), input.agent_id ?? '', input.tool_name ?? '', p ? resolve(cwd, p) : null, p ? toRepoPath(root, cwd, p) : null);
+  } catch (e) {
+    process.stderr.write(`역할 가드: 검토 지문을 남기지 못함: ${(e as Error).message.split('\n')[0]}\n`);
+  }
+}
+
 function main(): void {
   const roleName = process.argv[2] ?? '';
   let input: HookInput;
@@ -169,6 +184,7 @@ function main(): void {
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
   const d = decide(root, roleName, input);
   writeLog(root, roleName, input, d);
+  writeReviewStamp(root, roleName, input, d);
   if (d.allow) process.exit(0);
   process.stderr.write(`역할 가드: ${d.reason}\n`);
   process.exit(2);
