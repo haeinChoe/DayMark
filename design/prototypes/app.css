@@ -219,21 +219,17 @@ mark { background: var(--blue-wash); color: var(--ink); border-bottom: 2px solid
 /* 옮겨 쓰기 */
 .copy-tools { display: flex; gap: var(--s2); padding: var(--s2) var(--s4) 0; }
 .copy-tools .btn { flex: 1; }
-.plain-copy .line { border-bottom: 1px dashed var(--rule); }
+/* 프리노트: 칸도 줄도 없다 */
+.plain-copy .line > .gut { border-right-color: transparent; }
 .plain-copy .line.now { background: var(--blue-wash); }
 .plain-copy .line.now > .body { box-shadow: inset 4px 0 0 var(--blue); }
 .plain-copy .line.now .sentence { font-weight: 700; }
 .box-wrap { margin: var(--s3) auto; width: 348px; max-width: calc(100% - 24px); }
-.box-wrap.small { width: 268px; }
-.box-wrap.wide { width: 384px; max-width: calc(100% - 8px); }
-.box-wrap.wide .box { padding: 0 var(--s1); }
-.box-wrap.wide .tx { letter-spacing: -0.6px; }
 .box-label { display: flex; justify-content: space-between; font-size: var(--fs-mark); color: var(--ink-soft); }
 .box { border: 1.5px solid var(--ink); background: #fff; padding: 0 var(--s3); }
 .box.weekly { border-left-width: 8px; }
 .rl { display: flex; flex-direction: column; justify-content: flex-end; min-height: var(--lh); border-bottom: 1px solid var(--rule); overflow: hidden; }
 .rl:last-child { border-bottom: 0; }
-.rl .cont { align-self: flex-end; padding: 0 6px; border-radius: 8px; background: var(--off-bg); font-size: var(--fs-mark); line-height: 1.3; color: var(--ink-soft); }
 .rl .tx { white-space: pre; font-family: var(--font-diary); font-size: var(--font-size); line-height: var(--text-lh); }
 .num { display: inline-block; min-width: 18px; height: 18px; margin-right: 4px; padding: 0 3px; border: 1px solid var(--ink-soft); border-radius: 9px; font-family: var(--font-ui); font-size: var(--fs-mark); line-height: 16px; text-align: center; vertical-align: 2px; color: var(--ink-soft); }
 .seg.now { background: var(--blue-wash); border-bottom: 2px solid var(--blue); }

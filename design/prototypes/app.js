@@ -7,10 +7,8 @@
   var TODAY = SAMPLE.today.date;
   var LENS = ["oneLine", "threeLines", "page"];
   var FORMATS = {
-    fullPage: { len: "page", lines: 17, newLine: true, lh: 34, font: 17, small: false },
-    threeLines: { len: "threeLines", lines: 3, newLine: true, lh: 56, font: 16, small: false, tracking: -0.6 },
-    weekly: { len: "threeLines", lines: 7, newLine: false, lh: 26, font: 16, small: false },
-    multiYear: { len: "threeLines", lines: 9, newLine: false, lh: 28, font: 16, small: true }
+    fullPage: { len: "page", lines: 17, newLine: true, lh: 34, font: 17 },
+    weekly: { len: "threeLines", lines: 7, newLine: false, lh: 26, font: 16 }
   };
   var SCREENS = { s1: 1, s3: 1, s7: 1, s8: 1, s9: 1 };
 
@@ -1372,7 +1370,7 @@
   /* 글을 칸의 줄에 나눠 담는다. 글은 줄이거나 채우지 않는다 */
   function layout(items, spec, width) {
     measure.font = spec.font + "px " + diaryFont();
-    function w(text) { return measure.measureText(text).width + (spec.tracking || 0) * Array.from(text).length; }
+    function w(text) { return measure.measureText(text).width; }
     var lines = [];
     var line = null;
     var used = 0;
@@ -1450,10 +1448,9 @@
   function formatted(d, l, items, format) {
     var spec = FORMATS[format];
     var stageWidth = phone.clientWidth || 412;
-    var wide = format === "threeLines";
-    var boxWidth = Math.min(spec.small ? 268 : wide ? 384 : 348, stageWidth - 24);
+    var boxWidth = Math.min(348, stageWidth - 24);
     /* 글이 쓸 수 있는 폭: 칸에서 테두리, 안쪽 여백, 여유를 뺀다 */
-    var lines = layout(items, spec, boxWidth - (wide ? 13 : 30 + (format === "weekly" ? 8 : 0)));
+    var lines = layout(items, spec, boxWidth - 30 - (format === "weekly" ? 8 : 0));
     var total = Math.max(1, Math.ceil(lines.length / spec.lines));
     var out = [p(t("S7.formatted.disclaimer"), "note")];
     if (total > 1) out.push(notice(null, p(t("S7.overflow.notice"))));
@@ -1471,7 +1468,6 @@
       for (var r = 0; r < spec.lines; r++) {
         var row = rows[r];
         box.appendChild(h("div", { class: "rl", "aria-hidden": row ? null : "true" },
-          row && format === "threeLines" && row.cont ? h("span", { class: "cont", text: t("S7.longLine.continued") }) : null,
           h("div", { class: "tx" }, row ? row.segs.map(function (seg) {
             var now = seg.i === l.index;
             return [seg.lead,
@@ -1480,7 +1476,7 @@
           }) : null)));
       }
       var empty = spec.lines - rows.length;
-      out.push(h("div", { class: "box-wrap" + (spec.small ? " small" : "") + (wide ? " wide" : "") },
+      out.push(h("div", { class: "box-wrap" },
         h("div", { class: "box-label" },
           h("span", { text: fromPrev ? t("S7.split.fromPrev") : "" }),
           total > 1 ? h("span", { "aria-label": t("S7.overflow.page.a11y", { current: b + 1, total: total }), text: t("S7.overflow.page", { current: b + 1, total: total }) }) : null),
@@ -1616,7 +1612,7 @@
 
   function viewFmt(l) {
     var screen = nav[nav.indexOf(l) - 1];
-    var options = [null, "fullPage", "threeLines", "weekly", "multiYear"];
+    var options = [null, "fullPage", "weekly"];
     var body = options.map(function (f) {
       var name = f ? formatName(f) : t("S7.noFormat.name");
       var chosen = store.format === f;
@@ -1880,11 +1876,11 @@
   scene("s3-need-network", "S3 연결 필요", function () { today().fail = "network"; toS3(); });
   scene("s3-no-sentence", "S3 만들 문장 없음", function () { today().noSentence = true; toS3(); });
   scene("s3-delete-failed", "S3 일기 지우기 실패", function () { made(); toS3().deleteFailed = true; });
-  scene("s3-diary", "S3 일기 있음(세 줄, 사진 없음)", function () { made(); toS3(); });
-  scene("s3-one-line", "S3 한 줄", function () { made().len = "oneLine"; toS3(); });
-  scene("s3-page", "S3 한 페이지", function () { made().len = "page"; toS3(); });
+  scene("s3-diary", "S3 일기 있음(세 문장, 사진 없음)", function () { made(); toS3(); });
+  scene("s3-one-line", "S3 한 문장", function () { made().len = "oneLine"; toS3(); });
+  scene("s3-page", "S3 긴 글", function () { made().len = "page"; toS3(); });
   scene("s3-few", "S3 메모 적음", function () { today().memos = today().memos.slice(0, 1); made(); toS3(); });
-  scene("s3-same-length", "S3 같은 내용의 길이", function () {
+  scene("s3-same-length", "S3 같은 내용의 분량", function () {
     today().memos = [{ id: "one", time: "22:15", text: today().memos[0].text + " " + today().memos[2].text, photos: [], late: false }];
     made();
     toS3();
@@ -1995,27 +1991,24 @@
   scene("s6-save-failed", "S6 저장 실패", function () { made(); s6(1, { text: today().memos[1].text, saveFailed: true }); });
 
   scene("s7-questions", "S7 진입 전 남은 질문", function () { made(); toS3({ n: "s7q", date: TODAY }); });
-  scene("s7-no-format", "S7 진행 중, 형식 없음", function () { copy(null); });
-  scene("s7-returned", "S7 앱에 복귀(같은 위치)", function () { copy("threeLines", { index: 2 }); });
-  scene("s7-reentered", "S7 다시 들어옴(기억한 형식, S3의 길이)", function () { copy("weekly", { index: 2 }); });
-  scene("s7-length-switched", "S7 길이를 바꿈(첫 문장)", function () { copy(null, { index: 0 }); today().diary.len = "page"; });
-  scene("s7-picker", "S7 형식 선택 중", function () { copy("threeLines"); nav.push({ n: "fmt", date: TODAY }); });
-  scene("s7-full-page", "S7 하루 한 쪽", function () { copy("fullPage"); });
-  scene("s7-three-lines", "S7 세 줄", function () { copy("threeLines"); });
-  scene("s7-weekly", "S7 주간 가로형", function () { copy("weekly"); });
-  scene("s7-multi-year", "S7 여러 해 일기", function () { copy("multiYear"); });
-  scene("s7-length-changed", "S7 형식 때문에 길이가 바뀜", function () { copy("fullPage", { index: 0, lengthNotice: { from: "threeLines", to: "page" } }); });
-  scene("s7-same-length", "S7 형식을 바꿨고 길이는 같음", function () { copy("multiYear"); });
-  scene("s7-back-to-none", "S7 '형식 없음'으로 돌아감", function () { copy("fullPage"); store.format = null; });
-  scene("s7-nothing", "S7 이 길이에 옮길 것 없음", function () {
+  scene("s7-no-format", "S7 진행 중, 프리노트", function () { copy(null); });
+  scene("s7-returned", "S7 앱에 복귀(같은 위치)", function () { copy("weekly", { index: 2 }); });
+  scene("s7-reentered", "S7 다시 들어옴(기억한 템플릿, S3의 분량)", function () { copy("weekly", { index: 2 }); });
+  scene("s7-length-switched", "S7 분량을 바꿈(첫 문장)", function () { copy(null, { index: 0 }); today().diary.len = "page"; });
+  scene("s7-picker", "S7 템플릿 선택 중", function () { copy("weekly"); nav.push({ n: "fmt", date: TODAY }); });
+  scene("s7-full-page", "S7 데일리", function () { copy("fullPage"); });
+  scene("s7-weekly", "S7 위클리", function () { copy("weekly"); });
+  scene("s7-length-changed", "S7 템플릿 때문에 분량이 바뀜", function () { copy("fullPage", { index: 0, lengthNotice: { from: "threeLines", to: "page" } }); });
+  scene("s7-same-length", "S7 템플릿을 바꿨고 분량은 같음", function () { copy("weekly"); });
+  scene("s7-back-to-none", "S7 프리노트로 바꿈", function () { copy("fullPage"); store.format = null; });
+  scene("s7-nothing", "S7 이 분량에 옮길 것 없음", function () {
     copy(null, { index: 0 });
     today().diary.sentences.threeLines.forEach(function (s) { s.removed = true; });
   });
-  scene("s7-end", "S7 끝", function () { copy("threeLines", { index: 3 }); });
-  scene("s7-overflow", "S7 글이 칸보다 김, 칸 경계에 걸린 문장", function () { longMemo(); copy("multiYear", { index: 3 }); });
-  scene("s7-long-line", "S7 세 줄 형식의 긴 문장", function () { longMemo(); copy("threeLines", { index: 3 }); });
-  scene("s7-answer", "S7 내 답이 있음", function () { copy("threeLines", { index: 3 }); answerFirst(); });
-  scene("s7-format-failed", "S7 형식 불러오기 실패", function () { copy("weekly", { formatFailed: true }); });
+  scene("s7-end", "S7 끝", function () { copy("weekly", { index: 3 }); });
+  scene("s7-overflow", "S7 글이 칸보다 김, 칸 경계에 걸린 문장", function () { longMemo(); copy("weekly", { index: 3 }); });
+  scene("s7-answer", "S7 내 답이 있음", function () { copy("weekly", { index: 3 }); answerFirst(); });
+  scene("s7-format-failed", "S7 템플릿 불러오기 실패", function () { copy("weekly", { formatFailed: true }); });
 
   scene("s8-list", "S8 지난 날 목록", function () { go({ n: "s8" }); });
   scene("s8-statuses", "S8 여러 날짜 상태", function () {
