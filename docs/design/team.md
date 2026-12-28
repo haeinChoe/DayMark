@@ -1,8 +1,8 @@
 # 디자인 에이전트 팀
 
 > Status: DRAFT
-> Last reviewed: 2026-12-23
-> Origin: 디자인 에이전트 팀 설계 대화(2026-12-22), Issue #6, 이미지 받기 절차(2026-12-23, Issue #27)
+> Last reviewed: 2026-12-28
+> Origin: 디자인 에이전트 팀 설계 대화(2026-12-22), Issue #6, 이미지 받기 절차(2026-12-23, Issue #27), 재검토 강제(2026-12-28, Issue #33)
 
 디자인 작업을 역할극이 아닌 팀으로 돌리기 위한 역할 정의와 강제 장치다. 이번 라운드의 범위와 기준은 MVP 디자인 브리프를 따른다.
 
@@ -28,12 +28,35 @@
 | 역할 파일의 `tools` 허용 목록 | 목록 밖 도구 사용. 모든 역할에 Bash가 없음 | Claude Code |
 | 역할 가드 훅 (`tools/team/role-guard.ts`) | `dm_reads` 밖 읽기와 검색, `dm_writes` 밖 쓰기, 저장소 밖 경로, `..`과 심볼릭 링크 우회, Bash, 모르는 도구. 역할 정의와 강제 장치(`.claude`, `tools`, `.git`, `.github`, `package.json`)는 어떤 역할도 고치지 못함 | 역할 파일의 PreToolUse 훅. 그 역할이 실행되는 동안에만 동작 |
 | 역할 파일 검사 (`tools/team/check-roles.ts`) | 네 요소 누락, sonnet 아닌 모델, 허용하지 않는 도구, 훅 누락, 안 주는 입력과 읽기 허용의 겹침, `design/` 밖 산출물, `permissionMode` 사용 | `npm run check:roles` |
+| PR 가드 훅 (`tools/team/check-pr.ts`) | 고친 뒤 재검토하지 않은 산출물의 push와 PR 만들기, 담당자 없는 PR | Claude Code 설정의 PreToolUse 훅. 사람이 켜야 동작 ('재검토 강제') |
 
 `.worktrees/<이름>/` 안의 경로는 그 워크트리 기준으로 바꿔 같은 규칙으로 판정한다. 메인 폴더에서 시작한 오케스트레이터가 Issue 워크트리에서 역할을 돌려도 루트(`$CLAUDE_PROJECT_DIR`)는 메인 폴더로 남기 때문이다. 이때 역할 정의와 가드는 메인 폴더의 것이 쓰이고, 행동 기록도 메인 폴더에 남는다. 워크트리끼리는 구분하지 않으므로, 어느 워크트리에서 일할지는 오케스트레이터가 지시문에 절대 경로로 적는다.
 
 역할 가드는 판정할 수 없으면 거부한다. Claude Code 훅은 종료 코드 2일 때만 도구 호출을 막고, 다른 실패(node가 없음, Node 24 미만, 스크립트 오류)는 호출을 그대로 진행시킨다. 그래서 훅 명령 끝에 `|| exit 2`를 붙여 가드가 실행되지 못해도 막히게 한다. 훅이 Claude Code의 시간 제한(`timeout:`)을 넘겨도 호출은 그대로 진행된다. 가드 안의 타이머는 동기 호출에서 멈추면 돌지 않으므로, 셸 `timeout -k 2 10`으로 바깥에서 10초에 끊고(신호를 무시하면 2초 뒤 강제 종료) `|| exit 2`로 막는다. Claude Code 쪽 시간 제한은 그보다 넉넉한 30초로 둔다. 역할 파일 검사가 이 세 가지(`timeout` 감싸기, `|| exit 2`, 셸보다 10초 이상 긴 `timeout:`)를 확인한다. Glob과 Grep은 `path`를 허용된 디렉터리로 지정해야 한다. 지정하지 않으면 저장소 전체를 검색하게 되므로 거부한다.
 
 모르는 도구는 거부하되, Claude Code가 서브에이전트에 붙이는 `SubagentHandback`은 허용한다. 대화형 세션의 서브에이전트는 이 도구로 결과 보고를 오케스트레이터에게 돌려주며, 파일에 접근하지 않는다. 역할 파일의 `tools` 목록에는 적지 않는다. `claude -p` 세션에는 이 도구가 없어서, 대화형 세션에서만 확인할 수 있다.
+
+## 재검토 강제
+
+검토 뒤에 `design/flows/`, `design/copy/`, `design/prototypes/`를 고쳤으면, 검토자가 지금 내용을 다시 보기 전에는 push와 PR 만들기가 막힌다. PR #32에서 지적을 고친 뒤 재검토 없이 올린 일이 있어 만들었다 (Issue #33).
+
+1. 검토자가 산출물을 처음 읽을 때와 `design/reviews/`에 쓸 때, 역할 가드가 산출물 전체의 지문(해시)을 `.claude/logs/review-stamps.jsonl`에 남긴다. 두 지문이 다르면 검토하는 동안 바뀐 것이라 인정하지 않는다
+2. `git push`와 `gh pr create` 전에 PR 가드(`tools/team/check-pr.ts`)가 올릴 커밋의 지문을 비교한다. 인정된 검토 중에 같은 지문이 없으면 막는다. 산출물을 바꾸지 않은 브랜치는 통과한다
+3. `gh pr create`에 `--assignee <저장소 주인>`이 없어도 막는다
+
+켜기: PC마다 한 번, 사람이 별도 터미널의 메인 폴더에서 실행하고 Claude Code를 다시 시작한다. Claude Code 설정은 에이전트가 고치지 않는다. 여러 번 실행해도 하나만 들어간다.
+
+```bash
+f=.claude/settings.local.json; [ -f $f ] || echo '{}' > $f
+jq --slurpfile h tools/team/pr-guard.settings.json '.hooks.PreToolUse = ((.hooks.PreToolUse // []) - $h[0].hooks.PreToolUse + $h[0].hooks.PreToolUse)' $f > $f.new && mv $f.new $f
+```
+
+- 커밋을 바꾸는 명령과 push를 한 명령에 묶으면 막힌다. 올릴 내용을 미리 확인할 수 없기 때문이다
+- 가드가 오류로 멈추거나 판정하지 못하면 막는다
+- 검토를 끝낼 수 없으면 우회하지 않고 사람에게 알린다. 사람이 터미널에서 하는 push는 막지 않는다
+- 지문은 지금 내용을 검토자가 다시 봤는지만 본다. 검토 내용이 충실한지, 지적이 남았는지는 보지 않는다
+- 잊는 것을 막는 장치다. 기록이 로컬 파일이라 고의로 고치는 것과, `bash -c`나 스크립트 안에 숨긴 push, `gh api`로 만드는 PR은 막지 못한다
+- Claude Code가 신뢰하지 않은 폴더에서는 역할 가드가 돌지 않아 지문이 남지 않는다. 이때 산출물을 바꾼 push는 막힌다
 
 ## 이미지로만 있는 정보
 
