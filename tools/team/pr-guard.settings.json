@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "i=$(cat); case \"$i\" in *push*|*gh*pr*) printf %s \"$i\" | timeout -k 2 20 node \"$CLAUDE_PROJECT_DIR/tools/team/check-pr.ts\" || exit 2;; esac",
+            "timeout": 40
+          }
+        ]
+      }
+    ]
+  }
+}
