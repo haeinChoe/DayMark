@@ -57,8 +57,11 @@
   .cal { border-collapse: collapse; font-size: 12px; line-height: 14px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
   .cal th { font-weight: 500; color: var(--print); border-bottom: 1px solid var(--hair); }
   .cal td, .cal th { width: 22px; padding: 0; }
+  /* 인쇄된 무늬: 옅은 숫자, 오늘은 밑줄만. 누를 것처럼 보이지 않게 한다 */
+  .cal { cursor: default; user-select: none; }
+  .cal td { color: #686d66; }
   .cal td:first-child, .cal th:first-child { color: var(--red); }
-  .cal .now { display: inline-block; width: 18px; height: 14px; border-radius: 7px; background: var(--print); color: #fff; font-weight: 600; }
+  .cal .now { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; color: var(--ink); }
 
   /* 줄 친 면: 한 줄 48px */
   .ruled { flex: 1; padding-top: 4px; background: repeating-linear-gradient(transparent 0 38px, var(--rule) 38px 39px, transparent 39px 48px) 0 4px; }

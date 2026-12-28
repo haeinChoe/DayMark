@@ -62,6 +62,13 @@ header .year { font: 300 15px/1.5 var(--f-num); letter-spacing: .12em; color: va
 .day.quiet .date { padding-top: 4px; }
 .day.quiet .date b { font-size: 21px; }
 .day.quiet .line { display: flex; align-items: center; color: var(--soft); font-size: 13px; }
+button.day.memoclosed { min-height: 48px; }
+.memoclosed .date { padding-top: 4px; }
+.memoclosed .date b { font-size: 21px; }
+button.day.memoclosed .line { padding-top: 0; padding-bottom: 0; justify-content: space-between; color: var(--soft); font-size: 13px; }
+.memostatus { margin: 14px 0 8px; font-size: 13px; color: var(--soft); }
+.memos { list-style: none; margin: 0; padding: 0; }
+.make { align-self: flex-start; margin: 4px 0 12px; }
 .day.future { min-height: 27px; }
 .day.future .date { flex-direction: row; justify-content: center; align-items: baseline; gap: 4px; color: var(--soft); padding-top: 4px; }
 .day.future .date b { font-size: 18px; }
@@ -342,13 +349,31 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
     return `<section class="day quiet${weekClass(iso)}" aria-label="${esc(label)}">${dateCell(iso)}<span class="line">${h(key)}</span></section>`;
   }
 
+  /* 메모만 있는 날: 일기가 아니므로 메모 원문만 시각과 함께 보이고 근거 번호와 표시는 붙이지 않는다 */
+  function memoDay(iso) {
+    const memos = memosOf(iso);
+    const status = t("S8.memoOnly.status", { count: memos.length });
+    const label = t("S3.week.day.a11y", { date: dateText(iso), status });
+    if (state.open !== iso) {
+      return `<button class="day memoclosed${weekClass(iso)}" data-act="open" data-day="${iso}" data-key="day-${iso}" aria-expanded="false" aria-label="${esc(t("S3.week.day.a11y", { date: dateText(iso), status: t("S3.week.memoOnly") }))}">
+        ${dateCell(iso)}<span class="line"><span>${h("S3.week.memoOnly")}</span><span class="chev" aria-hidden="true"></span></span></button>`;
+    }
+    return `<section class="day open${weekClass(iso)}" aria-labelledby="open-date">
+      <h2 class="sr" id="open-date" tabindex="-1" data-key="open-date">${esc(label)}</h2>
+      <span aria-hidden="true">${dateCell(iso)}</span>
+      <div class="line"><p class="memostatus">${esc(status)}</p>
+        <ul class="memos">${memos.map(m => `<li class="memo"><small>${h("common.any.memoTime", { time: m.time })}</small><span>${esc(m.text)}</span></li>`).join("")}</ul>
+        <button class="btn make" data-act="make" data-key="make">${h("S1.hasMemo.make")}</button></div>
+    </section>`;
+  }
+
   function band(iso) {
     if (iso > TODAY) {
       const label = t("S3.week.day.a11y", { date: dateText(iso), status: t("S3.week.future.a11y") });
       return `<section class="day future${weekClass(iso)}" aria-label="${esc(label)}">${dateCell(iso)}<span></span></section>`;
     }
     if (state.diary[iso]) return state.open === iso ? expanded(iso) : collapsed(iso);
-    return quiet(iso, past(iso).status === "메모만" ? "S3.week.memoOnly" : "S8.noRecord.status");
+    return past(iso).status === "메모만" ? memoDay(iso) : quiet(iso, "S8.noRecord.status");
   }
 
   function render(focusKey) {
@@ -555,6 +580,7 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
       announce(t("S3.removed.restored"));
     },
     copy() {},
+    make() {},
     back() {}
   };
 
@@ -587,6 +613,7 @@ textarea { display: block; width: 100%; min-height: 96px; margin-top: 8px; paddi
   const STATES = [
     ["read", "읽기", () => {}],
     ["day22", "22일 펼침", () => { state.open = YESTERDAY; }],
+    ["day21", "21일 펼침(메모만 있음)", () => { state.open = "2026-12-21"; }],
     ["read-one", "읽기, 한 문장", () => { state.amount = "oneLine"; }],
     ["read-three", "읽기, 세 문장", () => { state.amount = "threeLines"; }],
     ["read-long", "읽기, 긴 글", () => { state.amount = "page"; }],
