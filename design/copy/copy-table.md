@@ -2,7 +2,7 @@
 
 > Status: DRAFT
 > Last reviewed: 2027-01-01
-> Origin: UX 라이터 에이전트, Issue #29, Issue #31, Issue #35
+> Origin: UX 라이터 에이전트, Issue #29, Issue #31, Issue #35, Issue #38
 
 ## 파일
 
@@ -77,9 +77,40 @@
 - `S19.end.toWeek`는 S23에서 들어온 경우, `common.any.toMyDiary`는 그 밖의 경우다
 - `S21.month.yearMonth`는 사진에서 읽었을 때, `pickedYearMonth`는 사용자가 고르거나 고쳤을 때다
 - `common.saveFailed.template`는 S14 합치기, S15, S16, S18 줄 수, S19 고침, S20의 저장 실패에 함께 쓴다. 버튼은 `common.any.retry`와 그 화면에서 돌아가는 버튼이다
-- `N1.sentNoMemo.*`와 `N1.sentAboutMemo.*`는 그날 메모 유무와 물을 이유에 따라 하나만 보낸다. `{memo}`는 사용자가 쓴 글 그대로다. 내용을 숨기면 `N1.hidden.title`만 보인다
+- `N1.sentNoMemo.*`와 `N1.sentAboutMemo.*`는 그날 메모 유무와 물을 이유에 따라 하나만 보낸다. `{memo}`는 사용자가 직접 쓴 메모 그대로이며, 비서가 전한 메모는 넣지 않는다. 내용을 숨기면 `N1.hidden.title`만 보인다
 - 주기가 주말이면 저녁 질문 대신, 그 주에 만든 일기가 있으면 `N1.weekend.*`, 글 메모만 있으면 `N1.weekendNoDiary.*`를 보낸다. 둘 다 없으면 보내지 않는다
 - 시각을 고르는 곳(S1, S24)은 `common.notification.*`, `common.any.pickTime`, `common.any.skip`을 쓴다
+
+### 비서 연결 (S25~S29, D4와 기존 화면의 새 상태)
+
+- 플로우 문서의 '받은 기록', '확인할 기록'은 화면에서 '받은 내용', '확인할 내용'이다. 상태 이름(`state` 값)은 플로우 문서 그대로다. '기록'은 '기록 없음'에만 남긴다
+- `common.assistant.markFrom`은 알게 된 곳이 있을 때만 쓴다. 없으면 `common.assistant.mark`다. 시각은 비서가 적은 것만 `{time}`에 넣는다
+- `common.assistant.wrote`, `wroteNote`는 비서가 적은 글이 있을 때만 S2, S4, S29에 보인다
+- S1 '확인할 기록 있음': `common.assistant.toCheckCount`, `S1.toCheck.note`, `common.any.review`. '아직 오지 않음'(오늘에만): `common.assistant.notYet`, `common.assistant.manage`, `S1.common.newMemo`. '받아 오지 못함': `common.assistant.fetchFailed`, `fetchFailedNote`, `fetchAgain`
+- S3 '확인할 기록 있음': `common.assistant.toCheckCount`, `S1.uncheckedMake.note`, `common.any.review`
+- S22 '안 한 일 메모뿐': `S22.notDoneOnly.body`, `S22.manyMemos.pick`, 메모 곁에 `common.assistant.notDone`
+- 받아 오지 못한 채 끊은 날에는 `common.assistant.fetchAgain`을 두지 않는다
+- S8, S19, S23의 날짜 상태는 `common.assistant.toCheck`다. 다른 상태가 있으면 함께 보인다
+- 연결한 뒤의 날에 메모, 사진, 일기가 없고 받아 오지 못했으면 '기록 없음' 문구를 쓰지 않는다. 목록(S8, S23)과 `S19.start.skipped`의 `{status}`는 `common.assistant.fetchFailedStatus`, 그날의 화면(S1, S19)은 `common.assistant.fetchFailed`, `fetchFailedNote`, `fetchAgain`, S22에서 건너뛰면 `S22.skipFetchFailed.body`다
+- 주소나 번호의 복사 실패는 `S25.copyFailed.body`와 `common.any.copyAgain`이다. S27 '복사함', '복사 실패'의 버튼도 `common.any.copyAgain`이다
+- `S26.enter.appNameLabel` 아래에 앱이 알려 준 이름을 그대로 보이고, 바로 곁에 `appNameNote`를 둔다
+- `S1.permission.assistant`와 `S24.default.checkNote`는 연결했을 때만 보인다. `S1.permission.assistant`는 `S1.permission.body` 뒤에 둔다
+- N1 '보냄: 기록 확인'에서 내용을 숨기면 `N1.sentCheck.title`만 보인다
+- `D1.common.assistantReturn`은 확인한 비서의 내용에서 생긴 메모를 삭제할 때만 보인다
+- S25의 맡아 두는 곳과 보관 기간의 값은 `S11.beforeConsent.undecided`, 기간의 이름은 `S11.beforeConsent.retentionLabel`을 함께 쓴다
+- S25 '끊은 직후'는 `S25.disconnected.*` 아래에 `S25.intro.*`를 보인다. 확인하지 않은 내용이 남아 있으면 `common.assistant.toCheckCount`와 `common.any.review`(S29)를 함께 보인다
+- `S27.guide.prompt`의 `\n`은 줄바꿈이다. 복사하면 전체가 그대로 들어간다
+- S28 '아직 오지 않음'은 `S28.notYet.body`, '온 적 있음'은 `S28.received.last`다. '받아 오지 못함'에서 전에 알던 때가 있을 때만 `S28.received.last`와 `S28.fetchFailed.lastNote`를 보인다
+- S29의 날짜 묶음 제목은 `common.any.date`다. 버튼은 `common.any.correct`, `edit`, `remove`, `undo`, `save`, `cancel`, `exit`, 일기는 `S1.hasMemo.make`, `S1.hasDiary.view`를 쓴다
+- 복사 버튼은 `common.any.copyText`다. `common.any.copy`는 '옮겨 쓰기'다
+
+| 화면 | 키 | 그렇게 쓴 규칙 |
+| --- | --- | --- |
+| S1, S28 | `common.assistant.notYet`, `S28.notYet.body`, `common.assistant.fetchFailed` | 온 것이 없는 것과 확인하지 못한 것을 다른 말로 쓰고, 모르는 이유는 말하지 않는다 (정직성 5) |
+| S25, S29 | `S25.intro.check`, `S29.pending.note` | 비서가 잘못 보낼 수 있음을 숨기지 않고, 고른 것만 메모가 된다고 말한다 (정직성 1) |
+| S26 | `S26.enter.*` | 허락하는 것과 하지 않는 것을 나누고, 내가 시작하지 않은 연결은 거절하라고 평범하게 말한다 |
+| S27 | `S27.guide.unknown` | 예약이 걸렸다고 말하지 않는다 |
+| S29 | `S29.planned.question` | 했다고 암시하지 않고 묻는다 |
 
 ## 문구를 따로 두지 않은 상태
 
@@ -88,7 +119,8 @@
 - S3 '사진 없음', 질문 '건너뜀', '답 지움', '바탕 메모 수정, 삭제', '다시 만든 뒤', '질문 없음'
 - S5 '작성 중', S6 '변경 있음' (`common.any.save`)
 - S7 '다시 돌아옴', '다시 들어옴', '템플릿을 바꿨고 분량은 같음', '프리노트로 바꿈'
-- '미연결', '동기화 실패' (MVP에서 발생하지 않음)
+- '연결하지 않음'(미연결)은 S25 '시작 안내'와 들어가는 곳 `common.assistant.entry`로만 보인다. 다른 화면에 상태 문구를 두지 않는다. '받아 오지 못함'(동기화 실패)은 `common.assistant.fetchFailed`다
+- S25 '준비 중', S28 '로딩', S29 '로딩'의 버튼과 글 (`common.any.cancel`, `common.any.loading`), S25 '실패'와 S26 '실패'의 버튼 (`common.any.retry`), S26 '막힘', '번호 만료'의 본문 (`common.assistant.getNewCode`, `common.any.close`)
 - S1 '알림 권한 허용' (`common.notification.pickTitle`, `common.any.pickTime`, `common.any.skip`), '알림 시각 안 고름' (`common.notification.needTime`), '알림 권한 거절' (있던 화면으로 돌아감). S1의 템플릿 상태 버튼은 `common.any.viewReading`, `common.any.review`, `common.any.resume`
 - S10, S18의 '이어서 하기' 버튼 (`common.any.resume`)
 - S16 '하루 일기 칸 없음'의 안내 (`common.diaryBox.need`)
