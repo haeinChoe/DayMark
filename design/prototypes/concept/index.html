@@ -75,6 +75,25 @@ button.card { display: block; width: 100%; text-align: left; min-height: 96px; }
 .card strong { display: block; margin-top: 6px; font: 600 15px/1.5 var(--f-sys); }
 .card .go { display: block; font-size: 15px; }
 
+/* 받은 내용 확인 */
+#phone.check { background: var(--paper-today); padding: 22px 18px 16px; }
+.check h1 { margin: 0 0 8px; font: 400 22px/1.5 var(--f-body); }
+.check h2 { margin: 14px 0 0; font: 400 14px/1.5 var(--f-ui); color: var(--soft); border-bottom: 1px solid var(--ink); }
+.check p { margin: 0; }
+.lede { font-size: 13px; color: var(--soft); }
+.item { padding: 8px 0; border-bottom: 1px solid var(--hair); }
+.item .meta { font-size: 12px; color: var(--soft); }
+.item .what { font: 400 17px/1.6 var(--f-body); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.acts .btn { flex: 1 1 96px; }
+.result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
+.result p { color: var(--olive); }
+.result .stop { margin: 0; min-width: 48px; }
+.check .all { width: 100%; margin-top: 10px; }
+.leave { margin-top: auto; padding-top: 16px; }
+.leave p { margin-bottom: 8px; }
+.leave .btn { width: 100%; }
+
 /* 설명 장면 */
 #phone.explain { background: var(--desk); border: 2px dashed var(--soft); padding: 24px 20px; }
 .explain .badge { align-self: flex-start; margin: 0; padding: 4px 10px; font-size: 12px; background: var(--ink); color: #fff; }
@@ -106,6 +125,7 @@ button.day { min-height: 56px; }
 .sentence .prose { white-space: pre-wrap; }
 .from { display: block; padding-left: 10px; border-left: 2px solid var(--olive); font-size: 13px; line-height: 1.7; color: var(--soft); }
 .from span { display: block; white-space: pre-wrap; }
+.from span.tag, .source span.tag { display: inline-block; width: fit-content; padding: 0 5px; white-space: nowrap; }
 .tag { display: inline-block; margin-left: 6px; padding: 0 5px; font: 400 12px/18px var(--f-ui); border: 1px solid var(--olive); border-radius: 2px; color: var(--olive); white-space: nowrap; vertical-align: 2px; }
 .mark { display: block; font-size: 12px; color: var(--olive); }
 .day.here { box-shadow: inset 5px 0 0 var(--olive); }
@@ -170,6 +190,8 @@ button.day { min-height: 56px; }
   const SCENES = [
     ["mon", "월요일 저녁 알림"],
     ["tue", "화요일 저녁 알림"],
+    ["wed", "수요일 저녁 알림"],
+    ["check", "수요일 받은 내용 확인"],
     ["skip", "수요일부터 토요일까지"],
     ["sun", "일요일 밤 알림"],
     ["week", "한 주 화면"],
@@ -215,6 +237,14 @@ button.day { min-height: 56px; }
     })()
   };
 
+  /* 수요일에 비서가 보낸 내용 (지어낸 예시). 확인한 것만 메모가 된다 */
+  const RECORDS = [
+    { id: "w1", time: "11:20", source: "결제", kind: "done", text: "서점에서 14,000원 결제", made: "서점에서 14,000원을 결제했다." },
+    { id: "w2", time: "16:00", source: "메일", kind: "done", text: "도서관에 책을 반납함", made: "도서관에 책을 반납했다." },
+    { id: "w3", time: "19:00", source: "일정", kind: "plan", text: "수영", made: "수영을 했다." }
+  ];
+  const pendingWed = () => RECORDS.filter(r => state.check[r.id] === "pending").length;
+
   let state;
   function reset() {
     state = {
@@ -224,7 +254,12 @@ button.day { min-height: 56px; }
       at: null,
       stopped: null,
       made: {},
-      finished: false
+      finished: false,
+      check: { w1: "pending", w2: "pending", w3: "pending" },
+      checkFrom: "lock",
+      justChecked: [],
+      wedDiary: null,
+      wedIgnored: false
     };
   }
 
@@ -247,6 +282,11 @@ button.day { min-height: 56px; }
       if (r.sent !== ASK.tue.example) return [{ text: r.sent, from: [answer("tue", r.sent)], raw: true }];
       return [{ text: "비가 와서 버스를 탔다.", from: [answer("tue", r.sent)] }];
     }
+    if (n === 23) {
+      /* 일기를 만든 뒤에는 만든 때의 문장을 그대로 둔다 */
+      if (state.made[23] && state.wedDiary) return state.wedDiary;
+      return RECORDS.filter(r => state.check[r.id] === "memo").map(r => ({ text: r.made, from: [Object.assign(memo(r.time, r.text), { source: r.source, answered: r.kind === "plan" }, r.kind === "plan" ? { label: "예정 시각 " + r.time } : {})] }));
+    }
     return FIXED[n] || [];
   }
   /* 일기는 사용자가 만들 때만 생긴다. 만들기 전에는 메모만 보인다 */
@@ -257,7 +297,7 @@ button.day { min-height: 56px; }
   }
   const makeButton = (n, key) => h("button", {
     type: "button", class: "btn", "data-key": "make-" + n, "aria-label": fullDate(dayOf(n)) + " 일기 만들기",
-    on: { click: () => { state.made[n] = true; render(key); announce(fullDate(dayOf(n)) + " 일기를 만들었어요"); } }
+    on: { click: () => { if (n === 23) state.wedDiary = sentencesOf(23); state.made[n] = true; render(key); announce(fullDate(dayOf(n)) + " 일기를 만들었어요"); } }
   }, "일기 만들기");
   const recorded = () => DAYS.filter(d => sentencesOf(d.n).length);
   const dayOf = n => DAYS.find(d => d.n === n);
@@ -307,7 +347,7 @@ button.day { min-height: 56px; }
     const finish = status => {
       r.status = status;
       r.sent = status === "sent" ? r.draft.trim() : "";
-      state.at = null; state.stopped = null; state.finished = false; state.made = {};
+      state.at = null; state.stopped = null; state.finished = false; state.made = {}; state.wedDiary = null;
       render("result");
       announce(status === "sent" ? "남겨 두었어요" : "알림을 지웠어요");
     };
@@ -332,6 +372,89 @@ button.day { min-height: 56px; }
     phone.append(clock(dayOf(ASK[who].n), ASK[who].time), h("div", { class: "notes" }, replyCard(who)));
   }
 
+  /* 수요일: 메모는 없고 비서가 보낸 내용이 있는 날 */
+
+  function openCheck(from) {
+    state.checkFrom = from;
+    state.justChecked = [];
+    /* 이미 만든 일기는 확인 전에 문장을 붙잡아 둔다. 문장이 없으면 일기도 없다 */
+    if (state.made[23] && !state.wedDiary) {
+      const list = sentencesOf(23);
+      if (list.length) state.wedDiary = list;
+      else delete state.made[23];
+    }
+    go("check", "title");
+  }
+
+  function lockCheck() {
+    phone.className = "lock";
+    let content;
+    if (state.wedIgnored) content = h("p", { class: "aside", tabindex: "-1", "data-key": "result" }, "시안 설명 · 알림을 지웠어요. 받은 내용은 확인 전으로 남고, 앱은 다시 알리지 않아요.");
+    else if (!pendingWed()) content = h("p", { class: "aside" }, "시안 설명 · 이미 다 확인해서 알림이 없어요.");
+    else content = [
+      h("button", { type: "button", class: "card", "data-key": "open-check", on: { click: () => openCheck("lock") } },
+        appLine(), h("strong", null, "확인할 내용이 있어요"), h("span", { class: "go" }, "비서가 보낸 내용이 맞는지 봐 주세요.")),
+      h("button", { type: "button", class: "swipe", on: { click: () => { state.wedIgnored = true; render("result"); announce("알림을 지웠어요"); } } }, "알림 밀어서 지우기")
+    ];
+    phone.append(clock(dayOf(23), "21:30"), h("div", { class: "notes" }, content));
+  }
+
+  function decide(r, value) {
+    state.check[r.id] = value;
+    if (value === "pending") state.justChecked = state.justChecked.filter(id => id !== r.id);
+    else state.justChecked.push(r.id);
+  }
+
+  function checkItem(r) {
+    const value = state.check[r.id];
+    const meta = h("p", { class: "meta" }, r.time + " · 알게 된 곳: " + r.source);
+    const text = h("p", { class: "what" }, r.text);
+    const choose = (label, result, said) => h("button", {
+      type: "button", class: "btn", "data-key": r.id + result, "aria-label": r.text + ", " + label,
+      on: { click: () => { decide(r, result); render("res-" + r.id); announce(r.text + ". " + said); } }
+    }, label);
+    if (value !== "pending") {
+      const said = value === "memo" ? "메모가 됐어요." : value === "didnot" ? "하지 않았다고 정했어요. 메모가 아니에요." : "뺐어요. 메모가 아니에요.";
+      return h("div", { class: "item" }, meta, text, h("div", { class: "result" },
+        h("p", { tabindex: "-1", "data-key": "res-" + r.id }, "✓ " + said),
+        state.justChecked.includes(r.id) ? h("button", { type: "button", class: "stop", "data-key": "undo-" + r.id, "aria-label": r.text + ", 되돌리기",
+          on: { click: () => { decide(r, "pending"); render(r.id + "memo"); announce("되돌렸어요"); } } }, "되돌리기") : null));
+    }
+    return h("div", { class: "item" }, meta, text, h("div", { class: "acts" }, r.kind === "done"
+      ? [choose("맞아요", "memo", "메모가 됐어요."), choose("빼기", "removed", "뺐어요.")]
+      : [choose("했어요", "memo", "메모가 됐어요."), choose("안 했어요", "didnot", "하지 않았다고 정했어요.")]));
+  }
+
+  function checkScreen() {
+    phone.className = "check";
+    /* 이번에 정한 것만 남겨 보인다. 전에 정한 것은 한 주 화면에 메모로 있다 */
+    const shown = RECORDS.filter(r => state.check[r.id] === "pending" || state.justChecked.includes(r.id));
+    const done = shown.filter(r => r.kind === "done");
+    const plan = shown.filter(r => r.kind === "plan");
+    const left = done.filter(r => state.check[r.id] === "pending");
+    const leave = () => {
+      state.justChecked = [];
+      /* 옮겨 쓰기에서 왔으면 돌아간다. 수요일에 메모가 생겼으면 수요일을 보인다 */
+      if (state.checkFrom === "copy" && sentencesOf(23).length) state.at = 23;
+      go(state.checkFrom === "lock" ? "skip" : state.checkFrom, "title");
+    };
+    const memos = RECORDS.filter(r => state.check[r.id] === "memo").length;
+    phone.append(
+      h("h1", { tabindex: "-1", "data-key": "title" }, shown.length ? "받은 내용 확인" : "확인할 내용이 없어요"),
+      shown.length ? h("p", { class: "lede" }, "12월 23일 수요일. 비서가 잘못 보낼 수 있어요. 메모로 남기겠다고 고른 것만 메모가 돼요.") : "",
+      state.made[23] && shown.length ? h("p", { class: "lede" }, "이 날의 일기는 그대로예요.") : "",
+      done.length ? h("section", null, h("h2", null, "있었던 일"), done.map(checkItem),
+        left.length ? h("button", { type: "button", class: "btn primary all", "data-key": "all", on: { click: () => {
+          left.forEach(r => decide(r, "memo"));
+          render("res-" + left[0].id);
+          announce("메모가 된 것: " + left.length + "개");
+        } } }, "이 날의 남은 것 맞아요") : null) : "",
+      plan.length ? h("section", null, h("h2", null, "예정만 있음 · 이 일은 어떻게 됐나요?"), plan.map(checkItem)) : "",
+      h("div", { class: "leave" },
+        !pendingWed() && shown.length ? [h("p", null, "받은 내용을 모두 정했어요"), h("p", null, "메모가 된 것: " + memos + "개")] : null,
+        h("button", { type: "button", class: "btn" + (left.length ? "" : " primary"), "data-key": "leave", on: { click: leave } }, "나가기")));
+  }
+
   function lockSunday() {
     phone.className = "lock";
     const card = h("button", { type: "button", class: "card", "data-key": "open-week", on: { click: () => go("week", "title") } },
@@ -346,8 +469,8 @@ button.day { min-height: 56px; }
   function skipped() {
     phone.className = "explain";
     const lines = [
-      ["수 23일", "저녁에 물었지만 답하지 않았어요. 다시 묻지 않았어요."],
-      ["목 24일", "저녁에 물었지만 답하지 않았어요. 다시 묻지 않았어요."],
+      ["수 23일", "비서가 보낸 내용이 있어 기억나는 일을 묻는 대신 확인해 달라고 알렸어요. " + (pendingWed() ? "확인하지 않은 " + pendingWed() + "개는 아직 메모가 아니에요." : "받은 내용을 모두 정했어요.")],
+      ["목 24일", "비서도 보낸 것이 없어 기억나는 일을 물었지만 답하지 않았어요. 다시 묻지 않았어요."],
       ["금 25일", "메모가 충분해서 묻지 않았어요."],
       ["토 26일", "메모가 짧지만 더 물을 것이 없어서 묻지 않았어요."]
     ];
@@ -361,18 +484,45 @@ button.day { min-height: 56px; }
 
   const dateCell = d => h("span", { class: "date" }, h("b", null, d.n), h("span", null, d.short));
 
+  const tagOf = f => f.source ? [h("span", { class: "tag" }, "비서가 전함 · " + f.source), f.answered ? h("span", { class: "tag" }, "했다고 답함") : null] : null;
+  const checkButton = from => h("button", { type: "button", class: "btn", "data-key": "check-23", "aria-label": "12월 23일 수요일 확인하기",
+    on: { click: () => openCheck(from || "week") } }, "확인하기");
+
+  /* 수요일에 확인하지 않은 내용이 남아 있으면 그 날에 함께 보인다 */
   function dayRow(d) {
+    const row = plainRow(d);
+    if (d.n !== 23 || !sentencesOf(23).length) return row;
+    const under = (...c) => h("div", { class: "day more" }, h("span"), h("div", { class: "text" }, c));
+    const rows = [row];
+    if (state.made[23] && state.wedDiary && RECORDS.filter(r => state.check[r.id] === "memo").length > state.wedDiary.length) {
+      rows.push(under(h("p", null, "일기를 만든 뒤에 메모가 바뀌었어요. 일기 문장은 바뀌지 않았어요."),
+        h("button", { type: "button", class: "btn", "data-key": "remake", on: { click: () => {
+          state.wedDiary = null;
+          state.wedDiary = sentencesOf(23);
+          render("day-23");
+          announce("일기를 다시 만들었어요");
+        } } }, "다시 만들기")));
+    }
+    if (pendingWed()) rows.push(under(h("p", null, "확인할 내용 " + pendingWed() + "개"), checkButton()));
+    return rows;
+  }
+
+  function plainRow(d) {
     const list = sentencesOf(d.n);
     const cls = "day" + (d.cls ? " " + d.cls : "") + (state.stopped === d.n ? " here" : "");
+    if (!list.length && d.n === 23 && pendingWed()) return h("div", { class: cls }, dateCell(d), h("div", { class: "text" },
+      h("p", null, "확인할 내용 " + pendingWed() + "개. 확인하기 전에는 메모가 아니에요."), checkButton()));
     if (!list.length) return h("div", { class: cls + " none" }, dateCell(d), h("span", { class: "text" }, "기록 없음"));
     if (!state.made[d.n]) return h("div", { class: cls }, dateCell(d), h("div", { class: "text" },
       state.stopped === d.n ? h("span", { class: "mark" }, "여기에서 멈춤") : null,
-      h("p", null, "메모 " + memosOf(d.n).length + "개 · 일기가 아직 없어요"), makeButton(d.n, "day-" + d.n)));
+      h("p", null, "메모 " + memosOf(d.n).length + "개 · 일기가 아직 없어요"),
+      d.n === 23 && pendingWed() ? h("p", null, "확인하지 않은 내용은 일기에 쓰지 않아요.") : null,
+      makeButton(d.n, "day-" + d.n)));
     const open = state.open === d.n;
     const body = open
       ? list.map(s => h("span", { class: "sentence" },
           h("span", { class: "prose" }, s.text, s.raw ? rawTag() : null),
-          h("span", { class: "from" }, s.from.map(f => h("span", null, f.label + " · " + f.text)))))
+          h("span", { class: "from" }, s.from.map(f => h("span", null, f.label + " · " + f.text, tagOf(f))))))
       : h("span", { class: "prose" }, list.map((s, i) => [i ? " " : "", s.text, s.raw ? rawTag() : null]));
     return h("button", {
       type: "button", class: cls, "aria-expanded": String(open), "data-key": "day-" + d.n,
@@ -390,7 +540,7 @@ button.day { min-height: 56px; }
         h("span", { class: "month", "aria-hidden": "true" }, "12"),
         h("h1", { tabindex: "-1", "data-key": "title" }, "12월 21일 – 27일"),
         h("span", { class: "year" }, "2026")),
-      ...DAYS.map(dayRow),
+      ...DAYS.flatMap(dayRow),
       recorded().some(d => state.made[d.n]) ? h("p", { class: "hint" }, "날을 누르면 문장이 어디에서 왔는지 보여요.") : "",
       h("div", { class: "foot" },
         stopped ? h("p", null, fullDate(stopped) + "에서 멈췄어요.") : null,
@@ -405,7 +555,10 @@ button.day { min-height: 56px; }
     const gone = [];
     for (let m = n - 1; m >= 21 && !sentencesOf(m).length; m--) gone.unshift(dayOf(m));
     if (!gone.length) return "";
-    return gone.map(d => d.long).join(", ") + "은 기록 없음. 비워 두고 넘어가요.";
+    const unchecked = d => d.n === 23 && pendingWed();
+    const none = gone.filter(d => !unchecked(d));
+    return (gone.some(unchecked) ? "수요일은 확인할 내용 있음. 확인하기 전 내용은 옮기지 않아요. " : "") +
+      (none.length ? none.map(d => d.long).join(", ") + "은 기록 없음. " : "") + "비워 두고 넘어가요.";
   }
 
   function write() {
@@ -423,11 +576,16 @@ button.day { min-height: 56px; }
     phone.append(
       h("h1", { class: d.cls, tabindex: "-1", "data-key": "title", "aria-label": fullDate(d) }, h("b", null, d.n), h("span", null, "12월 " + d.long)),
       gap ? h("p", { class: "gap" }, gap) : "",
+      d.n === 23 && pendingWed() ? h("p", { class: "gap" }, "확인할 내용 " + pendingWed() + "개. 확인하기 전 내용은 옮기지 않아요.") : "",
+      /* 수요일을 건너뛴 자리에서도 확인할 수 있다 */
+      (d.n === 23 && pendingWed()) || (d.n > 23 && pendingWed() && !sentencesOf(23).length && gap.startsWith("수요일")) ? h("div", null, checkButton("copy")) : "",
       state.made[d.n]
         ? h("div", { class: "big" }, sentencesOf(d.n).map(s => h("div", { class: "line" }, h("p", null, s.text, s.raw ? rawTag() : null),
-            h("details", { class: "source" }, h("summary", null, s.from.map(f => f.label).join(", ")),
+            h("details", { class: "source" }, h("summary", null, s.from.map(f => f.label).join(", "), s.from.map(tagOf)),
               s.from.map(f => h("span", null, f.text))))))
-        : h("div", { class: "unmade" }, h("p", null, "일기가 아직 없어요. 메모는 그대로 넣지 않아요."), makeButton(d.n, "title")),
+        : h("div", { class: "unmade" }, h("p", null, "일기가 아직 없어요. 메모는 그대로 넣지 않아요."),
+            d.n === 23 && pendingWed() ? h("p", null, "확인하지 않은 내용은 일기에 쓰지 않아요.") : null,
+            makeButton(d.n, "title")),
       h("div", { class: "turn" },
         h("button", { type: "button", class: "btn", "data-key": "back", disabled: i === 0, on: { click: () => move(list[i - 1].n, i - 1 === 0 ? "title" : "back") } }, "이전 날"),
         h("button", { type: "button", class: "btn primary", "data-key": "forward", on: { click: () => {
@@ -452,7 +610,7 @@ button.day { min-height: 56px; }
 
   /* 장면 */
 
-  const VIEWS = { mon: () => lockReply("mon"), tue: () => lockReply("tue"), skip: skipped, sun: lockSunday, week, copy: write, end };
+  const VIEWS = { mon: () => lockReply("mon"), tue: () => lockReply("tue"), wed: lockCheck, check: checkScreen, skip: skipped, sun: lockSunday, week, copy: write, end };
   const sceneIndex = () => SCENES.findIndex(s => s[0] === state.scene);
 
   function render(focusKey) {
@@ -469,6 +627,8 @@ button.day { min-height: 56px; }
   }
 
   function go(scene, focusKey) {
+    /* 확인 화면을 나가면 되돌리기는 끝난다. 만든 일기에 확인 전 내용이 남지 않게 한다 */
+    if (state.scene === "check" && scene !== "check") state.justChecked = [];
     state.scene = scene;
     window.scrollTo(0, 0);
     render(focusKey);
@@ -492,8 +652,9 @@ button.day { min-height: 56px; }
   const OTHER = { mon: "회사 옮긴다는 얘기를 들었음", tue: "우산을 두고 나옴" };
   const send = (who, text) => { const r = state.reply[who]; r.status = "sent"; r.draft = r.sent = text || ASK[who].example; };
   const pass = who => { state.reply[who].status = "skipped"; };
-  const both = () => { send("mon"); send("tue"); };
-  const custom = () => { send("mon", OTHER.mon); send("tue", OTHER.tue); };
+  const checked = () => RECORDS.forEach(r => { state.check[r.id] = "memo"; });
+  const both = () => { send("mon"); send("tue"); checked(); };
+  const custom = () => { send("mon", OTHER.mon); send("tue", OTHER.tue); checked(); };
   const none = () => { pass("mon"); pass("tue"); };
   const at = scene => { state.scene = scene; };
   const make = () => DAYS.forEach(d => { state.made[d.n] = true; });
@@ -508,6 +669,17 @@ button.day { min-height: 56px; }
     ["lock-tuesday-sent", "화요일 답함", () => { send("tue"); at("tue"); }],
     ["lock-tuesday-skipped", "화요일 답 안 함", () => { pass("tue"); at("tue"); }],
     ["lock-tuesday-custom", "화요일 다르게 씀", () => { send("tue", OTHER.tue); at("tue"); }],
+    ["lock-wednesday", "수요일 알림, 확인할 내용", () => at("wed")],
+    ["lock-wednesday-skipped", "수요일 알림 지움", () => { state.wedIgnored = true; at("wed"); }],
+    ["check", "수요일 받은 내용 확인", () => at("check")],
+    ["check-partial", "받은 내용 하나를 정함", () => { state.check.w1 = "memo"; state.justChecked = ["w1"]; at("check"); }],
+    ["check-done", "받은 내용을 다 정함", () => { state.check = { w1: "memo", w2: "memo", w3: "didnot" }; state.justChecked = ["w1", "w2", "w3"]; at("check"); }],
+    ["week-unchecked", "한 주, 수요일 확인 전", () => { make(); send("mon"); send("tue"); at("week"); }],
+    ["week-partly-checked", "한 주, 수요일 일부만 확인", () => { make(); send("mon"); send("tue"); state.check.w1 = "memo"; at("week"); }],
+    ["week-assistant-source", "한 주, 수요일 근거 펼침", () => { make(); both(); state.open = 23; at("week"); }],
+    ["copy-assistant", "옮겨 쓰기, 비서가 전한 날", () => { make(); both(); state.at = 23; at("copy"); }],
+    ["copy-unchecked-gap", "옮겨 쓰기, 확인 전 날을 건너뜀", () => { make(); send("mon"); send("tue"); state.at = 25; at("copy"); }],
+    ["copy-wed-partly", "옮겨 쓰기, 수요일 일부만 확인", () => { make(); send("mon"); send("tue"); state.check.w1 = "memo"; state.at = 23; at("copy"); }],
     ["skipped-days", "수요일부터 토요일 설명", () => at("skip")],
     ["lock-sunday", "일요일 알림, 모두 답함", () => { both(); at("sun"); }],
     ["lock-sunday-made", "일요일 알림, 일기를 만들어 둠", () => { make(); both(); at("sun"); }],

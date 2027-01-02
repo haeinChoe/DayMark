@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DayMark 비서 연결 (시안)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@300;400&display=swap">
+<style>
+:root {
+  --paper: #f7f5ec;
+  --paper-today: #fffef8;
+  --ink: #2b3033;
+  --soft: #555a53;
+  --hair: #cfccbd;
+  --olive: #535b2c;
+  --warn: #854700;
+  --cover: #252d49;
+  --desk: #e4e2d8;
+  --f-body: "Gowun Batang", serif;
+  --f-ui: "Gowun Dodum", system-ui, "Noto Sans KR", sans-serif;
+  --f-num: "Jost", sans-serif;
+  --f-sys: system-ui, "Noto Sans KR", sans-serif;
+  --rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='36'%3E%3Cpath d='M0 33.5h2' stroke='%23b9b6a6'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); scroll-padding-bottom: 140px; }
+body { margin: 0; color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #2c5985; outline-offset: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+p { margin: 0 0 10px; }
+
+/* 휴대폰 틀 바깥 */
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 0 16px; }
+.column { width: 100%; max-width: 390px; }
+.tools { padding: 8px 12px; font-size: 13px; line-height: 1.5; }
+.tools p { margin: 0 0 6px; }
+.tools div { display: flex; flex-wrap: wrap; gap: 6px; }
+.tools button { min-height: 48px; min-width: 48px; padding: 4px 12px; border: 1px dashed var(--soft); border-radius: 24px; background: var(--paper-today); }
+#phone { display: flex; flex-direction: column; min-height: 780px; background: var(--paper); border: 1px solid var(--soft); }
+@media (min-width: 460px) { #phone { border-radius: 28px; } .stage { padding-top: 12px; } }
+.states { width: 100%; max-width: 390px; padding: 0 8px; }
+.states summary { min-height: 48px; padding: 12px 4px; cursor: pointer; }
+.states ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.states button { width: 100%; min-height: 48px; padding: 4px 10px; text-align: left; font-size: 13px; line-height: 1.4; background: var(--paper-today); border: 1px solid var(--hair); border-radius: 6px; }
+.states button[aria-current="true"] { border: 3px solid var(--ink); }
+.outside { max-width: 674px; margin: 0 auto 16px; padding: 10px 12px; border: 2px dashed var(--soft); border-radius: 8px; font-size: 13px; }
+@media (min-width: 760px) {
+  .stage { flex-direction: row; justify-content: center; align-items: flex-start; gap: 24px; }
+  .states { width: 280px; max-height: 900px; overflow: auto; }
+}
+
+/* 공통 */
+.bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 4px; min-height: 56px; padding: 4px 8px; }
+.bar .end { margin-left: auto; }
+.link { min-height: 48px; min-width: 48px; padding: 4px 10px; text-decoration: underline; text-underline-offset: 4px; }
+.link:disabled { color: var(--soft); text-decoration: none; }
+.body { flex: 1; min-width: 0; padding: 0 18px 20px; }
+h1 { margin: 0 0 10px; font: 400 22px/1.5 var(--f-body); }
+h1:focus { outline: none; }
+h1:focus-visible { outline: 3px solid #2c5985; }
+.lock :focus-visible, .lock h1:focus-visible { outline-color: #fff; }
+h2, h3 { margin: 18px 0 4px; font: 400 14px/1.5 var(--f-ui); color: var(--soft); border-bottom: 1px solid var(--ink); }
+h2.daygroup { margin: 12px 0 0; font-size: 16px; color: var(--ink); border: 0; }
+h2.daygroup ~ h3 { margin-top: 10px; }
+.small { font-size: 13px; color: var(--soft); }
+.foot { position: sticky; bottom: 0; display: grid; gap: 6px; padding: 12px 18px 16px; background: var(--paper); border-top: 1px solid var(--ink); }
+@media (min-width: 460px) { .foot { border-radius: 0 0 28px 28px; } }
+.btn { min-height: 48px; min-width: 48px; padding: 4px 14px; line-height: 1.4; border: 1px solid var(--soft); border-radius: 6px; }
+.btn.primary { min-height: 52px; background: var(--olive); border-color: var(--olive); color: #fff; font-size: 17px; }
+.btn.primary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.btn:disabled { border-style: dashed; border-color: var(--soft); background: #e6e4d8; color: var(--soft); }
+.wide { width: 100%; }
+.tag { display: inline-block; margin: 0 4px 2px 0; padding: 0 6px; font: 400 12px/18px var(--f-ui); border: 1px solid var(--olive); border-radius: 2px; color: var(--olive); }
+.line { padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.warn { padding-left: 10px; border-left: 4px dashed var(--warn); }
+.said { margin: 0; white-space: pre-wrap; }
+
+/* 하루 */
+.date { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+.date b { font: 300 60px/1 var(--f-num); }
+.date span { font-size: 16px; }
+.memo .said { font: 400 17px/36px var(--f-body); background: var(--rule) repeat; }
+.lead { font: 400 19px/1.7 var(--f-body); }
+
+/* 안내 */
+dl { margin: 0; }
+dt { margin-top: 10px; font-size: 13px; color: var(--soft); }
+dd { margin: 0; }
+.value { display: block; margin: 2px 0 8px; font: 400 20px/1.5 var(--f-num); letter-spacing: .03em; }
+ol.steps { margin: 12px 0; padding-left: 20px; }
+.prompt { margin: 0; padding: 4px 0 4px 12px; border-left: 2px solid var(--olive); white-space: pre-wrap; font: 400 15px/1.8 var(--f-body); }
+
+/* 받은 내용 */
+.item { padding: 8px 0 6px; border-bottom: 1px solid var(--hair); }
+.item.warn { padding-left: 12px; }
+.item .meta { margin: 0; font-size: 12px; color: var(--soft); }
+.item .what { margin: 0; font: 400 17px/1.6 var(--f-body); }
+.item .quote { margin: 0; font-size: 12px; color: var(--soft); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.acts .btn { flex: 1 1 72px; }
+.result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
+.result p { margin: 0; color: var(--olive); }
+textarea, input[type="text"] { display: block; width: 100%; min-height: 48px; padding: 10px 12px; background: var(--paper-today); border: 1px solid var(--soft); border-radius: 8px; }
+textarea { min-height: 72px; resize: vertical; }
+
+/* 일기와 옮겨 쓰기 */
+.sentence { margin-bottom: 8px; }
+.sentence .said { font: 400 19px/36px var(--f-body); background: var(--rule) repeat; }
+.src { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 48px; width: 100%; text-align: left; font-size: 13px; color: var(--soft); }
+.src u { text-underline-offset: 4px; }
+.copy .said { font-size: 23px; }
+
+/* 잠금 화면 */
+#phone.lock { background: var(--cover); color: #fff; padding: 36px 16px 24px; }
+.lock h1 { margin: 0; padding: 0 8px; font: 400 17px/1.5 var(--f-sys); }
+.lock .time { margin: 0 0 32px; padding: 0 8px; font: 300 68px/1.1 var(--f-sys); }
+.note { display: block; width: 100%; text-align: left; padding: 14px 16px; border-radius: 24px; background: var(--paper-today); color: var(--ink); font-family: var(--f-sys); }
+.note span { display: block; }
+.note .app { font-size: 12px; color: var(--soft); }
+.note strong { display: block; margin-top: 6px; }
+
+/* 앱 밖의 브라우저 */
+#phone.web { background: #fff; color: #111418; border-radius: 0; font-family: var(--f-sys); }
+.chrome { padding: 6px 10px 10px; background: #dde1e6; border-bottom: 1px solid #6b737d; }
+.tabname { display: inline-block; margin: 0 0 6px; padding: 2px 12px; font-size: 12px; background: #fff; border-radius: 6px 6px 0 0; }
+.url { margin: 0; padding: 8px 14px; font: 13px/1.4 ui-monospace, monospace; background: #fff; border: 1px solid #6b737d; border-radius: 20px; }
+.web .body { padding: 20px 18px; }
+.web h1 { font: 700 20px/1.5 var(--f-sys); }
+.web dt, .web .small { color: #4a525c; }
+.web .btn { width: 100%; margin-top: 8px; border-radius: 3px; border-color: #4a525c; }
+.web .btn.primary { background: #17489c; border-color: #17489c; }
+.web input[type="text"] { background: #fff; border: 2px solid #4a525c; border-radius: 3px; font: 400 20px/1.4 ui-monospace, monospace; }
+
+/* 대화상자 */
+.dim { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center; background: rgb(20 24 28 / .55); }
+.sheet { width: 100%; max-width: 412px; max-height: 92vh; overflow: auto; padding: 20px 18px; background: var(--paper-today); border-radius: 20px 20px 0 0; }
+.sheet .btn { width: 100%; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="column">
+    <section class="tools" id="tools" aria-label="시안 조작"></section>
+    <main id="phone"></main>
+  </div>
+  <nav class="states" aria-label="시안 상태 이동">
+    <details id="state-box">
+      <summary>시안 상태 목록</summary>
+      <ul id="state-list"></ul>
+    </details>
+  </nav>
+</div>
+<p class="outside">DayMark 화면 시안이에요. 네트워크, 알림, 저장, 비서, 브라우저는 실제로 동작하지 않고 내용은 모두 지어낸 예시예요. 시안의 오늘은 2026년 12월 23일 수요일이에요. '시안 조작'의 점선 단추는 앱 바깥에서 일어나는 일이에요.</p>
+<div id="dialog"></div>
+<p class="sr" id="live" role="status"></p>
+<noscript>이 시안은 자바스크립트가 필요해요.</noscript>
+
+<script>
+(function () {
+  "use strict";
+  const phone = document.getElementById("phone");
+  const live = document.getElementById("live");
+  const tools = document.getElementById("tools");
+  const dialogRoot = document.getElementById("dialog");
+  const stateList = document.getElementById("state-list");
+
+  /* 문구: design/copy/strings.js 에서 옮김 */
+  const C = {
+    "common.any.date": "{month}월 {day}일 {weekday}", "common.any.memoTime": "{time} 메모", "common.any.save": "저장", "common.any.cancel": "취소",
+    "common.any.close": "닫기", "common.any.back.a11y": "뒤로", "common.any.retry": "다시 시도", "common.any.loading": "불러오는 중",
+    "common.any.review": "확인하기", "common.any.edit": "고치기", "common.any.prevDay": "이전 날", "common.any.nextDay": "다음 날",
+    "common.any.finishCopy": "다 옮겼어요", "common.any.copy": "옮겨 쓰기", "common.any.copyText": "복사", "common.any.later": "나중에",
+    "common.any.remove": "빼기", "common.any.undo": "되돌리기", "common.any.exit": "나가기",
+    "common.assistant.entry": "비서 연결", "common.assistant.manage": "연결 관리", "common.assistant.markFrom": "비서가 전함 · {source}",
+    "common.assistant.source": "알게 된 곳: {source}", "common.assistant.userEdited": "내가 고침", "common.assistant.answeredDid": "했다고 답함", "common.assistant.notDone": "취소됐거나 안 한 일", "common.assistant.plannedTime": "예정 시각 {time}", "common.assistant.lateConfirm": "나중에 확인함",
+    "common.assistant.wrote": "비서가 적은 것", "common.assistant.wroteNote": "비서가 적어 보낸 글이라 실제와 다를 수 있어요.",
+    "common.assistant.toCheck": "확인할 내용 있음", "common.assistant.toCheckCount": "확인할 내용 {count}개",
+    "common.assistant.notYet": "오늘은 비서에게서 받은 내용이 아직 없어요", "common.assistant.fetchFailed": "비서가 보낸 내용을 받아 오지 못했어요",
+    "common.assistant.fetchFailedNote": "온 것이 있는지 지금은 알 수 없어요.", "common.assistant.fetchAgain": "다시 받아 오기", "common.any.copyAgain": "다시 복사",
+    "S25.copyFailed.body": "복사하지 못했어요. 연결 주소와 확인 번호는 그대로 있어요.",
+    "S26.enter.appNameLabel": "연결을 요청한 앱이 알려 준 이름", "S26.enter.appNameNote": "DayMark가 확인한 이름은 아니에요.", "S26.noName.value": "알려 주지 않았어요",
+    "common.assistant.viewPrompt": "붙여 넣을 문장 보기", "common.assistant.addressLabel": "연결 주소", "common.assistant.codeLabel": "확인 번호",
+    "common.assistant.newCode": "새 번호 받기", "common.assistant.getNewCode": "DayMark 앱에서 새 번호를 받아 주세요.", "common.assistant.disconnect": "연결 끊기",
+    "S1.common.newMemo": "메모 남기기", "S1.first.title": "첫 메모를 남겨 보세요", "S1.first.body": "하루 중에 생각날 때 짧게 적어 두면, 그 메모로 일기를 만들 수 있어요.",
+    "S1.todayEmpty.title": "오늘은 아직 메모가 없어요", "S1.todayEmpty.body": "한 마디만 적어도 돼요.",
+    "S1.noRecord.title": "기록 없음", "S1.noRecord.body": "이 날에 남긴 메모나 사진, 일기가 없어요.",
+    "S1.hasMemo.make": "일기 만들기", "S1.hasDiary.view": "일기 보기",
+    "S1.toCheck.note": "확인하기 전에는 메모가 아니에요.", "S1.uncheckedMake.note": "확인하지 않은 내용은 일기에 쓰지 않아요.", "S1.uncheckedMake.make": "이대로 일기 만들기",
+    "S2.common.titleNew": "새 메모", "S2.empty.placeholder": "지금 남겨 두고 싶은 것", "S2.empty.input.a11y": "메모 내용",
+    "S3.common.title": "{date} 일기", "S3.fewMemos.noteNoQuestion": "메모가 적어 짧게 썼어요.",
+    "S3.changed.title": "일기를 만든 뒤에 메모가 바뀌었어요", "S3.changed.added": "추가한 메모 {count}개", "S3.changed.body": "일기 문장은 바뀌지 않았어요.",
+    "S3.changed.regenerate": "다시 만들기", "S3.changed.keep": "그대로 두기",
+    "S4.common.title": "이 문장의 근거", "S4.common.sentence": "일기 문장", "S4.common.viewMemo": "하루 화면에서 보기",
+    "S4.one.sources": "일기를 만들 때의 메모", "S4.assistant.note": "비서가 보낸 내용을 확인해 만든 메모예요. 비서가 잘못 보냈을 수 있어요.",
+    "S11.beforeConsent.retentionLabel": "보관 기간", "S11.beforeConsent.undecided": "아직 정하지 않았어요",
+    "S19.common.stopHere": "여기서 멈추기", "S19.end.title": "옮겨 쓰기를 마쳤어요", "S19.end.body": "종이에 적은 내용은 앱이 확인하지 않아요.",
+    "S19.toCheck.body": "확인하기 전 내용은 칸에 넣지 않아요.",
+    "N1.sentCheck.title": "확인할 내용이 있어요", "N1.sentCheck.body": "비서가 보낸 내용이 맞는지 봐 주세요.",
+    "D4.common.title": "비서 연결을 끊을까요?", "D4.common.body": "끊으면 비서가 보내는 새 내용을 받지 않아요.",
+    "D4.common.kept": "확인한 메모와 일기는 남아요. 이미 받아 온 내용은 나중에도 확인할 수 있어요.",
+    "D4.notFetched.body": "아직 받아 오지 못한 내용이 있을 수 있어요. 지금 끊으면 확인하지 못할 수 있어요.",
+    "S1.pastToCheck.count": "지난 날의 확인할 내용 {count}개", "S26.denied.body": "다시 연결하려면 DayMark 앱으로 돌아가 주세요.",
+    "S26.enter.duration": "허락하면 끊을 때까지 계속 넣을 수 있어요. DayMark 앱의 '연결 관리'에서 끊을 수 있어요.",
+    "S27.guide.tryTitle": "지금 한 번 보내 보기", "S27.guide.tryBody": "비서에게 '오늘 있었던 일을 DayMark에 넣어 줘'라고 말해 보세요. 이어졌는지 바로 알 수 있어요.", "S27.guide.dailyTitle": "매일 받기",
+    "S29.pending.time": "{time}", "S29.similar.closed": "새로 온 것은 닫았어요. 전에 정한 대로예요.",
+    "D4.common.assistantApp": "비서 앱에 등록한 연결과 매일 예약은 그 앱에서 지워 주세요.",
+    "S25.intro.lead": "쓰고 있는 AI 비서가 하루에 있었던 일을 DayMark에 넣을 수 있어요.", "S25.intro.canLabel": "비서가 할 수 있는 것",
+    "S25.intro.can": "DayMark에 하루의 내용 넣기", "S25.intro.cannotLabel": "비서가 할 수 없는 것", "S25.intro.cannot": "DayMark의 메모와 일기를 읽거나 바꾸기",
+    "S25.intro.appPermission": "비서가 일정, 메일, 문자를 읽는 권한은 비서 앱에서 정해요. DayMark에서는 바꿀 수 없어요.",
+    "S25.intro.check": "비서는 잘못 보낼 수 있어요. 맞다고 확인한 것만 메모가 돼요.",
+    "S25.intro.optional": "회원 가입은 없어요. 연결하지 않아도 다른 기능은 모두 쓸 수 있어요.",
+    "S25.intro.storage": "비서가 보낸 내용은 DayMark가 휴대폰 밖에 맡아 두고, 이 앱으로 받아 와요.", "S25.intro.storageLabel": "맡아 두는 곳", "S25.intro.showAddress": "연결 주소 보기",
+    "S25.disconnected.title": "연결을 끊었어요", "S25.disconnected.body": "확인한 메모와 일기는 남아요. 비서 앱에 건 예약은 그 앱에서 지워 주세요.",
+    "S25.preparing.status": "연결 주소와 확인 번호를 받는 중", "S25.codes.title": "비서 앱에서 연결하기",
+    "S25.codes.step1": "비서 앱에서 연결을 더하는 곳에 연결 주소를 붙여 넣어요.", "S25.codes.step2": "브라우저에 허락 화면이 열리면 확인 번호를 넣어요.",
+    "S25.codes.step3": "내용을 읽고 '허락'을 눌러요.", "S25.codes.ownOnly": "확인 번호는 내가 연 허락 화면에만 넣어 주세요. 다른 사람에게 알려 주지 마세요.",
+    "S25.codes.copyAddress": "연결 주소 복사", "S25.codes.copyCode": "확인 번호 복사", "S25.codes.copiedAddress": "연결 주소를 복사했어요.", "S25.codes.copiedCode": "확인 번호를 복사했어요.",
+    "S25.waiting.body": "아직 연결되지 않았어요. 허락 화면에서 허락하면 연결돼요.", "S25.expired.body": "이 확인 번호는 이제 쓸 수 없어요.",
+    "S25.failed.title": "연결하지 못했어요", "S25.connected.title": "비서를 연결했어요", "S25.connected.body": "아직 받은 내용은 없어요. 매일 받으려면 비서 앱에 예약을 걸어 주세요.",
+    "S26.enter.title": "비서를 DayMark에 연결할까요?", "S26.enter.allowLabel": "허락하는 것", "S26.enter.allowed": "비서가 DayMark에 하루의 내용 넣기",
+    "S26.enter.notAllowedLabel": "허락하지 않는 것", "S26.enter.notAllowed": "DayMark의 메모와 일기를 읽거나 바꾸기",
+    "S26.enter.appPermission": "비서가 일정, 메일, 문자를 읽는 권한은 여기서 정하지 않아요. 비서 앱에서 정해요.",
+    "S26.enter.notMine": "내가 시작한 연결이 아니면 '거절'을 눌러 주세요.", "S26.enter.codeHint": "DayMark 앱에 보이는 확인 번호를 넣어 주세요.",
+    "S26.enter.allow": "허락", "S26.enter.deny": "거절", "S26.wrong.body": "확인 번호가 맞지 않아요. DayMark 앱의 번호를 다시 봐 주세요.", "S26.wrong.retry": "다시 넣기",
+    "S26.blocked.title": "이 번호로는 더 연결할 수 없어요", "S26.expired.title": "시간이 지난 번호예요", "S26.denied.title": "연결하지 않았어요",
+    "S26.allowed.title": "비서를 연결했어요", "S26.allowed.body": "DayMark 앱으로 돌아가 주세요.", "S26.failed.title": "연결되지 않았어요",
+    "S27.guide.title": "비서에게 붙여 넣을 문장",
+    "S27.guide.prompt": "매일 저녁, 오늘 있었던 일을 DayMark에 넣어 주세요.\n- 있었던 일, 예정만 있고 했는지 모르는 일, 하지 않은 일을 나눠 주세요.\n- 추측한 감정이나 이유는 넣지 마세요.\n- 다른 사람의 연락처와 다른 사람이 한 말은 넣지 마세요.\n- 일기는 쓰지 말고 사실만 보내 주세요.\n- 시각과 알게 된 곳은 아는 것만 적어 주세요.\n- 같은 날을 다시 보낼 때는 그날 전체를 보내 주세요.",
+    "S27.guide.step1": "위 문장을 복사해요.", "S27.guide.step2": "비서 앱에서 매일 저녁 예약을 만들어요.", "S27.guide.step3": "예약할 내용에 문장을 붙여 넣고 저장해요.",
+    "S27.guide.unknown": "예약이 걸렸는지 DayMark는 알 수 없어요.", "S27.guide.done": "다 했어요", "S27.copied.body": "문장을 복사했어요.",
+    "S27.copyFailed.body": "복사하지 못했어요. 문장은 그대로 있어요.",
+    "S28.common.connectedOn": "연결한 날: {date}", "S28.received.last": "비서가 마지막으로 보낸 때: {date} {time}",
+    "S28.fetchFailed.lastNote": "마지막으로 보낸 때는 전에 받아 온 내용으로 본 것이에요.", "S28.disconnectFailed.body": "연결을 끊지 못했어요. 연결은 그대로예요.",
+    "S29.pending.title": "받은 내용 확인", "S29.pending.note": "비서가 잘못 보낼 수 있어요. 메모로 남기겠다고 고른 것만 메모가 돼요.",
+    "S29.happened.label": "있었던 일", "S29.happened.confirmAll": "이 날의 남은 것 맞아요", "S29.happened.confirmAllNote": "화면에 보이는 '있었던 일'만 한 번에 메모가 돼요.",
+    "common.any.correct": "맞아요",
+    "S29.planned.label": "예정만 있음", "S29.planned.question": "이 일은 어떻게 됐나요?", "S29.planned.did": "했어요", "S29.planned.didNot": "안 했어요",
+    "S29.planned.note": "고르지 않으면 확인 전으로 남아요.", "S29.notDone.label": "취소됐거나 안 한 일", "S29.notDone.keep": "메모로 남기기",
+    "S29.editing.inputLabel": "메모가 될 글", "S29.editing.sentLabel": "비서가 보낸 글", "S29.editing.saved": "고친 글을 저장했어요. 아직 확인 전이에요.",
+    "S29.becameMemo.body": "메모가 됐어요.", "S29.removed.body": "뺐어요. 메모가 아니에요.", "S29.didNot.body": "하지 않았다고 정했어요. 메모가 아니에요.",
+    "S29.hasDiary.body": "이 날의 일기는 그대로예요.", "S29.pastDay.body": "지난 날의 내용이에요. 메모가 되면 '나중에 확인함' 표시가 붙어요.",
+    "S29.newArrived.body": "새로 받은 내용이 있어요.", "S29.newArrived.view": "새 내용 보기",
+    "S29.changed.body": "보는 동안 내용이 바뀌었어요. 새 내용을 본 뒤에 고를 수 있어요. 이미 정한 것은 그대로예요.",
+    "S29.changed.confirmAllDisabled.a11y": "이 날의 남은 것 맞아요, 새 내용을 보면 누를 수 있어요",
+    "S29.similar.body": "전에 정한 것과 비슷한데 글이 달라요.", "S29.similar.previousText": "전에 정한 글: {text}", "S29.similar.previousMemo": "전에 정한 결과: 메모로 남김",
+    "S29.similar.same": "같은 일이에요", "S29.similar.different": "다른 일이에요", "S29.similar.sameNote": "'같은 일이에요'를 누르면 새로 온 것은 닫혀요.",
+    "S29.saveFailed.body": "저장하지 못했어요. 아직 확인 전이에요.", "S29.allDone.title": "받은 내용을 모두 정했어요", "S29.allDone.count": "{date} 메모가 된 것: {count}개", "S28.notYet.body": "연결한 뒤로 비서에게서 받은 내용이 아직 없어요",
+    "S29.none.title": "확인할 내용이 없어요", "S29.fetchFailed.kept": "이미 받은 내용은 확인할 수 있어요."
+  };
+  const T = (key, vars) => (C[key] || key).replace(/\{(\w+)\}/g, (m, k) => vars && k in vars ? vars[k] : m);
+
+  const ADDRESS = "https://daymark.example/connect";
+  const CODES = ["1234 5678", "8765 4321"];
+  const TODAY = 23;
+  const WEEKDAY = { 22: "화요일", 23: "수요일" };
+  const dateText = d => T("common.any.date", { month: 12, day: d, weekday: WEEKDAY[d] });
+
+  /* 받은 내용 (모두 지어낸 예시). made 는 고치지 않았을 때의 일기 문장 */
+  const TODAY_RECORDS = [
+    { id: "r1", day: 23, time: "09:30", source: "메일", kind: "done", text: "주간 보고 메일을 보냄", made: "주간 보고 메일을 보냈다." },
+    { id: "r2", day: 23, time: "12:31", source: "결제", kind: "done", text: "국숫집에서 9,000원 결제", made: "국숫집에서 9,000원을 결제했다.", quote: "[카드 승인] 국숫집 9,000원 12:31" },
+    { id: "r3", day: 23, time: "15:00", source: "문자", kind: "not", text: "치과 예약 취소", made: "치과 예약이 취소됐다.", quote: "[치과] 15:00 예약이 취소되었습니다." },
+    { id: "r4", day: 23, time: "19:00", source: "일정", kind: "plan", text: "헬스장", made: "헬스장에 갔다." },
+    { id: "r5", day: 23, time: "21:00", source: "일정", kind: "plan", text: "온라인 강의", made: "온라인 강의를 들었다.", quote: "21:00 온라인 강의 (반복 일정)" }
+  ];
+  const PAST_RECORDS = [
+    { id: "p1", day: 22, time: "18:40", source: "결제", kind: "done", text: "마트에서 23,400원 결제", made: "마트에서 23,400원을 결제했다.", quote: "[카드 승인] 마트 23,400원 18:40" },
+    { id: "p2", day: 22, time: "", source: "메일", kind: "done", text: "도서관에 책을 반납함", made: "도서관에 책을 반납했다." }
+  ];
+
+  let S, timer = null, current = "";
+
+  function reset() {
+    clearTimeout(timer);
+    S = {
+      screen: "s1", day: TODAY, first: false, connected: false, link: "intro", code: 0, tries: 0, web: "enter", typed: "",
+      records: [], memos: [], diary: {}, fetch: "ok", received: "", copied: "", newCame: false, changed: null,
+      from29: { screen: "s1", day: TODAY }, entry: TODAY, toolNote: "", dead: false, result: "", memoDraft: "",
+      failNext: false, disconnectFail: false, hidden: false, from27: "s28", loading: false, sheet: null
+    };
+  }
+  const load = list => list.map(r => Object.assign({ status: "pending", edited: false, visit: false, failed: false, similar: null, value: r.text }, r));
+  const addRecords = list => { S.records.push(...load(list)); S.received = "21:10"; };
+
+  const recordsOf = d => S.records.filter(r => r.day === d);
+  const pendingOf = d => recordsOf(d).filter(r => r.status === "pending");
+  const pendingAll = () => S.records.filter(r => r.status === "pending");
+  function memosOf(d) {
+    const own = S.memos.filter(m => m.day === d);
+    const confirmed = recordsOf(d).filter(r => r.status === "memo").map(r => ({ day: d, time: r.time, text: r.value, rec: r, edited: r.edited }));
+    return own.concat(confirmed).sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
+  }
+  /* 일기는 메모로만 만든다. 만든 순간의 문장과 근거를 따로 보관한다 */
+  const sentenceOf = m => m.rec && !m.edited ? m.rec.made : m.text;
+  function makeDiary(d) {
+    const list = memosOf(d).map(m => ({ text: sentenceOf(m), memo: { time: m.time, text: m.text, edited: !!m.edited, rec: m.rec ? { id: m.rec.id, kind: m.rec.kind, source: m.rec.source, quote: m.rec.quote, late: m.rec.day < TODAY } : null } }));
+    if (list.length) S.diary[d] = { list, kept: [] };
+  }
+  const keyOf = m => (m.rec ? m.rec.id : "own") + "|" + m.time + "|" + m.text;
+  function addedSince(d) {
+    const had = S.diary[d].list.map(s => keyOf(s.memo));
+    return memosOf(d).filter(m => !had.includes(keyOf(m)));
+  }
+  /* '했다고 답한' 메모의 시각은 예정 시각이다. 그 시각에 했다고 말하지 않는다 */
+  const timeLabel = (time, rec) => !time ? "메모" : T(rec && rec.kind === "plan" ? "common.assistant.plannedTime" : "common.any.memoTime", { time });
+  const pastPending = () => S.records.filter(r => r.status === "pending" && r.day < TODAY);
+
+  function h(tag, attrs, ...children) {
+    const el = document.createElement(tag);
+    for (const key in attrs || {}) {
+      const v = attrs[key];
+      if (key === "on") for (const type in v) el.addEventListener(type, v[type]);
+      else if (v !== null && v !== false && v !== undefined) el.setAttribute(key, v === true ? "" : v);
+    }
+    children.flat(Infinity).forEach(c => {
+      if (c === null || c === false || c === undefined || c === "") return;
+      el.appendChild(typeof c === "object" ? c : document.createTextNode(String(c)));
+    });
+    return el;
+  }
+  const button = (label, onClick, cls, extra) => h("button", Object.assign({ type: "button", class: cls || "btn", "data-key": label, on: { click: onClick } }, extra || {}), label);
+  const primary = (label, onClick, extra) => button(label, onClick, "btn primary", extra);
+  const link = (label, onClick, extra) => button(label, onClick, "link", extra);
+  const title = (text, extra) => h("h1", Object.assign({ tabindex: "-1", "data-key": "title" }, extra || {}), text);
+  const small = text => h("p", { class: "small" }, text);
+  const topBar = (onBack, ...right) => h("div", { class: "bar" },
+    onBack ? h("button", { type: "button", class: "link", "data-key": "backbtn", "aria-label": T("common.any.back.a11y"), on: { click: onBack } }, "‹ " + T("common.any.back.a11y")) : null,
+    h("span", { class: "end" }, right));
+  const body = (...c) => h("div", { class: "body" }, c);
+  const foot = (...c) => h("div", { class: "foot" }, c);
+
+  function announce(text) {
+    live.textContent = "";
+    setTimeout(() => { live.textContent = text; }, 60);
+  }
+
+  function go(screen, opt) {
+    clearTimeout(timer);
+    if (S.screen === "s29" && screen !== "s29") S.records.forEach(r => { r.visit = false; r.failed = false; });
+    if (screen === "s29" && S.screen !== "s29") {
+      S.from29 = { screen: S.screen, day: S.day };
+      S.entry = opt && opt.entry || (["s1", "s3", "s19"].includes(S.screen) ? S.day : TODAY);
+    }
+    Object.assign(S, { screen, sheet: null, copied: "", toolNote: "", result: "" }, opt || {});
+    window.scrollTo(0, 0);
+    render("title");
+  }
+
+  /* S1 하루 */
+  function openAssistant() {
+    if (S.connected) return go("s28");
+    if (S.link === "disconnected" || S.link === "failed") return go("s25");
+    go("s25", { link: S.link === "codes" ? "waiting" : S.link });
+  }
+
+  function markTags(rec, edited, late) {
+    if (!rec) return [];
+    /* 메모가 사라지면 표시도 함께 사라지도록 기록의 종류에서 그때그때 만든다 */
+    return [h("span", { class: "tag" }, T("common.assistant.markFrom", { source: rec.source })),
+      rec.kind === "plan" ? h("span", { class: "tag" }, T("common.assistant.answeredDid")) : null,
+      rec.kind === "not" ? h("span", { class: "tag" }, T("common.assistant.notDone")) : null,
+      edited ? h("span", { class: "tag" }, T("common.assistant.userEdited")) : null,
+      late ? h("span", { class: "tag" }, T("common.assistant.lateConfirm")) : null];
+  }
+
+  function s1() {
+    const d = S.day, isToday = d === TODAY;
+    const memos = memosOf(d), pending = pendingOf(d), diary = S.diary[d];
+    /* 받아 오지 못한 채 끊었으면 연결이 없어도 '받아 오지 못함'이 남는다 */
+    const failed = S.fetch === "failed" && S.day >= (S.connectedDay || TODAY); // 연결하기 전의 날은 연결과 관계없다
+    const review = () => go("s29");
+    const write = () => openSheet({ type: "memo" });
+    const view = () => go("s3");
+    const make = () => { makeDiary(d); go("s3"); };
+
+    /* 아래에 같은 수가 보이면 결과 줄을 겹쳐 두지 않는다 */
+    const main = [S.result === T("common.assistant.toCheckCount", { count: pending.length }) ? null : resultLine()];
+    if (failed) main.push(h("div", { class: "warn" },
+      h("p", null, T("common.assistant.fetchFailed")), small(T("common.assistant.fetchFailedNote")),
+      S.connected ? link(T("common.assistant.fetchAgain"), refetch) : null));
+    if (pending.length) main.push(h("div", { class: "line" },
+      h("p", { class: "lead" }, T("common.assistant.toCheckCount", { count: pending.length })),
+      small(T("S1.toCheck.note")),
+      memos.length || diary ? button(T("common.any.review"), review, "btn wide") : null));
+    memos.forEach(m => main.push(h("div", { class: "line memo" },
+      h("p", { class: "small" }, timeLabel(m.time, m.rec)),
+      h("p", { class: "said" }, m.text),
+      markTags(m.rec, m.edited, m.rec && m.rec.day < TODAY))));
+    if (!memos.length && !pending.length && !diary) {
+      if (S.first) main.push(h("p", { class: "lead" }, T("S1.first.title")), small(T("S1.first.body")));
+      else if (isToday) main.push(h("p", { class: "lead" }, T("S1.todayEmpty.title")), small(T("S1.todayEmpty.body")));
+      else if (!failed) main.push(h("p", { class: "lead" }, T("S1.noRecord.title")), small(T("S1.noRecord.body")));
+    }
+    if (isToday && S.connected && !failed && !recordsOf(d).length && S.result !== T("common.assistant.notYet")) main.push(small(T("common.assistant.notYet")));
+    const past = isToday ? pastPending() : [];
+    if (past.length) main.push(h("div", { class: "line" },
+      h("p", null, T("S1.pastToCheck.count", { count: past.length })),
+      h("button", { type: "button", class: "btn wide", "data-key": "past-review", "aria-label": T("S1.pastToCheck.count", { count: past.length }) + ", " + T("common.any.review"),
+        on: { click: () => go("s29", { entry: Math.max(...past.map(r => r.day)) }) } }, T("common.any.review"))));
+
+    const actions = [];
+    if (diary) actions.push(primary(T("S1.hasDiary.view"), view));
+    else if (memos.length && pending.length) actions.push(small(T("S1.uncheckedMake.note")), primary(T("S1.uncheckedMake.make"), make));
+    else if (memos.length) actions.push(primary(T("S1.hasMemo.make"), make));
+    else if (pending.length) actions.push(primary(T("common.any.review"), review));
+    if (isToday) actions.push((diary || memos.length || pending.length) ? button(T("S1.common.newMemo"), write) : primary(T("S1.common.newMemo"), write));
+
+    phone.append(
+      h("div", { class: "bar" },
+        isToday ? (S.first ? null : link("‹ " + T("common.any.prevDay"), () => go("s1", { day: 22 }))) : link(T("common.any.nextDay") + " ›", () => go("s1", { day: TODAY })),
+        h("span", { class: "end" }, link(T(S.connected ? "common.assistant.manage" : "common.assistant.entry"), openAssistant))),
+      body(h("h1", { class: "date", tabindex: "-1", "data-key": "title", "aria-label": dateText(d) }, h("b", null, d), h("span", null, "12월 " + WEEKDAY[d])), main),
+      actions.length ? foot(actions) : "");
+  }
+
+  /* 받아 온 결과. 화면에 보이고 읽어 준다 */
+  function refetch() {
+    S.fetch = "ok";
+    const n = pendingAll().length;
+    S.result = n ? T("common.assistant.toCheckCount", { count: n })
+      : recordsOf(TODAY).length ? T("S29.none.title")
+        : T(S.screen === "s28" ? "S28.notYet.body" : "common.assistant.notYet");
+    render("title");
+    announce(S.result);
+  }
+  const resultLine = () => S.result ? h("p", { class: "line" }, "✓ " + S.result) : null;
+
+  /* S25 비서 연결 */
+  /* 예시 번호. 한 번 만료되거나 막힌 번호는 다시 나오지 않는다 */
+  const codeText = () => CODES[S.code] || "0000 " + String(S.code).padStart(4, "0");
+
+  function requestCode(next) {
+    S.link = "preparing"; S.screen = "s25"; S.web = "enter"; S.typed = ""; S.copied = "";
+    if (next || S.dead) { S.code += 1; S.tries = 0; S.dead = false; }
+    render("title");
+    timer = setTimeout(() => { S.link = "codes"; render("title"); }, 900);
+  }
+
+  function s25() {
+    const left = pendingAll().length;
+    const leftLine = left ? h("div", { class: "line" }, h("p", null, T("common.assistant.toCheckCount", { count: left })), button(T("common.any.review"), () => go("s29"), "btn wide")) : null;
+    if (S.link === "intro" || S.link === "disconnected") {
+      const off = S.link === "disconnected";
+      phone.append(topBar(() => { S.link = "intro"; go("s1"); }), body(
+        title(off ? T("S25.disconnected.title") : T("common.assistant.entry")),
+        off ? h("p", null, T("S25.disconnected.body")) : null,
+        leftLine,
+        h("p", { class: "lead" }, T("S25.intro.lead")),
+        h("dl", null,
+          h("dt", null, T("S25.intro.canLabel")), h("dd", null, T("S25.intro.can")),
+          h("dt", null, T("S25.intro.cannotLabel")), h("dd", null, T("S25.intro.cannot"))),
+        h("p", { class: "line" }, T("S25.intro.check")),
+        small(T("S25.intro.appPermission")),
+        small(T("S25.intro.storage")),
+        small(T("S25.intro.storageLabel") + ": " + T("S11.beforeConsent.undecided") + " · " + T("S11.beforeConsent.retentionLabel") + ": " + T("S11.beforeConsent.undecided")),
+        small(T("S25.intro.optional"))),
+      foot(primary(T("S25.intro.showAddress"), () => requestCode(false))));
+      return;
+    }
+    if (S.link === "preparing") {
+      phone.append(topBar(() => go("s25", { link: "intro" })), body(title(T("S25.codes.title")), h("p", { role: "status" }, T("S25.preparing.status"))),
+        foot(button(T("common.any.cancel"), () => go("s25", { link: "intro" }))));
+      return;
+    }
+    if (S.link === "failed") {
+      phone.append(topBar(() => go("s1")), body(title(T("S25.failed.title"))), foot(primary(T("common.any.retry"), () => requestCode(false))));
+      return;
+    }
+    if (S.link === "connected") {
+      phone.append(topBar(() => go("s1")), body(title(T("S25.connected.title")), h("p", null, T("S25.connected.body"))),
+        foot(primary(T("common.assistant.viewPrompt"), () => go("s27", { from27: "s25" })), button(T("common.any.later"), () => go("s1"))));
+      return;
+    }
+    const expired = S.link === "expired";
+    if (expired) S.dead = true;
+    const copy = (text, done) => {
+      const end = ok => { S.copied = ok ? done : "S25.copyFailed.body"; render(T(done === "S25.codes.copiedCode" ? "S25.codes.copyCode" : "S25.codes.copyAddress")); announce(T(S.copied)); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => end(true), () => end(false)); else end(false);
+    };
+    phone.append(topBar(() => go("s25", { link: "intro" })), body(
+      title(T("S25.codes.title")),
+      S.link === "waiting" ? h("p", { class: "warn" }, T("S25.waiting.body")) : null,
+      expired ? h("p", { class: "warn" }, T("S25.expired.body")) : null,
+      expired ? null : [
+        h("dl", null,
+          h("dt", null, T("common.assistant.addressLabel")), h("dd", null, h("span", { class: "value" }, ADDRESS)),
+          h("dt", null, T("common.assistant.codeLabel")), h("dd", null, h("span", { class: "value" }, codeText()), button(T("S25.codes.copyCode"), () => copy(codeText(), "S25.codes.copiedCode")))),
+        h("ol", { class: "steps" }, [1, 2, 3].map(n => h("li", null, T("S25.codes.step" + n)))),
+        small(T("S25.codes.ownOnly"))]),
+    foot(
+      S.copied ? h("p", { class: "small" }, T(S.copied)) : null,
+      expired ? primary(T("common.assistant.newCode"), () => requestCode(true)) : primary(T("S25.codes.copyAddress"), () => copy(ADDRESS, "S25.codes.copiedAddress")),
+      S.link === "waiting" ? button(T("common.assistant.newCode"), () => requestCode(true)) : null));
+  }
+
+  /* S26 허락 화면 (앱 밖의 브라우저) */
+  function closeWeb() {
+    if (S.web === "allowed") return go("s25", { link: "connected" });
+    go("s25", { link: S.web === "expired" || S.web === "blocked" ? "expired" : "waiting" });
+  }
+  function s26() {
+    phone.className = "web";
+    phone.append(h("div", { class: "chrome" }, h("span", { class: "tabname" }, T("common.assistant.entry")), h("p", { class: "url" }, "daymark.example/allow")));
+    const end = (head, text) => phone.append(body(title(T(head)), text ? h("p", null, T(text)) : null, button(T("common.any.close"), closeWeb, "btn primary")));
+    if (S.web === "blocked") return end("S26.blocked.title", "common.assistant.getNewCode");
+    if (S.web === "expired") return end("S26.expired.title", "common.assistant.getNewCode");
+    if (S.web === "denied") return end("S26.denied.title", "S26.denied.body");
+    if (S.web === "allowed") return end("S26.allowed.title", "S26.allowed.body");
+    if (S.web === "failed") return void phone.append(body(title(T("S26.failed.title")), button(T("common.any.retry"), () => go("s26", { web: "enter" }), "btn primary")));
+
+    const wrong = S.web === "wrong";
+    const input = h("input", { type: "text", id: "code", inputmode: "numeric", autocomplete: "off", "data-key": "code", "aria-invalid": wrong ? "true" : null, "aria-describedby": wrong ? "codehint wrong" : "codehint" });
+    input.value = S.typed;
+    input.addEventListener("input", () => { S.typed = input.value; });
+    const form = h("form", { on: { submit: e => {
+      e.preventDefault();
+      if (S.dead) return go("s26", { web: S.tries >= 5 ? "blocked" : "expired" });
+      if (S.typed.replace(/\D/g, "") === codeText().replace(/\D/g, "")) {
+        S.connected = true; S.link = "connected"; S.fetch = "ok";
+        return go("s26", { web: "allowed" });
+      }
+      S.tries += 1;
+      if (S.tries >= 5) { S.dead = true; return go("s26", { web: "blocked" }); }
+      S.web = "wrong"; render("code"); announce(T("S26.wrong.body"));
+    } } },
+      h("p", { id: "codehint" }, h("label", { for: "code" }, T("S26.enter.codeHint"))),
+      input,
+      wrong ? h("div", { class: "warn" }, h("p", { id: "wrong" }, T("S26.wrong.body")),
+        button(T("S26.wrong.retry"), () => { S.typed = ""; S.web = "enter"; render("code"); })) : null,
+      h("button", { type: "submit", class: "btn primary" }, T("S26.enter.allow")),
+      button(T("S26.enter.deny"), () => { S.link = "waiting"; go("s26", { web: "denied" }); }));
+    phone.append(body(
+      title(T("S26.enter.title")),
+      h("p", null, T("S26.enter.appNameLabel") + ": " + (S.noName ? T("S26.noName.value") : "예시 비서 앱")),
+      S.noName ? null : small(T("S26.enter.appNameNote")),
+      h("dl", null,
+        h("dt", null, T("S26.enter.allowLabel")), h("dd", null, T("S26.enter.allowed")),
+        h("dt", null, T("S26.enter.notAllowedLabel")), h("dd", null, T("S26.enter.notAllowed"))),
+      small(T("S26.enter.appPermission")),
+      h("p", null, T("S26.enter.duration")),
+      h("p", null, T("S26.enter.notMine")),
+      form));
+  }
+
+  /* S27 붙여 넣을 문장 */
+  function s27() {
+    const done = () => go("s28");
+    const copy = () => {
+      const end = ok => { S.copied = ok ? "S27.copied.body" : "S27.copyFailed.body"; render(ok ? T("S27.guide.done") : T("common.any.copyAgain")); announce(T(S.copied)); };
+      if (navigator.clipboard) navigator.clipboard.writeText(T("S27.guide.prompt")).then(() => end(true), () => end(false)); else end(false);
+    };
+    const actions = S.copied === "S27.copied.body"
+      ? [small(T(S.copied)), primary(T("S27.guide.done"), done), button(T("common.any.copyAgain"), copy)]
+      : S.copied ? [h("p", { class: "warn" }, T(S.copied)), primary(T("common.any.copyAgain"), copy), button(T("common.any.later"), done)]
+        : [primary(T("common.any.copyText"), copy), button(T("common.any.later"), done)];
+    phone.append(topBar(() => S.from27 === "s25" ? go("s25", { link: "connected" }) : go("s28")), body(
+      title(T("S27.guide.title")),
+      h("h2", null, T("S27.guide.tryTitle")),
+      h("p", null, T("S27.guide.tryBody")),
+      h("h2", null, T("S27.guide.dailyTitle")),
+      h("p", { class: "prompt" }, T("S27.guide.prompt")),
+      h("ol", { class: "steps" }, [1, 2, 3].map(n => h("li", null, T("S27.guide.step" + n)))),
+      small(T("S27.guide.unknown"))),
+    foot(actions));
+  }
+
+  /* S28 연결 관리 */
+  function s28() {
+    const left = pendingAll().length;
+    const failed = S.fetch === "failed";
+    const last = S.received ? h("p", null, T("S28.received.last", { date: "12월 23일", time: S.received })) : null;
+    const content = S.loading ? [h("p", { role: "status" }, T("common.any.loading"))] : [
+      resultLine(),
+      h("p", { class: "line" }, T("S28.common.connectedOn", { date: "12월 " + (S.connectedDay || TODAY) + "일" })),
+      failed ? h("div", { class: "warn" }, h("p", null, T("common.assistant.fetchFailed")), small(T("common.assistant.fetchFailedNote")), last, last ? small(T("S28.fetchFailed.lastNote")) : null)
+        : (last || (S.result === T("S28.notYet.body") ? null : h("p", null, T("S28.notYet.body")))),
+      left && S.result !== T("common.assistant.toCheckCount", { count: left }) ? h("div", { class: "line" }, h("p", { class: "lead" }, T("common.assistant.toCheckCount", { count: left }))) : null,
+      link(T("common.assistant.fetchAgain"), refetch),
+      h("br"),
+      link(T("common.assistant.viewPrompt"), () => go("s27", { from27: "s28" })),
+      h("br"),
+      link(T("common.assistant.disconnect"), () => openSheet({ type: "d4" }))];
+    phone.append(topBar(() => go("s1", { day: TODAY })), body(title(T("common.assistant.manage")), content),
+      !S.loading && left ? foot(primary(T("common.any.review"), () => go("s29"))) : "");
+  }
+
+  /* N1 잠금 화면 */
+  function lock() {
+    phone.className = "lock";
+    phone.append(
+      h("h1", { tabindex: "-1", "data-key": "title" }, dateText(TODAY)),
+      h("p", { class: "time" }, "21:30"),
+      h("button", { type: "button", class: "note", "data-key": "note", on: { click: () => go("s29", { day: TODAY }) } },
+        h("span", { class: "app" }, "DayMark · 지금"),
+        h("strong", null, T("N1.sentCheck.title")),
+        S.hidden ? null : h("span", null, T("N1.sentCheck.body"))));
+  }
+
+  /* S29 받은 내용 확인 */
+  function decide(r, status) {
+    S.result = "";
+    if (S.failNext) { S.failNext = false; r.failed = status; render("fail-" + r.id); announce(T("S29.saveFailed.body")); return; }
+    r.failed = false; r.status = status; r.visit = true;
+    render("res-" + r.id);
+    announce(r.value + ". " + resultText(r) + allDoneSaid());
+  }
+  const allDoneSaid = () => pendingAll().length ? "" : " " + T("S29.allDone.title");
+  const dayMemoCount = d => recordsOf(d).filter(r => r.status === "memo").length;
+  const resultText = r => T(r.status === "memo" ? "S29.becameMemo.body" : r.status === "didnot" ? "S29.didNot.body" : r.status === "same" ? "S29.similar.closed" : "S29.removed.body");
+  const act = (r, label, fn, extra) => h("button", Object.assign({ type: "button", class: "btn", "data-key": r.id + label, "aria-label": r.value + ", " + label, on: { click: fn } }, extra || {}), label);
+  /* draft 가 있으면 고치는 중. 다른 것을 눌러도 쓰던 글은 남는다 */
+  const editing = r => r.draft !== undefined;
+  const bulkTargets = d => recordsOf(d).filter(r => r.status === "pending" && r.kind === "done" && !r.similar && !editing(r));
+
+  function item(r) {
+    const meta = h("p", { class: "meta" }, (r.time ? T("S29.pending.time", { time: r.time }) + " · " : "") + T("common.assistant.source", { source: r.source }));
+    if (r.status !== "pending") {
+      return h("div", { class: "item" }, meta, h("p", { class: "what" }, r.value), r.edited ? h("span", { class: "tag" }, T("common.assistant.userEdited")) : null,
+        h("div", { class: "result" },
+          h("p", { tabindex: "-1", "data-key": "res-" + r.id }, "✓ " + resultText(r)),
+          r.visit ? h("button", { type: "button", class: "link", "aria-label": r.value + ", " + T("common.any.undo"), "data-key": "undo-" + r.id,
+            on: { click: () => { r.status = "pending"; r.visit = false; r.failed = false; S.result = ""; render(r.id + firstAction(r)); announce(r.value + ". " + T("common.any.undo") + ". " + T("common.assistant.toCheckCount", { count: pendingAll().length })); } } }, T("common.any.undo")) : null));
+    }
+    const quote = r.quote ? h("p", { class: "quote" }, T("common.assistant.wrote") + ": " + r.quote) : null;
+    if (editing(r)) {
+      const id = "edit-" + r.id;
+      /* 여러 곳을 열 수 있어 이름에 기록의 글을 넣는다 */
+      const named = label => r.value + ", " + label;
+      const input = h("textarea", { id, "data-key": id, rows: "2", "aria-label": named(T("S29.editing.inputLabel")) });
+      input.value = r.draft;
+      const first = S.records.find(x => x.status === "pending" && editing(x)) === r;
+      const save = button(T("common.any.save"), () => {
+        const v = input.value.trim();
+        if (!v) return;
+        r.value = v; r.edited = v !== r.text; r.saved = r.edited; r.failed = false; delete r.draft;
+        render(r.id + T("common.any.edit")); if (r.saved) announce(T("S29.editing.saved"));
+      }, first ? "btn primary" : "btn", { "data-key": "save-" + r.id, "aria-label": named(T("common.any.save")), disabled: !r.draft.trim() });
+      input.addEventListener("input", () => { r.draft = input.value; save.disabled = !input.value.trim(); });
+      return h("div", { class: "item" }, meta, h("label", { for: id }, T("S29.editing.inputLabel")), input,
+        small(T("S29.editing.sentLabel") + ": " + r.text), quote,
+        h("div", { class: "acts" }, button(T("common.any.cancel"), () => { delete r.draft; render(r.id + T("common.any.edit")); }, "btn", { "data-key": "cancel-" + r.id, "aria-label": named(T("common.any.cancel")) }), save));
+    }
+    const locked = S.changed === r.id;
+    const off = locked ? { disabled: true } : {};
+    const edit = act(r, T("common.any.edit"), () => { r.draft = r.value; render("edit-" + r.id); }, off);
+    let acts;
+    if (r.similar) acts = [act(r, T("S29.similar.same"), () => decide(r, "same")), act(r, T("S29.similar.different"), () => { r.similar = null; render(r.id + firstAction(r)); })];
+    else if (r.kind === "done") acts = [act(r, T("common.any.correct"), () => decide(r, "memo"), off), edit, act(r, T("common.any.remove"), () => decide(r, "removed"), off)];
+    else if (r.kind === "plan") acts = [act(r, T("S29.planned.did"), () => decide(r, "memo"), off), act(r, T("S29.planned.didNot"), () => decide(r, "didnot"), off), edit];
+    else acts = [act(r, T("S29.notDone.keep"), () => decide(r, "memo"), off), act(r, T("common.any.remove"), () => decide(r, "removed"), off)];
+    return h("div", { class: "item" + (locked || r.similar ? " warn" : "") }, meta, h("p", { class: "what" }, r.value),
+      r.edited ? h("span", { class: "tag" }, T("common.assistant.userEdited")) : null,
+      r.saved ? small(T("S29.editing.saved")) : null,
+      quote,
+      locked ? small(T("S29.changed.body")) : null,
+      r.similar ? [small(T("S29.similar.body")), small(T("S29.similar.previousText", { text: r.similar })), small(T("S29.similar.previousMemo")), small(T("S29.similar.sameNote"))] : null,
+      r.failed ? h("div", { class: "warn" }, h("p", { tabindex: "-1", "data-key": "fail-" + r.id }, T("S29.saveFailed.body")), button(T("common.any.retry"), () => decide(r, r.failed), "btn", { "data-key": "retry-" + r.id, "aria-label": r.value + ", " + T("common.any.retry") })) : null,
+      h("div", { class: "acts" }, acts));
+  }
+  const firstAction = r => r.similar ? T("S29.similar.same") : r.kind === "done" ? T("common.any.correct") : r.kind === "plan" ? T("S29.planned.did") : T("S29.notDone.keep");
+
+  function s29() {
+    /* 들어온 화면으로 돌아간다. 알림에서 왔으면 오늘 */
+    const back = () => S.from29.screen === "lock" ? go("s1", { day: TODAY }) : go(S.from29.screen, { day: S.from29.day });
+    if (S.loading) { phone.append(topBar(back), body(title(T("S29.pending.title")), h("p", { role: "status" }, T("common.any.loading")))); return; }
+    const shown = S.records.filter(r => r.status === "pending" || r.visit);
+    const pending = pendingAll().length;
+    if (!shown.length) {
+      phone.append(topBar(back), body(title(T("S29.none.title")), S.result === T("S29.none.title") ? null : resultLine()), foot(primary(T("common.any.exit"), back)));
+      return;
+    }
+    const dates = [...new Set(shown.map(r => r.day))].sort((a, b) => (b === S.entry) - (a === S.entry) || b - a);
+    let mainUsed = shown.some(r => r.status === "pending" && editing(r));
+    const groups = dates.map(d => {
+      const list = shown.filter(r => r.day === d);
+      const part = kind => list.filter(r => r.kind === kind);
+      const targets = bulkTargets(d);
+      const blocked = !!S.changed && recordsOf(d).some(r => r.id === S.changed);
+      let bulk = null;
+      if (targets.length) {
+        const cls = mainUsed ? "btn wide" : "btn primary wide";
+        mainUsed = true;
+        /* 고치는 중이거나 비슷한 것이 빠지면 실제 대상을 보이고 읽어 준다 */
+        const partial = part("done").some(r => r.status === "pending" && !targets.includes(r));
+        const names = targets.map(r => r.value).join(" · ");
+        bulk = [h("button", { type: "button", class: cls, "data-key": "bulk-" + d, disabled: blocked,
+          "aria-label": blocked ? T("S29.changed.confirmAllDisabled.a11y") : partial ? T("S29.happened.confirmAll") + ": " + names : null,
+          on: { click: () => {
+            if (S.failNext) return decide(targets[0], "memo");
+            targets.forEach(r => { r.status = "memo"; r.visit = true; r.failed = false; });
+            S.result = "";
+            render("res-" + targets[0].id);
+            announce(T("S29.allDone.count", { date: dateText(d), count: dayMemoCount(d) }) + allDoneSaid());
+          } } }, T("S29.happened.confirmAll")), partial ? small(names) : null, small(T("S29.happened.confirmAllNote"))];
+      }
+      return h("section", null,
+        h("h2", { class: "daygroup" }, dateText(d)),
+        d < TODAY ? small(T("S29.pastDay.body")) : null,
+        S.diary[d] && list.some(r => r.status === "memo") ? h("div", { class: "warn" }, h("p", null, T("S29.hasDiary.body")), link(T("S1.hasDiary.view"), () => go("s3", { day: d }))) : null,
+        part("done").length ? [h("h3", null, T("S29.happened.label")), part("done").map(item), bulk] : null,
+        part("plan").length ? [h("h3", null, T("S29.planned.label") + " · " + T("S29.planned.question")), part("plan").map(item), small(T("S29.planned.note"))] : null,
+        part("not").length ? [h("h3", null, T("S29.notDone.label")), part("not").map(item)] : null);
+    });
+    let bottom = "";
+    if (!pending) {
+      let mainDay = false;
+      const perDay = dates.map(d => {
+        const has = memosOf(d).length || S.diary[d];
+        const label = T(S.diary[d] ? "S1.hasDiary.view" : "S1.hasMemo.make");
+        const cls = has && !mainDay ? "btn primary" : "btn";
+        if (has) mainDay = true;
+        return [h("p", null, T("S29.allDone.count", { date: dateText(d), count: dayMemoCount(d) })),
+          has ? button(label, () => { if (!S.diary[d]) makeDiary(d); go("s3", { day: d }); }, cls, { "data-key": "day-" + d, "aria-label": dateText(d) + " " + label }) : null];
+      });
+      bottom = foot(h("p", { tabindex: "-1", "data-key": "done" }, T("S29.allDone.title")), perDay,
+        button(T("common.any.exit"), back, mainDay ? "btn" : "btn primary"));
+    }
+    phone.append(topBar(back), body(
+      title(T("S29.pending.title")),
+      resultLine(),
+      S.fetch === "failed" ? h("div", { class: "warn" }, h("p", null, T("common.assistant.fetchFailed")), small(T("S29.fetchFailed.kept")),
+        S.connected ? link(T("common.assistant.fetchAgain"), refetch) : null) : null,
+      S.newCame || S.changed ? h("div", { class: "warn" }, h("p", null, T(S.changed ? "S29.changed.body" : "S29.newArrived.body")),
+        button(T("S29.newArrived.view"), showNew)) : null,
+      small(T("S29.pending.note")),
+      groups), bottom);
+  }
+  function showNew() {
+    if (S.changed) {
+      const r = S.records.find(x => x.id === S.changed);
+      r.text = r.value = "국숫집에서 9,500원 결제"; r.made = "국숫집에서 9,500원을 결제했다."; r.quote = "[카드 승인] 국숫집 9,500원 12:31";
+      S.changed = null;
+    } else {
+      addRecords([{ id: "r6", day: 23, time: "22:05", source: "결제", kind: "done", text: "편의점에서 2,500원 결제", made: "편의점에서 2,500원을 결제했다." }]);
+      S.newCame = false;
+    }
+    S.result = "";
+    render("title");
+    const last = S.records[S.records.length - 1];
+    announce(T("common.assistant.toCheckCount", { count: pendingAll().length }) + ". " + (last.id === "r6" ? last.value : S.records.find(x => x.id === "r2").value));
+  }
+
+  /* S3 일기 */
+  function s3() {
+    const d = S.day, diary = S.diary[d];
+    const fresh = addedSince(d), added = fresh.length;
+    /* '그대로 두기' 뒤에 새로 늘어난 것이 있으면 다시 알린다 */
+    const change = fresh.some(m => !diary.kept.includes(keyOf(m)));
+    const pending = pendingOf(d).length;
+    phone.append(topBar(() => go("s1")), body(
+      title(T("S3.common.title", { date: dateText(d) })),
+      pending ? h("div", { class: "line" }, h("p", null, T("common.assistant.toCheckCount", { count: pending })), small(T("S1.uncheckedMake.note")),
+        button(T("common.any.review"), () => go("s29"), "btn wide")) : null,
+      change ? h("div", { class: "warn" },
+        h("p", null, T("S3.changed.title")), small(T("S3.changed.added", { count: added }) + " · " + T("S3.changed.body")),
+        h("div", { class: "acts" },
+          button(T("S3.changed.regenerate"), () => remake(d)),
+          button(T("S3.changed.keep"), () => { diary.kept = fresh.map(keyOf); render("title"); announce(T("S3.changed.body")); }))) : null,
+      added && !change ? link(T("S3.changed.regenerate"), () => remake(d)) : null,
+      diary.list.map((s, i) => h("div", { class: "sentence" },
+        h("p", { class: "said" }, s.text),
+        sourceButton(s, i))),
+      diary.list.length <= 2 ? small(T("S3.fewMemos.noteNoQuestion")) : null),
+    foot(primary(T("common.any.copy"), () => go("s19"))));
+  }
+  /* 다시 만들었다는 말은 문구표에 없어 새 일기를 읽어 준다 */
+  function remake(d) {
+    makeDiary(d);
+    render("title");
+    announce(T("S3.common.title", { date: dateText(d) }) + ". " + S.diary[d].list.map(s => s.text).join(" "));
+  }
+  const sourceButton =(s, i) => h("button", { type: "button", class: "src", "data-key": "src-" + i, on: { click: () => openSheet({ type: "s4", index: i }) } },
+    h("u", null, timeLabel(s.memo.time, s.memo.rec)),
+    h("span", null, markTags(s.memo.rec, s.memo.edited, s.memo.rec && s.memo.rec.late)));
+
+  /* 옮겨 쓰기 */
+  function s19() {
+    const d = S.day;
+    phone.append(topBar(() => go("s3")), body(
+      h("h1", { class: "date", tabindex: "-1", "data-key": "title", "aria-label": dateText(d) }, h("b", null, d), h("span", null, "12월 " + WEEKDAY[d])),
+      pendingOf(d).length ? h("div", { class: "warn" }, h("p", null, T("S19.toCheck.body")), link(T("common.any.review"), () => go("s29"))) : null,
+      h("div", { class: "copy" }, S.diary[d].list.map((s, i) => h("div", { class: "sentence" },
+        h("p", { class: "said" }, s.text),
+        sourceButton(s, i))))),
+    /* '다 옮겼어요'는 그 주의 마지막 날에만 있다. 시안의 날은 마지막 날이 아니다 */
+    foot(primary(T("S19.common.stopHere"), () => go("s1"))));
+  }
+  function s19end() {
+    phone.append(body(h("div", { style: "padding-top:200px" }, title(T("S19.end.title")), h("p", null, T("S19.end.body")))),
+      foot(primary(T("common.any.close"), () => go("s1"))));
+  }
+
+  /* 대화상자: S2 메모, S4 근거, D4 끊기 */
+  let opener = null;
+  function openSheet(sheet) {
+    opener = document.activeElement && document.activeElement.getAttribute("data-key");
+    S.sheet = sheet;
+    S.result = "";
+    render("title");
+  }
+  function closeSheet() { S.sheet = null; render(opener || "title"); }
+
+  function sheetContent() {
+    const sh = S.sheet;
+    const head = text => h("h1", { id: "sheet-title", tabindex: "-1", "data-key": "title" }, text);
+    if (sh.type === "memo") {
+      const input = h("textarea", { "aria-label": T("S2.empty.input.a11y"), placeholder: T("S2.empty.placeholder"), rows: "3", "data-key": "memo" });
+      input.value = S.memoDraft;
+      const save = primary(T("common.any.save"), () => {
+        S.memos.push({ day: TODAY, time: "21:40", text: input.value.trim() });
+        S.first = false; S.memoDraft = ""; go("s1", { day: TODAY });
+      }, { disabled: !S.memoDraft.trim() });
+      input.addEventListener("input", () => { S.memoDraft = input.value; save.disabled = !input.value.trim(); });
+      return [head(T("S2.common.titleNew")), input, save, button(T("common.any.cancel"), closeSheet)];
+    }
+    if (sh.type === "s4") {
+      const s = S.diary[S.day].list[sh.index], m = s.memo;
+      return [head(T("S4.common.title")),
+        small(T("S4.common.sentence")), h("p", null, s.text),
+        small(T("S4.one.sources")),
+        h("div", { class: "line" }, h("p", { class: "small" }, timeLabel(m.time, m.rec)), h("p", { class: "said" }, m.text), markTags(m.rec, m.edited, m.rec && m.rec.late)),
+        m.rec ? small(T("S4.assistant.note")) : null,
+        m.rec && m.rec.quote ? h("div", { class: "line" }, h("p", { class: "small" }, T("common.assistant.wrote")), h("p", { class: "said" }, m.rec.quote), small(T("common.assistant.wroteNote"))) : null,
+        primary(T("common.any.close"), closeSheet),
+        button(T("S4.common.viewMemo"), () => go("s1"))];
+    }
+    const notFetched = S.fetch === "failed";
+    return [head(T("D4.common.title")),
+      h("p", null, T("D4.common.body")), h("p", null, T("D4.common.kept")), h("p", null, T("D4.common.assistantApp")),
+      resultLine(),
+      notFetched ? h("p", { class: "warn" }, T("D4.notFetched.body")) : null,
+      sh.failed ? h("p", { class: "warn", role: "alert" }, T("S28.disconnectFailed.body")) : null,
+      notFetched ? primary(T("common.assistant.fetchAgain"), refetch) : null,
+      button(sh.failed ? T("common.any.retry") : T("common.assistant.disconnect"), () => {
+        if (S.disconnectFail) { S.disconnectFail = false; sh.failed = true; render("title"); return; }
+        /* 받아 오지 못한 채 끊으면 그 상태가 남는다 */
+        S.connected = false; go("s25", { link: "disconnected" });
+      }, notFetched ? "btn" : "btn primary"),
+      button(T("common.any.cancel"), closeSheet)];
+  }
+
+  /* 휴대폰 틀 바깥의 조작 */
+  function renderTools() {
+    let text = "화면 안의 단추를 눌러 이어 가요.";
+    const list = [];
+    const add = (label, fn) => list.push(h("button", { type: "button", on: { click: fn } }, label));
+    const arrived = () => recordsOf(TODAY).length > 0;
+    /* 저녁 알림은 그날 메모도 일기도 없을 때만 온다. 오지 않으면 까닭을 틀 바깥에 말한다 */
+    const evening = () => {
+      if (!arrived()) addRecords(TODAY_RECORDS);
+      const why = memosOf(TODAY).length || S.diary[TODAY] ? "오늘 메모나 일기가 이미 있어서 확인 알림이 오지 않아요."
+        : !pendingOf(TODAY).length ? "확인할 내용이 남지 않아서 확인 알림이 오지 않아요." : "";
+      if (!why) { S.link = "intro"; return go("lock", { day: TODAY }); }
+      S.toolNote = why; render("title"); announce(why);
+    };
+    const sendNow = () => { addRecords(TODAY_RECORDS); S.toolNote = "받은 내용이 왔어요. 연결 관리나 하루 화면에서 확인해요. 저녁을 기다리지 않아도 돼요."; render("title"); announce(S.toolNote); };
+    if (S.screen === "s1" && !S.connected) text = "처음부터 눌러 보려면 화면 오른쪽 위의 '비서 연결'을 눌러요.";
+    if (S.screen === "s25" && (S.link === "codes" || S.link === "waiting")) {
+      text = "다음 일은 비서 앱에서 일어나요.";
+      add("비서 앱에 주소를 넣기: 브라우저 열림", () => go("s26", { web: "enter", typed: "" }));
+      add("번호의 시간이 지남", () => go("s25", { link: "expired" }));
+    }
+    if (S.screen === "s26" && (S.web === "enter" || S.web === "wrong")) text = "예시 확인 번호는 " + codeText() + " 이에요. 앱이 아닌 브라우저 화면이에요.";
+    if (S.connected && ["s1", "s28", "s27", "s25", "s3"].includes(S.screen)) {
+      text = "연결과 예약을 마쳤다면 저녁으로 넘어가거나, 지금 한 번 보내 봐요.";
+      if (!arrived()) add("지금 한 번 보냄", sendNow);
+      add("저녁 알림 시각이 됨", evening);
+    }
+    if (S.toolNote) text = S.toolNote;
+    if (S.screen === "lock") { text = "알림을 누르거나 지워요."; add("알림 밀어서 지우기", () => go("s1", { day: TODAY })); }
+    add("처음부터", () => { current = ""; reset(); markCurrent(); window.scrollTo(0, 0); render("title"); });
+    tools.replaceChildren(h("p", null, "시안 조작 · " + text), h("div", null, list));
+  }
+
+  const VIEWS = { s1, s25, s26, s27, s28, lock, s29, s3, s19, s19end };
+  function render(focusKey) {
+    const y = window.scrollY;
+    phone.textContent = "";
+    phone.className = "";
+    dialogRoot.textContent = "";
+    VIEWS[S.screen]();
+    renderTools();
+    let scope = phone;
+    const open = !!S.sheet;
+    phone.inert = open; tools.inert = open; document.getElementById("state-box").inert = open;
+    if (open) {
+      const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "sheet-title" }, sheetContent());
+      dialogRoot.append(h("div", { class: "dim" }, sheet));
+      scope = sheet;
+    }
+    window.scrollTo(0, y);
+    if (focusKey) {
+      const el = [...scope.querySelectorAll("[data-key]")].find(e => e.getAttribute("data-key") === focusKey) || scope.querySelector('[data-key="title"]');
+      if (el) el.focus();
+    }
+  }
+
+  document.addEventListener("keydown", e => {
+    if (!S.sheet) return;
+    if (e.key === "Escape") { closeSheet(); return; }
+    if (e.key !== "Tab") return;
+    const all = [...dialogRoot.querySelectorAll("button:not(:disabled), textarea, input")];
+    const first = all[0], last = all[all.length - 1];
+    const inside = all.includes(document.activeElement);
+    if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+  });
+
+  /* 상태 목록 */
+  const connect = () => { S.connected = true; };
+  const arrive = () => { connect(); addRecords(TODAY_RECORDS); };
+  const rec = id => S.records.find(r => r.id === id);
+  const set = (id, status, visit) => { const r = rec(id); r.status = status; r.visit = !!visit; };
+  const show = (screen, extra) => Object.assign(S, { screen }, extra || {});
+  const check = extra => { arrive(); show("s29", extra); };
+  const allSet = visit => { set("r1", "memo", visit); set("r2", "memo", visit); set("r3", "memo", visit); set("r4", "memo", visit); set("r5", "didnot", visit); };
+  const diaryDay = () => { arrive(); allSet(); makeDiary(23); };
+  const linkAt = link => () => show("s25", { link });
+  const webAt = web => () => show("s26", { web });
+  const d4 = extra => { connect(); show("s28", { sheet: Object.assign({ type: "d4" }, extra) }); };
+
+  const STATES = [
+    ["s1-today-empty", "S1 오늘 빈 상태 (시작)", () => {}],
+    ["s1-first", "S1 첫 사용", () => { S.first = true; }],
+    ["s1-not-yet", "S1 아직 오지 않음", connect],
+    ["s1-fetch-failed", "S1 받아 오지 못함", () => { connect(); S.fetch = "failed"; }],
+    ["s1-to-check", "S1 확인할 내용 있음", arrive],
+    ["s1-unchecked-make", "S1 확인 전 내용이 있는 일기 만들기", () => { arrive(); set("r1", "memo"); set("r2", "memo"); }],
+    ["s1-assistant-memos", "S1 비서가 전한 메모", () => { arrive(); allSet(); }],
+    ["s1-has-diary", "S1 일기가 있는 날", diaryDay],
+    ["s1-past-to-check", "S1 지난 날: 확인할 내용", () => { connect(); addRecords(PAST_RECORDS); S.day = 22; }],
+    ["s1-past-no-record", "S1 지난 날: 기록 없음", () => { connect(); S.day = 22; }],
+    ["s1-past-fetch-failed", "S1 지난 날: 받아 오지 못함", () => { connect(); S.connectedDay = 21; S.fetch = "failed"; S.day = 22; }],
+    ["n1-check", "N1 기록 확인 알림: 내용 보임", () => { arrive(); show("lock"); }],
+    ["n1-check-hidden", "N1 기록 확인 알림: 내용 숨김", () => { arrive(); show("lock", { hidden: true }); }],
+    ["s25-intro", "S25 시작 안내", linkAt("intro")],
+    ["s25-intro-left", "S25 시작 안내: 남은 확인할 내용", () => { addRecords(TODAY_RECORDS); show("s25", { link: "intro" }); }],
+    ["s25-preparing", "S25 준비 중", linkAt("preparing")],
+    ["s25-codes", "S25 주소와 확인 번호", linkAt("codes")],
+    ["s25-copied", "S25 주소를 복사함", () => show("s25", { link: "codes", copied: "S25.codes.copiedAddress" })],
+    ["s25-copy-failed", "S25 복사 실패", () => show("s25", { link: "codes", copied: "S25.copyFailed.body" })],
+    ["s25-waiting", "S25 기다리는 중", linkAt("waiting")],
+    ["s25-expired", "S25 번호 만료", linkAt("expired")],
+    ["s25-failed", "S25 실패", linkAt("failed")],
+    ["s25-connected", "S25 연결됨", () => { connect(); show("s25", { link: "connected" }); }],
+    ["s25-disconnected", "S25 끊은 직후", linkAt("disconnected")],
+    ["s26-enter", "S26 번호 입력", webAt("enter")],
+    ["s26-no-name", "S26 요청한 앱의 이름 없음", () => show("s26", { web: "enter", noName: true })],
+    ["s26-wrong", "S26 번호 틀림", () => show("s26", { web: "wrong", typed: "1234 0000", tries: 1 })],
+    ["s26-blocked", "S26 막힘", webAt("blocked")],
+    ["s26-expired", "S26 번호 만료", webAt("expired")],
+    ["s26-denied", "S26 거절함", webAt("denied")],
+    ["s26-allowed", "S26 허락함", () => { connect(); show("s26", { web: "allowed" }); }],
+    ["s26-failed", "S26 실패", webAt("failed")],
+    ["s27-guide", "S27 안내", () => { connect(); show("s27"); }],
+    ["s27-copied", "S27 복사함", () => { connect(); show("s27", { copied: "S27.copied.body" }); }],
+    ["s27-copy-failed", "S27 복사 실패", () => { connect(); show("s27", { copied: "S27.copyFailed.body" }); }],
+    ["s28-not-yet", "S28 아직 오지 않음", () => { connect(); show("s28"); }],
+    ["s28-received", "S28 온 적 있음", () => { arrive(); allSet(); show("s28"); }],
+    ["s28-to-check", "S28 확인할 내용 있음", () => { arrive(); show("s28"); }],
+    ["s28-fetch-failed", "S28 받아 오지 못함", () => { arrive(); S.fetch = "failed"; show("s28"); }],
+    ["s28-loading", "S28 로딩", () => { connect(); show("s28", { loading: true }); }],
+    ["d4-confirm", "D4 연결 끊기 확인", () => d4()],
+    ["d4-will-fail", "D4 끊기를 누르면 실패", () => { d4(); S.disconnectFail = true; }],
+    ["d4-failed", "D4 끊기 실패", () => d4({ failed: true })],
+    ["s29-pending", "S29 확인 전 (있었던 일, 예정만, 하지 않은 일)", () => check()],
+    ["s29-editing", "S29 고치는 중", () => { check(); rec("r2").draft = rec("r2").value; }],
+    ["s29-edit-saved", "S29 고친 글 저장, 확인 전", () => { check(); const r = rec("r2"); r.value = "국숫집에서 점심값 9,000원 결제"; r.edited = r.saved = true; }],
+    ["s29-memo", "S29 메모가 됨", () => { check(); set("r1", "memo", true); set("r2", "memo", true); }],
+    ["s29-removed", "S29 뺌, 안 함", () => { check(); set("r3", "removed", true); set("r4", "didnot", true); }],
+    ["s29-has-diary", "S29 일기가 있는 날", () => { check(); set("r1", "memo"); makeDiary(23); set("r2", "memo", true); }],
+    ["s29-past", "S29 지난 날의 내용", () => { connect(); addRecords(TODAY_RECORDS.slice(0, 2)); addRecords(PAST_RECORDS); show("s29"); }],
+    ["s29-new", "S29 새로 옴", () => check({ newCame: true })],
+    ["s29-changed", "S29 바뀜", () => check({ changed: "r2" })],
+    ["s29-similar", "S29 이미 정한 것과 비슷함", () => {
+      check(); set("r2", "memo");
+      addRecords([{ id: "r7", day: 23, time: "12:31", source: "결제", kind: "done", text: "국숫집 결제 9,000원 (카드)", made: "국숫집에서 9,000원을 결제했다." }]);
+      rec("r7").similar = "국숫집에서 9,000원 결제";
+    }],
+    ["s29-similar-closed", "S29 비슷함을 닫음", () => {
+      check(); set("r2", "memo");
+      addRecords([{ id: "r7", day: 23, time: "12:31", source: "결제", kind: "done", text: "국숫집 결제 9,000원 (카드)", made: "국숫집에서 9,000원을 결제했다." }]);
+      rec("r7").similar = "국숫집에서 9,000원 결제"; set("r7", "same", true);
+    }],
+    ["s1-today-past-to-check", "S1 지난 날의 확인할 내용", () => { connect(); addRecords(PAST_RECORDS); }],
+    ["s3-to-check", "S3 확인할 내용 있음", () => { arrive(); set("r1", "memo"); set("r2", "memo"); makeDiary(23); show("s3"); }],
+    ["d4-not-fetched", "D4 받아 오지 못한 채 끊기", () => { d4(); S.fetch = "failed"; }],
+    ["s1-disconnected-no-record", "S1 받아 온 채 끊은 뒤: 기록 없음", () => { S.day = 22; S.link = "disconnected"; }],
+    ["s1-disconnected-unfetched", "S1 받아 오지 못한 채 끊은 뒤", () => { S.connectedDay = 21; S.fetch = "failed"; S.day = 22; S.link = "disconnected"; }],
+    ["s29-all-done-days", "S29 다 정함: 두 날", () => { check(); addRecords(PAST_RECORDS); allSet(true); set("p1", "memo", true); set("p2", "removed", true); }],
+    ["s29-will-fail", "S29 다음에 고르면 저장 실패", () => check({ failNext: true })],
+    ["s29-save-failed", "S29 저장 실패", () => { check(); rec("r1").failed = "memo"; }],
+    ["s29-all-done", "S29 다 정함", () => { check(); allSet(true); }],
+    ["s29-all-removed", "S29 다 정함: 메모가 된 것 없음", () => { check(); S.records.forEach(r => { r.status = r.kind === "plan" ? "didnot" : "removed"; r.visit = true; }); }],
+    ["s29-none", "S29 확인할 내용 없음", () => { connect(); show("s29"); }],
+    ["s29-loading", "S29 로딩", () => { connect(); show("s29", { loading: true }); }],
+    ["s29-fetch-failed", "S29 받아 오지 못함", () => check({ fetch: "failed" })],
+    ["s3-diary", "S3 일기", () => { diaryDay(); show("s3"); }],
+    ["s3-memo-changed", "S3 만든 뒤 메모가 늘어남", () => { arrive(); set("r1", "memo"); makeDiary(23); set("r2", "memo"); show("s3"); }],
+    ["s3-late", "S3 지난 날, 나중에 확인함", () => { connect(); addRecords(PAST_RECORDS); set("p1", "memo"); set("p2", "memo"); S.day = 22; makeDiary(22); show("s3"); }],
+    ["s3-own-memo", "S3 내가 쓴 메모와 고친 글", () => { arrive(); S.memos.push({ day: 23, time: "21:40", text: "버스에서 졸았음" }); const r = rec("r2"); r.value = "점심에 국수 먹음"; r.edited = true; set("r2", "memo"); makeDiary(23); show("s3"); }],
+    ["s4-assistant-quote", "S4 비서가 전함, 비서가 적은 것 있음", () => { diaryDay(); show("s3", { sheet: { type: "s4", index: 1 } }); }],
+    ["s4-assistant", "S4 비서가 전함, 비서가 적은 것 없음", () => { diaryDay(); show("s3", { sheet: { type: "s4", index: 0 } }); }],
+    ["s4-edited", "S4 내가 고침", () => { arrive(); const r = rec("r2"); r.value = "점심에 국수 먹음"; r.edited = true; set("r2", "memo"); makeDiary(23); show("s3", { sheet: { type: "s4", index: 0 } }); }],
+    ["s19-day", "옮겨 쓰기 한 날", () => { diaryDay(); show("s19"); }],
+    ["s19-to-check", "옮겨 쓰기: 확인 전 내용이 있음", () => { arrive(); set("r1", "memo"); set("r2", "memo"); makeDiary(23); show("s19"); }],
+    ["s19-end", "옮겨 쓰기 끝", () => { diaryDay(); show("s19end"); }]
+  ];
+
+  function markCurrent() {
+    stateList.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", String(b.dataset.id === current)));
+  }
+
+  window.PROTO = {
+    list: () => STATES.map(([id, desc]) => ({ id, desc })),
+    show(id) {
+      const found = STATES.find(s => s[0] === id);
+      if (!found) return false;
+      if (document.activeElement) document.activeElement.blur();
+      live.textContent = "";
+      opener = null;
+      reset();
+      found[2]();
+      current = id;
+      markCurrent();
+      window.scrollTo(0, 0);
+      render();
+      return true;
+    }
+  };
+
+  STATES.forEach(([id, desc]) => stateList.append(h("li", null, h("button", { type: "button", "data-id": id, on: { click: () => {
+    window.PROTO.show(id);
+    const t = (S.sheet ? dialogRoot : phone).querySelector('[data-key="title"]');
+    if (t) t.focus();
+  } } }, desc))));
+  reset();
+  render();
+})();
+</script>
+</body>
+</html>
