@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { crc32, deflateSync } from 'node:zlib';
-import { download, extractImages, imageType, isPrivateAddress, makeSheets, outputDir, parseName, parseUrl } from './fetch-images.ts';
+import { blockedReason, capturePage, download, extractImages, imageType, isPrivateAddress, makeSheets, outputDir, parseName, parseUrl, retryNetwork, startProxy } from './fetch-images.ts';
 
 const PUBLIC = async () => ['93.184.216.34'];
 
@@ -28,6 +29,11 @@ test('이미지 주소: Play 스토어 화면은 큰 크기로 바꾼다', () =>
 test('이미지 주소: 스크립트 속 주소는 본문 이미지 뒤로 미룬다', () => {
   const html = '<script>var all = {"1":"/shared.jpg"}</script><img src="/detail.jpg">';
   assert.deepEqual(extractImages(html, 'https://a.example.com/'), ['https://a.example.com/detail.jpg', 'https://a.example.com/shared.jpg']);
+});
+
+test('이미지 주소: 스크립트 속 이스케이프를 푼다', () => {
+  const html = String.raw`<script>x = "{\"a\":\"https:\/\/cdn.example.com\/a.jpg?w=1\u0026h=2\"}"</script>`;
+  assert.deepEqual(extractImages(html, 'https://a.example.com/'), ['https://cdn.example.com/a.jpg?w=1&h=2']);
 });
 
 test('이름과 주소: 폴더 탈출과 http(s) 아닌 주소를 거부한다', () => {
@@ -101,8 +107,8 @@ test('나누기: 긴 이미지를 조각 3개씩 나누고 좁은 이미지는 �
   const out = mkdtempSync(join(tmpdir(), 'dm-sheet-test-'));
   try {
     // 폭 760으로 맞추면 높이 7600, 1150씩 7조각, 3장
-    assert.deepEqual(await makeSheets([png(100, 100), png(500, 5000)], out), { sheets: 3, dropped: 0 });
-    assert.deepEqual(readdirSync(out).sort(), ['01.jpg', '02.jpg', '03.jpg']);
+    assert.deepEqual(await makeSheets([png(100, 100), png(500, 5000)], out), { sheets: 3, dropped: 0, narrow: 1, broken: 0 });
+    assert.deepEqual(readdirSync(out).sort(), ['01.jpg', '02.jpg', '03.jpg', 'overview-01.jpg']);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });
 
@@ -110,4 +116,83 @@ test('명령: 실패하면 이유를 알리고 0이 아닌 값으로 끝난다',
   const r = spawnSync('node', [join(import.meta.dirname, 'fetch-images.ts'), 'probe-local', 'http://127.0.0.1:9/'], { encoding: 'utf8', timeout: 20_000 });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /이미지 받기 실패: 내부 주소/);
+});
+
+test('막힌 페이지: 오류 응답, 사람 확인, 로그인 화면을 이유와 함께 알리고 보통 페이지는 통과시킨다', () => {
+  const ok = { status: 200, url: 'https://a.example.com/p/1', title: '다이어리', password: false };
+  assert.equal(blockedReason(ok), null);
+  assert.equal(blockedReason({ ...ok, password: true }), null, '상품 페이지에 숨은 로그인 칸');
+  assert.match(blockedReason({ ...ok, status: 403 }) ?? '', /403/);
+  assert.match(blockedReason({ ...ok, title: 'Just a moment...' }) ?? '', /사람 확인/);
+  assert.match(blockedReason({ ...ok, url: 'https://a.example.com/accounts/login/', password: true }) ?? '', /로그인/);
+});
+
+test('프록시: 내부 주소로 가는 요청과 연결을 거절한다', async () => {
+  let hits = 0;
+  const inner = createServer((_, res) => { hits++; res.end('secret'); });
+  await new Promise<void>((done) => inner.listen(0, '127.0.0.1', done));
+  const { port } = inner.address() as { port: number };
+  const proxy = await startProxy();
+  try {
+    for (const args of [[`http://127.0.0.1:${port}/`], [`http://localhost:${port}/`], ['-k', `https://127.0.0.1:${port}/`]]) {
+      const r = curlVia(proxy.port, args);
+      assert.doesNotMatch(await r, /secret/);
+    }
+    assert.equal(hits, 0);
+  } finally { proxy.close(); inner.close(); inner.closeAllConnections(); }
+});
+
+function curlVia(port: number, args: string[]): Promise<string> {
+  return new Promise((done) => execFile('curl', ['-s', '-m', '5', '--noproxy', '', '-x', `http://127.0.0.1:${port}`, ...args], (_, out) => done(out)));
+}
+
+test('화면: 내부 주소만 있는 페이지는 브라우저로도 열리지 않는다', { skip: !hasCli && 'playwright-cli 없음' }, async () => {
+  let hits = 0;
+  const inner = createServer((_, res) => { hits++; res.end('<title>secret</title>'); });
+  await new Promise<void>((done) => inner.listen(0, '127.0.0.1', done));
+  const { port } = inner.address() as { port: number };
+  const out = mkdtempSync(join(tmpdir(), 'dm-capture-test-'));
+  try {
+    const seen = await capturePage(`http://localhost:${port}/`, out);
+    assert.equal(seen.status, 403);
+    assert.equal(hits, 0);
+    assert.deepEqual(readdirSync(out), []);
+  } finally { inner.close(); inner.closeAllConnections(); rmSync(out, { recursive: true, force: true }); }
+});
+
+test('다시 시도: 끊긴 연결은 한 번 더, 사이트의 거절은 한 번으로 끝낸다', async () => {
+  const count = async (message: string) => {
+    let n = 0;
+    await assert.rejects(retryNetwork(async () => { n++; throw new Error(message); }, 1));
+    return n;
+  };
+  assert.equal(await count('fetch failed'), 2);
+  assert.equal(await count('브라우저 오류: page.goto: Timeout 30000ms exceeded'), 2);
+  assert.equal(await count('403 응답: a.example.com'), 1);
+  assert.equal(await count('내부 주소로는 요청하지 않는다: localhost'), 1);
+});
+
+test('화면: 안내 창은 닫고 로그인 창은 그대로 두며, 내려야 나오는 이미지와 가장 큰 주소를 찾는다', { skip: !hasCli && 'playwright-cli 없음' }, async () => {
+  const clicks: string[] = [];
+  const modal = (id: string, text: string) => `<div role="dialog" style="position:fixed;inset:100px;background:#fff">${text}<button aria-label="닫기" onclick="fetch('/click-${id}');this.parentNode.remove()">×</button></div>`;
+  const site = createServer((req, res) => {
+    if (req.url?.startsWith('/click-')) clicks.push(req.url);
+    if (req.url !== '/') return void res.writeHead(200, { 'content-type': 'image/png' }).end(png(500, 300));
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<title>시험</title>${modal('notice', '배송 안내')}${modal('login', '로그인하세요')}
+      <img srcset="/small.png 300w, /large.png 900w" src="/small.png"><div style="height:4000px"></div><div id="end"></div>
+      <script>new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); const i = new Image(); i.src = '/lazy.png'; document.body.append(i); } }).observe(document.getElementById('end'));</script>`);
+  });
+  await new Promise<void>((done) => site.listen(0, '127.0.0.1', done));
+  const { port } = site.address() as { port: number };
+  // 시험 서버는 내부 주소라, 이 시험에서만 주소 판정을 바꿔 끼운다
+  const out = mkdtempSync(join(tmpdir(), 'dm-capture-test-'));
+  try {
+    const seen = await capturePage(`http://site.example.com:${port}/`, out, async () => ['127.0.0.1'], () => false);
+    assert.equal(seen.status, 200);
+    assert.equal(seen.reachedEnd, true);
+    assert.deepEqual(seen.images.map((u) => new URL(u).pathname).sort(), ['/large.png', '/lazy.png']);
+    assert.equal(readdirSync(out).length, seen.views);
+    assert.deepEqual(clicks, ['/click-notice']);
+    assert.equal(seen.covered, seen.views, '남은 로그인 창을 알린다');
+  } finally { site.close(); site.closeAllConnections(); rmSync(out, { recursive: true, force: true }); }
 });
