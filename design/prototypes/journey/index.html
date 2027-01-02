@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>DayMark 내 다이어리로 (시안)</title>
+<style>
+@font-face { font-family: "DMPen"; src: url("fonts/daymark-hand-pen.woff") format("woff"); font-display: block; }
+:root {
+  --paper: #f7f5ec;
+  --paper-today: #fffef8;
+  --ink: #2b3033;
+  --soft: #555a53;
+  --hair: #cfccbd;
+  --olive: #535b2c;
+  --warn: #8a2d22;
+  --desk: #e4e2d8;
+  --f-sys: system-ui, "Noto Sans KR", sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); scroll-padding-bottom: 150px; }
+body { margin: 0; color: var(--ink); font: 15px/1.6 var(--f-sys); word-break: keep-all; overflow-wrap: anywhere; }
+button, summary { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #2c5985; outline-offset: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+p { margin: 0 0 10px; }
+h1 { margin: 0 0 10px; font-size: 21px; line-height: 1.45; font-weight: 600; }
+h1:focus { outline: none; }
+h1:focus-visible { outline: 3px solid #2c5985; }
+h2 { margin: 18px 0 6px; font-size: 14px; font-weight: 600; color: var(--soft); border-bottom: 1px solid var(--ink); }
+svg { display: block; width: 100%; height: auto; }
+
+/* 휴대폰 틀 바깥 */
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 0 16px; }
+.column { width: 100%; max-width: 390px; }
+.tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; font-size: 13px; }
+.tools p { margin: 0; }
+.tools button { min-height: 48px; min-width: 48px; padding: 4px 12px; border: 1px dashed var(--soft); border-radius: 24px; background: var(--paper-today); }
+#phone { display: flex; flex-direction: column; min-height: 780px; background: var(--paper); border: 1px solid var(--soft); }
+@media (min-width: 460px) { #phone { border-radius: 28px; } .stage { padding-top: 12px; } }
+.states { width: 100%; max-width: 390px; padding: 0 8px; }
+.states summary { min-height: 48px; padding: 12px 4px; cursor: pointer; }
+.states ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.states button { width: 100%; min-height: 48px; padding: 4px 10px; text-align: left; font-size: 13px; line-height: 1.4; background: var(--paper-today); border: 1px solid var(--hair); border-radius: 6px; }
+.states button[aria-current="true"] { border: 3px solid var(--ink); }
+#big { display: none; }
+.outside { max-width: 674px; margin: 0 auto 16px; padding: 10px 12px; border: 2px dashed var(--soft); border-radius: 8px; font-size: 13px; }
+@media (min-width: 760px) {
+  .stage { flex-direction: row; justify-content: center; align-items: flex-start; gap: 24px; }
+  .states { width: 240px; max-height: 900px; overflow: auto; }
+}
+@media (min-width: 1120px) {
+  #big:not(:empty) { display: flex; flex: 1 1 0; min-width: 0; max-width: 1000px; margin-top: 60px; align-items: flex-start; }
+  #big svg { flex: 1 1 0; min-width: 0; box-shadow: 0 12px 28px rgba(50,40,20,.28); }
+}
+
+/* 공통 */
+.bar { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 4px 8px; }
+.bar span { font-size: 13px; color: var(--soft); padding-right: 10px; }
+.link { min-height: 48px; min-width: 48px; padding: 4px 10px; text-decoration: underline; text-underline-offset: 4px; }
+.body { flex: 1; min-width: 0; padding: 0 16px 16px; }
+.foot { position: sticky; bottom: 0; display: grid; gap: 6px; padding: 10px 16px 14px; background: var(--paper); border-top: 1px solid var(--ink); }
+@media (min-width: 460px) { .foot { border-radius: 0 0 28px 28px; } }
+.foot p { margin: 0; font-size: 13px; }
+.btn { min-height: 48px; min-width: 48px; padding: 4px 12px; line-height: 1.4; border: 1px solid var(--soft); border-radius: 8px; background: var(--paper-today); }
+.btn.primary { min-height: 52px; background: var(--olive); border-color: var(--olive); color: #fff; font-size: 17px; }
+.btn.primary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.btn:disabled { border-style: dashed; background: #e6e4d8; color: var(--soft); }
+.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+.row > .btn { flex: 1 1 0; }
+.small { font-size: 13px; color: var(--soft); }
+.warn { color: var(--warn); font-weight: 600; }
+.tag { display: inline-block; margin: 0 4px 2px 0; padding: 0 6px; font-size: 12px; line-height: 18px; border: 1px solid var(--olive); border-radius: 2px; color: var(--olive); }
+
+/* 시작 */
+.scatter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; margin: 16px 4px; padding: 0; list-style: none; }
+.scatter li { padding: 8px 10px; background: var(--paper-today); border: 1px solid var(--hair); box-shadow: 0 3px 8px rgba(50,40,20,.14); font-size: 13px; line-height: 1.5; transform: rotate(-2deg); }
+.scatter li:nth-child(even) { transform: rotate(2.5deg) translateY(6px); }
+.scatter li:nth-child(3n) { transform: rotate(1deg); }
+.scatter b { display: block; font-size: 12px; font-weight: 400; color: var(--soft); }
+.scatter li.wait { border: 2px dashed var(--soft); box-shadow: none; }
+
+/* 책상 위 사진 */
+.desk { padding: 22px 14px 28px; border-radius: 10px; overflow: hidden; background: repeating-linear-gradient(92deg, #9a7553 0 22px, #a27c59 22px 25px, #93704f 25px 58px); }
+.shot { display: flex; transform: perspective(900px) rotateX(9deg) rotate(-2.5deg); box-shadow: 0 16px 22px rgba(30,18,6,.5); }
+.shot svg { flex: 1 1 0; min-width: 0; }
+dl { margin: 0 0 10px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 8px; font-size: 13px; line-height: 1.5; }
+dt { color: var(--soft); }
+dd { margin: 0; }
+
+/* 받은 내용 확인 */
+.item { padding: 8px 0; border-bottom: 1px solid var(--hair); }
+.item p { margin: 0; }
+.item .what { font-size: 17px; }
+.item .acts { margin-top: 4px; }
+.result { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
+.result p { color: var(--olive); }
+
+/* 칸 하나 */
+.memos { list-style: none; margin: 0 0 8px; padding: 0; }
+.memos li { padding: 4px 10px; margin-bottom: 4px; background: var(--paper-today); border-left: 3px solid var(--olive); font-size: 13px; line-height: 1.5; }
+.cell { margin: 0 -10px 8px; box-shadow: 0 8px 20px rgba(50,40,20,.24); background: #fbf8ee; }
+.cell .hit { cursor: pointer; }
+.lengths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.lengths .btn { padding: 4px 2px; font-size: 15px; }
+.lengths small { display: block; font-size: 12px; line-height: 1.35; }
+.sentences { list-style: none; margin: 0; padding: 0; }
+.sentences > li { border-bottom: 1px solid var(--hair); }
+.sentences button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 2px; text-align: left; }
+.sentences button span:last-child { flex: none; font-size: 13px; color: var(--olive); text-decoration: underline; text-underline-offset: 4px; }
+.source { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--olive); background: var(--paper-today); font-size: 13px; }
+.source p { margin: 0 0 4px; }
+summary { min-height: 48px; padding: 12px 0; cursor: pointer; }
+
+/* 펼침 */
+.spread { display: flex; margin: 0 -10px 10px; box-shadow: 0 10px 22px rgba(50,40,20,.3); }
+.spread button { flex: 1 1 0; min-width: 0; min-height: 48px; }
+.zoomed { margin: 0 -10px 10px; box-shadow: 0 10px 22px rgba(50,40,20,.3); }
+
+@keyframes drop { from { opacity: 0; transform: translateY(-48px); } }
+@keyframes show { from { opacity: 0; } }
+.drop { animation: drop .45s ease-out both; }
+.show { animation: show .3s ease-out both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.memos small { display: block; color: var(--soft); font-size: 12px; }
+.pairs { margin: 8px 0 0; padding-left: 22px; } .pairs li { margin-bottom: 10px; }
+.desk + h1 { margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="column">
+    <section class="tools" aria-label="시안 조작">
+      <p id="where"></p>
+      <button type="button" id="restart">처음부터</button>
+    </section>
+    <main id="phone"></main>
+  </div>
+  <div id="big" aria-hidden="true"></div>
+  <nav class="states" aria-label="시안 상태 이동">
+    <details id="state-box">
+      <summary>시안 상태 목록</summary>
+      <ul id="state-list"></ul>
+    </details>
+  </nav>
+</div>
+<p class="outside">DayMark 화면 시안이에요. 카메라, 외부 AI, 비서, 저장은 실제로 동작하지 않고 사진은 그림으로 흉내 냈어요. 기록은 모두 지어낸 예시이고 2026년 12월 21일부터 27일까지예요. 한 주를 빨리 넘겨 보므로, 받은 내용 확인은 수요일 저녁이고 내 다이어리는 일요일 밤이에요.</p>
+<p class="sr" id="live" role="status"></p>
+<noscript>이 시안은 자바스크립트가 필요해요.</noscript>
+
+<script>
+(function () {
+  "use strict";
+  const phone = document.getElementById("phone");
+  const big = document.getElementById("big");
+  const live = document.getElementById("live");
+  const where = document.getElementById("where");
+  const stateList = document.getElementById("state-list");
+
+  /* 문구: design/copy/strings.js 에서 옮김 */
+  const C = {
+    "S7.formatted.disclaimer": "칸 모양과 줄 수는 앱이 정한 것이라 실제 다이어리와 다를 수 있어요.",
+    "common.any.useBasic": "기본 템플릿으로",
+    "S14.confirm.summary": "사진에서 읽은 것: 날짜 칸 {count}개, 하루에 {lines}줄",
+    "S14.confirm.dateBoxNote": "날짜가 있는 칸은 하루 일기 칸으로 두었어요.",
+    "S29.happened.confirmAllNote": "화면에 보이는 '있었던 일'만 한 번에 메모가 돼요.",
+    "S3.read.markHelp": "문장 끝 표시를 누르면 그 문장의 메모가 보여요.",
+    "S17.basic.note": "앱이 정한 기본 템플릿이에요. 내 다이어리를 찍어 만든 것이 아니에요.",
+    "common.any.date": "{month}월 {day}일 {weekday}", "common.any.correct": "맞아요", "common.any.back.a11y": "뒤로", "common.any.close": "닫기",
+    "common.any.toMyDiary": "내 다이어리로", "common.any.loading": "불러오는 중", "common.any.skip": "넘어가기", "common.any.remove": "빼기", "common.any.undo": "되돌리기",
+    "common.any.prevDay": "이전 날", "common.any.nextDay": "다음 날", "common.any.finishCopy": "다 옮겼어요", "common.any.copy": "옮겨 쓰기", "common.any.continueCopy": "이어서 옮겨 쓰기",
+    "common.any.viewAgain": "다시 보기",
+    "common.lines.overflow": "{count}줄 넘쳐요. 앱은 글을 줄이지 않아요.",
+    "common.alarmReply.mark": "알림의 답",
+    "common.assistant.markFrom": "비서가 전함 · {source}", "common.assistant.source": "알게 된 곳: {source}", "common.assistant.answeredDid": "했다고 답함",
+    "common.assistant.notDone": "취소됐거나 안 한 일", "common.assistant.plannedTime": "예정 시각 {time}", "common.assistant.toCheck": "확인할 내용 있음", "common.assistant.toCheckCount": "확인할 내용 {count}개",
+    "common.length.label": "분량", "common.length.oneLine": "한 문장", "common.length.threeLines": "세 문장", "common.length.page": "긴 글",
+    "S1.common.myDiary": "내 다이어리", "S1.hasMemo.make": "일기 만들기", "S1.noRecord.title": "기록 없음", "S1.uncheckedMake.note": "확인하지 않은 내용은 일기에 쓰지 않아요.",
+    "S3.common.title": "{date} 일기", "S3.fewMemos.noteNoQuestion": "메모가 적어 짧게 썼어요.", "S3.sameLength.note": "다른 분량과 글이 같아요. 더 늘려 쓸 메모가 없어요.",
+    "S3.read.sources": "근거 메모 모두 보기",
+    "S4.common.title": "이 문장의 근거", "S4.assistant.note": "비서가 보낸 내용을 확인해 만든 메모예요. 비서가 잘못 보냈을 수 있어요.",
+    "S10.first.makeMine": "내 다이어리 찍어 만들기",
+    "S11.beforeConsent.title": "쪽 사진을 외부 AI로 보낼까요", "S11.beforeConsent.whatLabel": "보내는 것", "S11.beforeConsent.what": "템플릿을 만들려고 찍거나 고른 다이어리 쪽 사진. 다시 찍거나 쪽을 더할 때의 사진도 이 동의로 보내요.",
+    "S11.beforeConsent.whereLabel": "보내는 곳", "S11.beforeConsent.where": "이 앱 밖의 외부 AI", "S11.beforeConsent.whyLabel": "보내는 이유", "S11.beforeConsent.why": "쪽의 칸, 줄 수, 인쇄된 이름을 읽어 템플릿을 만들어요. 읽은 결과는 틀릴 수 있어요.",
+    "S11.beforeConsent.notSentLabel": "보내지 않는 것", "S11.beforeConsent.notSent": "이 단계에서는 앱에 남긴 메모, 메모에 붙인 사진, 일기를 보내지 않아요.",
+    "S11.beforeConsent.vendorLabel": "업체 이름", "S11.beforeConsent.retentionLabel": "보관 기간", "S11.beforeConsent.trainingLabel": "AI 학습 사용", "S11.beforeConsent.revokeLabel": "동의를 거두는 방법",
+    "S11.beforeConsent.undecided": "아직 정하지 않았어요", "S11.beforeConsent.blankPage": "아무것도 적지 않은 쪽을 찍어 주세요. 적힌 글씨가 있으면 함께 보내져요.",
+    "S11.beforeConsent.agree": "동의하고 사진 찍기", "S11.beforeConsent.decline": "보내지 않기", "S11.declinedKept.notice": "사진을 보내지 않았어요.",
+    "S14.confirm.title": "읽은 칸 확인", "S14.confirm.aiNote": "AI가 사진을 읽은 것이라 실제 쪽과 다를 수 있어요.",
+    "S19.common.stopHere": "여기서 멈추기", "S19.start.skipped": "건너뛴 {dates}: {status}", "S19.toCheck.body": "확인하기 전 내용은 칸에 넣지 않아요.",
+    "S19.end.title": "옮겨 쓰기를 마쳤어요", "S19.end.body": "종이에 적은 내용은 앱이 확인하지 않아요.",
+    "S23.paused.mark": "여기에서 멈춤",
+    "S29.pending.title": "받은 내용 확인", "S29.pending.note": "비서가 잘못 보낼 수 있어요. 메모로 남기겠다고 고른 것만 메모가 돼요.",
+    "S29.happened.label": "있었던 일", "S29.happened.confirmAll": "이 날의 남은 것 맞아요", "S29.planned.label": "예정만 있음", "S29.planned.question": "이 일은 어떻게 됐나요?",
+    "S29.planned.did": "했어요", "S29.planned.didNot": "안 했어요", "S29.notDone.keep": "메모로 남기기",
+    "S29.becameMemo.body": "메모가 됐어요.", "S29.removed.body": "뺐어요. 메모가 아니에요.", "S29.didNot.body": "하지 않았다고 정했어요. 메모가 아니에요."
+  };
+  const t = (key, vars) => C[key].replace(/\{(\w+)\}/g, (m, k) => vars[k]);
+
+  /* 예시 기록 */
+  const DAYS = [
+    { n: 21, w: "월", long: "월요일" }, { n: 22, w: "화", long: "화요일" }, { n: 23, w: "수", long: "수요일" }, { n: 24, w: "목", long: "목요일" },
+    { n: 25, w: "금", long: "금요일" }, { n: 26, w: "토", long: "토요일", color: "#2c5985" }, { n: 27, w: "일", long: "일요일", color: "#a3362a" }
+  ];
+  const dayOf = n => DAYS.find(d => d.n === n);
+  const dateName = n => t("common.any.date", { month: 12, day: n, weekday: dayOf(n).long });
+
+  const MEMOS = {
+    m1: { day: 21, label: "07:10 메모", text: "일찍 일어남" },
+    m2: { day: 21, label: "12:40 메모", text: "민수랑 김치찌개" },
+    m3: { day: 21, label: "12:40 메모에 대한 " + t("common.alarmReply.mark"), text: "이직 얘기. 부러웠음" },
+    m4: { day: 22, label: t("common.alarmReply.mark"), text: "비 와서 버스 탐" },
+    m0: { day: 25, label: "11:30 메모", text: "두부랑 숙주 사 옴" },
+    m5: { day: 25, label: "14:00 메모", text: "엄마랑 만두 빚음. 백 개쯤. 손목 아픈데 재밌었음" },
+    m6: { day: 25, label: "21:30 메모", text: "남은 만두 싸 옴. 든든" },
+    m7: { day: 26, label: "09:20 메모", text: "약 먹음" },
+    m8: { day: 27, label: "16:10 메모", text: "이불 빨래. 햇볕 좋아서 기분 좋음" }
+  };
+  const RECORDS = [
+    { id: "w1", kind: "done", time: "09:30", source: "메일", text: "주간 보고 메일을 보냄" },
+    { id: "w2", kind: "done", time: "12:31", source: "결제", text: "국숫집에서 9,000원 결제" },
+    { id: "w3", kind: "cancel", time: "15:00", source: "문자", text: "치과 예약 취소" },
+    { id: "w4", kind: "plan", time: "19:00", source: "일정", text: "헬스장" }
+  ];
+  const recordOf = id => RECORDS.find(r => r.id === id);
+  const kept = id => state.dec[id] === "memo";
+  const keptRecords = () => RECORDS.filter(r => kept(r.id));
+  const pendingRecords = () => RECORDS.filter(r => !state.dec[r.id]);
+
+  /* 일기 글: 분량마다 문장과 근거. 메모에 있는 것만 쓴다.
+     메모 시각은 적은 때일 뿐이라 아침, 점심, 저녁 같은 때를 쓰지 않는다 */
+  const s = (text, ...from) => ({ text, from });
+  const TEXT = {
+    21: {
+      one: [s("민수와 김치찌개를 먹었고, 이직 얘기가 부러웠다.", "m2", "m3")],
+      three: [s("일찍 일어났다.", "m1"), s("민수와 김치찌개를 먹었다.", "m2"), s("이직 얘기가 나왔고, 부러웠다.", "m3")],
+      page: [s("일찍 일어났다.", "m1"), s("민수와 김치찌개를 먹었다.", "m2"), s("이직 얘기가 나왔다.", "m3"), s("부러웠다.", "m3")]
+    },
+    22: {
+      one: [s("비가 와서 버스를 탔다.", "m4")],
+      three: [s("비가 와서 버스를 탔다.", "m4")],
+      page: [s("비가 와서 버스를 탔다.", "m4")]
+    },
+    25: {
+      one: [s("엄마랑 만두를 백 개쯤 빚었고, 재미있었다.", "m5")],
+      three: [s("엄마랑 만두를 백 개쯤 빚었다.", "m5"), s("손목은 아팠지만 재미있었다.", "m5"), s("남은 만두를 싸 왔고, 든든했다.", "m6")],
+      page: [s("두부와 숙주를 사 왔다.", "m0"), s("엄마랑 만두를 빚었다.", "m5"), s("백 개쯤 빚었다.", "m5"), s("손목이 아팠다.", "m5"),
+        s("그래도 만두 빚는 것은 재미있었다.", "m5"), s("남은 만두를 싸 왔다.", "m6"), s("든든했다.", "m6")]
+    },
+    26: {
+      one: [s("약을 먹었다.", "m7")],
+      three: [s("약을 먹었다.", "m7")],
+      page: [s("약을 먹었다.", "m7")]
+    },
+    27: {
+      one: [s("이불을 빨았고, 햇볕이 좋아서 기분이 좋았다.", "m8")],
+      three: [s("이불을 빨았다.", "m8"), s("햇볕이 좋아서 기분이 좋았다.", "m8")],
+      page: [s("이불을 빨았다.", "m8"), s("햇볕이 좋아서 기분이 좋았다.", "m8")]
+    }
+  };
+
+  /* 수요일은 고른 것에 따라 쓴다 */
+  const WED = {
+    w1: { mid: "주간 보고 메일을 보냈고", end: "주간 보고 메일을 보냈다.", full: "주간 보고 메일을 보냈다." },
+    w2: { mid: "국숫집에서 9,000원을 결제했고", end: "국숫집에서 9,000원을 결제했다.", full: "국숫집에서 9,000원을 결제했다." },
+    w3: { mid: "치과 예약이 취소됐고", end: "치과 예약이 취소됐다.", full: "치과 예약이 취소됐다." },
+    w4: { mid: "헬스장에 갔고", end: "헬스장에 갔다.", full: "헬스장에 갔다." }
+  };
+  function wedText(level) {
+    const ids = keptRecords().map(r => r.id);
+    if (!ids.length) return [];
+    const full = ids.map(id => s(WED[id].full, id));
+    if (level === "one") {
+      /* 한 일을 먼저, 취소는 그것뿐이거나 한 일이 하나일 때 */
+      const pick = ["w1", "w2", "w4", "w3"].filter(id => ids.includes(id)).slice(0, 2);
+      return pick.length === 1 ? [s(WED[pick[0]].end, pick[0])] : [s(WED[pick[0]].mid + ", " + WED[pick[1]].end, pick[0], pick[1])];
+    }
+    if (level === "three" && ids.length === 4) return [full[0], full[1], s("치과 예약이 취소됐고, 헬스장에 갔다.", "w3", "w4")];
+    return full;
+  }
+  const sentences = (n, level) => n === 23 ? wedText(level) : (TEXT[n] ? TEXT[n][level] : []);
+  const hasText = n => sentences(n, "one").length > 0;
+  const memoIds = n => n === 23 ? keptRecords().map(r => r.id) : Object.keys(MEMOS).filter(id => MEMOS[id].day === n);
+  const emptyStatus = n => n === 23 && pendingRecords().length ? t("common.assistant.toCheck") : t("S1.noRecord.title");
+
+  /* 손글씨 자리: 쪽 560x795(A5), 날짜 띠 180, 줄 30 간격 6줄 */
+  const PW = 560, PH = 795, TOP = 56, BAND = 180, GAP = 30, LINES = 6, LX = 126, RX = 542, TX = 132, TW = 404;
+  const LEVELS = ["one", "three", "page"];
+  const LEVEL_NAME = { one: t("common.length.oneLine"), three: t("common.length.threeLines"), page: t("common.length.page") };
+  const INK = "#23262c", RED = "#b8322d", BLUE = "#2a5fb5", PINK = "#c2406b", PRINT = "#d5ccbc", PRINT_TEXT = "#6f6758", PENCIL = "#6b6860", CREAM = "#fbf8ee";
+  const ctx = document.createElement("canvas").getContext("2d");
+  let fontSize = 34, sink = .15, fontReady = false;
+  /* k번째 줄 글씨의 밑선. 글자의 아래 끝이 인쇄선 바로 위에 온다 */
+  const baseOf = (y, k) => y + GAP * (k + 1) - 2 - fontSize * sink;
+  const measure = str => { ctx.font = fontSize + 'px "DMPen", cursive'; return ctx.measureText(str).width; };
+  function calibrate() {
+    /* 가장 높은 글자가 줄 간격(30)을 거의 채우는 크기. 글꼴이 달라도 줄 위에 앉는다 */
+    ctx.font = '100px "DMPen", cursive';
+    const m = ctx.measureText("빚를했갔쯤");
+    const tall = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100;
+    fontSize = Math.max(24, Math.min(38, Math.floor((GAP - 1) / (tall || .8))));
+    sink = m.actualBoundingBoxDescent / 100;
+  }
+  /* 문장마다 줄을 바꾸고, 낱말 단위로 넘긴다 */
+  function layout(list) {
+    const out = [];
+    list.forEach((sen, i) => {
+      let line = "";
+      sen.text.split(" ").forEach(word => {
+        const next = line ? line + " " + word : word;
+        if (line && measure(next) > TW) { out.push({ text: line, i }); line = word; }
+        else line = next;
+      });
+      out.push({ text: line, i });
+    });
+    return out;
+  }
+  const linesOf = (n, level) => layout(sentences(n, level));
+  const autoLevel = n => ["page", "three", "one"].find(level => linesOf(n, level).length <= LINES) || "one";
+  const levelOf = n => state.len[n] || autoLevel(n);
+  const fitWord = count => count > LINES ? (count - LINES) + "줄 넘침" : count + "줄, 칸에 들어감";
+
+  /* 그림 도구 (pages-prototype 에서 가져와 고침) */
+  const NS = "http://www.w3.org/2000/svg";
+  let seed = 1;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const jit = a => (rnd() - .5) * 2 * a;
+  const f = n => Math.round(n * 10) / 10;
+  function el(tag, attrs, parent) {
+    const node = document.createElementNS(NS, tag);
+    for (const k in attrs) node.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function wob(points, amp) {
+    let d = "M" + f(points[0][0] + jit(amp)) + " " + f(points[0][1] + jit(amp));
+    for (let i = 1; i < points.length; i++) {
+      const [x0, y0] = points[i - 1], [x1, y1] = points[i];
+      const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 38));
+      for (let k = 1; k <= n; k++) {
+        const a = k / n, m = (k - .5) / n;
+        d += " Q" + f(x0 + (x1 - x0) * m + jit(amp * 1.4)) + " " + f(y0 + (y1 - y0) * m + jit(amp * 1.4)) +
+          " " + f(x0 + (x1 - x0) * a + jit(amp * .5)) + " " + f(y0 + (y1 - y0) * a + jit(amp * .5));
+      }
+    }
+    return d;
+  }
+  const stroke = (g, d, color, width, extra) => el("path", Object.assign({ d, fill: "none", stroke: color, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round" }, extra || {}), g);
+  const pen = (g, pts, color, width, amp) => stroke(g, wob(pts, amp === undefined ? 1.1 : amp), color, width);
+  function oval(g, cx, cy, rx, ry, color, width) {
+    const start = jit(.6) - 2.4, q = [];
+    for (let i = 0; i <= 15; i++) {
+      const a = start + i / 13 * Math.PI * 2, grow = 1 + i * .005 + jit(.03);
+      q.push([cx + Math.cos(a) * rx * grow, cy + Math.sin(a) * ry * grow]);
+    }
+    let d = "M" + f(q[0][0]) + " " + f(q[0][1]);
+    for (let i = 1; i < q.length - 1; i++) d += " Q" + f(q[i][0]) + " " + f(q[i][1]) + " " + f((q[i][0] + q[i + 1][0]) / 2) + " " + f((q[i][1] + q[i + 1][1]) / 2);
+    return stroke(g, d, color, width);
+  }
+  const ellipsePath = (cx, cy, rx, ry) => "M" + (cx - rx) + " " + cy + " a" + rx + " " + ry + " 0 1 0 " + (rx * 2) + " 0 a" + rx + " " + ry + " 0 1 0 " + (-rx * 2) + " 0Z";
+  const rule = (g, x1, y1, x2, y2, color, width, extra) => el("line", Object.assign({ x1, y1, x2, y2, stroke: color, "stroke-width": width }, extra || {}), g);
+  function printed(g, x, y, str, size, color, anchor) {
+    const node = el("text", { x, y, fill: color || PRINT_TEXT, "font-size": size, "font-family": "system-ui, 'Noto Sans KR', sans-serif", "text-anchor": anchor || "start" }, g);
+    node.textContent = str;
+    return node;
+  }
+  function hand(g, x, y, str, size, color, anchor) {
+    const node = el("text", { x, y, fill: color || INK, "font-size": size, "font-family": "DMPen, cursive", "text-anchor": anchor || "start" }, g);
+    node.textContent = str;
+    return node;
+  }
+  function tape(g, x, y, w, turn, color) {
+    const h = 20, part = el("g", { transform: "translate(" + x + " " + y + ") rotate(" + turn + ")", opacity: .85 }, g);
+    let d = "M0 0 L" + w + " 0";
+    for (let i = 1; i <= 4; i++) d += " L" + (w - (i % 2 ? 4 : 0)) + " " + h * i / 4;
+    d += " L0 " + h;
+    for (let i = 3; i >= 0; i--) d += " L" + (i % 2 ? 4 : 0) + " " + h * i / 4;
+    el("path", { d: d + "Z", fill: color }, part);
+    for (let i = 14; i < w - 6; i += 14) el("path", { d: "M" + i + " 2 l-5 16", stroke: "#fff", "stroke-width": 4, opacity: .65 }, part);
+  }
+
+  /* size: [너비, 높이, 가운데 x, 가운데 y] */
+  const ART = {
+    stew: { name: "김치찌개", size: [88, 92, 0, -7], parts: () => [
+      ["M-42 -2 Q-40 34 -20 38 L20 38 Q40 34 42 -2Z", "#4b342b"], [ellipsePath(0, -2, 43, 15), "#6a4a3b"], [ellipsePath(0, -2, 34, 10), "#d9502f"],
+      ["M-20 -6 l13 -3 3 9 -13 3Z", "#fbf1d8"], ["M5 -2 l12 -4 5 8 -12 4Z", "#fbf1d8"], [ellipsePath(-1, 3, 6, 3), "#6f9d4c"],
+      ["M-12 -22 q-7 -8 0 -15 q6 -7 0 -13", null, "#b7a999", 2.4], ["M10 -22 q-7 -8 0 -15 q6 -7 0 -13", null, "#b7a999", 2.4]] },
+    rain: { name: "비", size: [94, 68, -1, -4], parts: () => [
+      ["M-32 4 C-48 4 -46 -20 -28 -18 C-28 -36 2 -38 8 -22 C22 -34 44 -18 32 -6 C44 -4 42 6 30 6Z", "#c4d3e2"],
+      ["M-22 16 l-5 12", null, "#4f86b8", 3.4], ["M0 15 l-5 14", null, "#4f86b8", 3.4], ["M22 16 l-5 12", null, "#4f86b8", 3.4]] },
+    bus: { name: "버스", size: [100, 68, 1, 0], parts: () => [
+      ["M-48 -26 Q-48 -34 -38 -34 L40 -34 Q50 -34 50 -22 L50 22 L-48 22Z", "#7fb4d6"],
+      ["M-40 -25 h18 v18 h-18Z", "#eaf6fb"], ["M-16 -25 h18 v18 h-18Z", "#eaf6fb"], ["M8 -25 h18 v18 h-18Z", "#eaf6fb"], ["M32 -25 h13 v34 h-13Z", "#eaf6fb"],
+      ["M-48 5 L30 5", null, "#f5f2e4", 5], [ellipsePath(-27, 23, 10, 10), "#3b3b40"], [ellipsePath(28, 23, 10, 10), "#3b3b40"]] },
+    won: { name: "동전", size: [72, 72, 0, 0], parts: () => [
+      [ellipsePath(0, 0, 33, 33), "#f4c95d", "#9a6f1e"], [ellipsePath(0, 0, 26, 26), "#fbdf92", "#c2933a"],
+      ["M-15 -12 L-8 13 L0 -10 L8 13 L15 -12", null, "#7a5514", 3.4], ["M-19 -2 L19 -2", null, "#7a5514", 2.4], ["M-18 5 L18 5", null, "#7a5514", 2.4]] },
+    dumpling: { name: "만두", size: [62, 44, 0, -1], parts: () => [
+      ["M-30 12 C-30 -10 -14 -22 0 -22 C14 -22 30 -10 30 12 C18 20 -18 20 -30 12Z", "#f8ead0", "#8a6a45"],
+      ["M-18 -10 q4 6 3 11", null, "#b9976a"], ["M-6 -19 q3 7 2 12", null, "#b9976a"], ["M8 -19 q-1 7 -3 11", null, "#b9976a"], ["M19 -10 q-3 6 -6 9", null, "#b9976a"]] },
+    pill: { name: "약", size: [62, 30, 0, 0], parts: () => [
+      ["M-30 0 a14 14 0 0 1 14 -14 L0 -14 L0 14 L-16 14 a14 14 0 0 1 -14 -14Z", "#e66a5e"], ["M0 -14 L16 -14 a14 14 0 0 1 0 28 L0 14Z", "#fbf4e6"]] },
+    blanket: { name: "이불", size: [130, 72, 0, 1], parts: () => [
+      ["M-64 -30 Q0 -22 64 -30", null, "#8a6a45", 2.2], ["M-44 -28 Q0 -22 44 -28 L48 28 Q32 36 16 29 Q0 23 -16 30 Q-32 36 -48 28Z", "#f3d9df"],
+      ["M-45 -8 Q0 -2 45 -8", null, "#d98ea0", 4], ["M-46 9 Q0 15 46 9", null, "#d98ea0", 4], ["M-30 -34 l1 13", null, "#c99b4a", 5], ["M30 -34 l-1 13", null, "#c99b4a", 5]] },
+    sun: { name: "햇볕", size: [68, 68, 0, 0], parts: () => {
+      const rays = [];
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 + .2;
+        rays.push(["M" + f(Math.cos(a) * 23) + " " + f(Math.sin(a) * 23) + " L" + f(Math.cos(a) * 33) + " " + f(Math.sin(a) * 33), null, "#e8a02a", 4]);
+      }
+      return [[ellipsePath(0, 0, 16, 16), "#fbc64a", "#c9861c"], ...rays];
+    } }
+  };
+  /* 그림은 그날 메모에 나온 것만 */
+  function artOf(n) {
+    if (n === 23) return kept("w2") ? ["won"] : [];
+    return { 21: ["stew"], 22: ["rain", "bus"], 25: ["dumpling"], 26: ["pill"], 27: ["blanket", "sun"] }[n] || [];
+  }
+  const MARKS = {
+    21: [["line", "김치찌개"], ["ring", "부러웠다"]],
+    22: [["line", "버스"]],
+    23: [["line", "메일"], ["ring", "9,000원"]],
+    25: [["line", "만두"], ["ring", "백 개쯤"], ["ring", "든든"]],
+    26: [["line", "약"]],
+    27: [["line", "이불"], ["ring", "기분이 좋았"]]
+  };
+  const NOTE_COLOR = { 21: "#fbe0da", 22: "#d8eaf4", 23: "#e1eed5", 25: "#ffefbf", 26: "#e1eed5", 27: "#eadff2" };
+
+  function drawArt(g, name, cx, cy, maxW, maxH, deco) {
+    const art = ART[name], [w, h, ox, oy] = art.size, k = Math.min(maxW / w, maxH / h);
+    const part = el("g", { transform: "translate(" + f(cx - ox * k) + " " + f(cy - oy * k) + ") scale(" + (Math.round(k * 1000) / 1000) + ")" }, g);
+    const parts = art.parts();
+    if (deco === "dakku") {
+      parts.forEach(([d]) => el("path", { d, fill: "#fff", stroke: "#fff", "stroke-width": 11, "stroke-linejoin": "round", "stroke-linecap": "round" }, part));
+      parts.forEach(([d, fill, line, width]) => el("path", { d, fill: fill || "none", stroke: line || "#4a3a34", "stroke-width": width || 1.6, "stroke-linejoin": "round", "stroke-linecap": "round" }, part));
+    } else {
+      parts.forEach(([d, fill]) => el("path", { d, fill: fill ? CREAM : "none", stroke: BLUE, "stroke-width": f(1.8 / k), "stroke-linejoin": "round", "stroke-linecap": "round" }, part));
+    }
+  }
+
+  const TAPE = { 21: "#eb9a8c", 22: "#7db3d3", 23: "#8dbb7c", 25: "#f0b93f", 26: "#8dbb7c", 27: "#b596cf" };
+  /* 그림은 한 번씩만 붙인다. 글이 비운 자리와 날짜 아래 중 더 크게 들어가는 곳을 고른다 */
+  function placeArt(g, names, y, lines, deco) {
+    if (!names.length) return;
+    const gap = 16, wide = names.reduce((sum, a) => sum + ART[a].size[0], gap * (names.length - 1)), tall = Math.max(...names.map(a => ART[a].size[1]));
+    let best = null;
+    for (let r = 0; r <= lines.length; r++) {
+      const left = TX + Math.max(0, ...lines.slice(r).map(l => measure(l.text))) + 22, top = y + r * GAP + (r ? 9 : 6), w = RX - 8 - left, h = y + BAND - 7 - top;
+      const k = Math.min(w / wide, h / tall, 1.45);
+      if (!best || k > best.k + .01) best = { k, left, top, w, h };
+    }
+    if (best.k >= .8) {
+      let x = best.left + best.w - wide * best.k;
+      if (!lines.slice(-1)[0] || best.w > wide * best.k * 1.6) x = best.left + (best.w - wide * best.k) * .72;
+      names.forEach(a => {
+        const w = ART[a].size[0] * best.k;
+        drawArt(g, a, x + w / 2, best.top + best.h / 2, w, ART[a].size[1] * best.k, deco);
+        x += w + gap * best.k;
+      });
+    } else if (names.length === 1) drawArt(g, names[0], 66, y + 118, 92, 92, deco);
+    else names.forEach((a, i) => drawArt(g, a, 66, y + 92 + i * 52, 88, 46, deco));
+  }
+
+  /* 날짜 띠 하나. opts: deco, step(0은 전부), blank, animate, overflow, onLine */
+  function band(svg, n, y, opts) {
+    const day = dayOf(n), deco = opts.deco || "plain", step = opts.step || 0;
+    /* 지난 단계는 연하게(글자 대비는 유지), 다음 단계는 감춤 */
+    const alpha = layer => !step || step === layer ? 1 : step > layer ? .72 : 0;
+    seed = 500 + n * 131;
+    const back = el("g", {}, svg), rules = el("g", {}, svg), under = el("g", { opacity: alpha(2) }, svg), words = el("g", { opacity: alpha(1) }, svg),
+      marks = el("g", { opacity: alpha(2) }, svg), top = el("g", { opacity: alpha(3) }, svg);
+    for (let i = 1; i < LINES; i++) rule(rules, LX, y + GAP * i, RX, y + GAP * i, PRINT, 1);
+    rule(rules, 14, y + BAND, RX, y + BAND, "#b3a892", 1.4);
+    printed(rules, 66, y + 34, String(n), 30, day.color, "middle");
+    printed(rules, 66, y + 54, day.w, 14, day.color, "middle");
+    if (opts.blank) return [];
+
+    if (!hasText(n)) {
+      const note = emptyStatus(n);
+      hand(words, TX, baseOf(y, 0), note, Math.round(fontSize * .7), PENCIL);
+      return [];
+    }
+    const level = levelOf(n), lines = layout(sentences(n, level));
+    const shown = opts.overflow ? lines : lines.slice(0, LINES);
+    const used = Math.min(lines.length, LINES);
+
+    /* 색연필로 연하게 칠한다. 글을 쓴 뒤에도 칠할 수 있어 순서가 어긋나지 않는다 */
+    if (deco === "dakku" && alpha(3)) {
+      for (let k = 0; k < 12; k++) {
+        const ry = y + 9 + k * 14.8;
+        stroke(back, wob([[16 + jit(5), ry], [RX - 4 + jit(6), ry + jit(2)]], 1.6), NOTE_COLOR[n], 13 + jit(1.5), { opacity: .9 });
+      }
+    }
+
+    const pitch = shown.length > 1 ? Math.min(.22, 1 / (shown.length - 1)) : 0;
+    shown.forEach((line, k) => {
+      const base = baseOf(y, k) + (k >= LINES ? 12 : 0);
+      const g = el("g", opts.animate ? { class: "drop", style: "animation-delay:" + (k * pitch).toFixed(2) + "s" } : {}, words);
+      hand(g, TX, base, line.text, fontSize, k >= LINES ? "#8a2d22" : INK);
+      if (opts.onLine) {
+        g.setAttribute("class", (g.getAttribute("class") || "") + " hit");
+        g.addEventListener("click", () => opts.onLine(line.i));
+      }
+    });
+    if (opts.overflow && lines.length > LINES) {
+      const edge = y + BAND + 5;
+      rule(words, 14, edge, RX, edge, "#8a2d22", 1.6, { "stroke-dasharray": "7 5" });
+      printed(words, 20, edge + 18, "칸 끝", 13, "#8a2d22");
+    }
+
+    if (deco !== "plain") {
+      (MARKS[n] || []).forEach(([kind, word]) => {
+        const k = shown.findIndex((line, i) => i < LINES && line.text.includes(word));
+        if (k < 0) return;
+        const text = shown[k].text, x = TX + measure(text.slice(0, text.indexOf(word))), w = measure(word), base = baseOf(y, k), low = y + GAP * (k + 1) - 1;
+        if (deco === "dakku") {
+          if (kind === "line") stroke(under, wob([[x, low - 10], [x + w, low - 11]], 1), "#ffcf3f", 17, { opacity: .6 });
+          else pen(marks, [[x - 1, low], [x + w + 2, low - 1]], PINK, 2.8, 1);
+        } else if (kind === "line") pen(marks, [[x - 1, low], [x + w + 2, low - 1]], BLUE, 2.3, .9);
+        else oval(marks, x + w / 2, y + GAP * (k + .5) + 1, w / 2 + 11, 17, RED, 1.9);
+      });
+    }
+
+    if (deco !== "plain") placeArt(top, artOf(n), y, shown.slice(0, LINES), deco);
+    if (deco === "dakku") tape(top, 20 + jit(3), y - 12, 88, jit(3), TAPE[n]);
+    if (!opts.overflow && lines.length > LINES) printed(rules, 66, y + 72, "+" + (lines.length - LINES) + "줄", 15, "#8a2d22", "middle");
+    return lines;
+  }
+
+  function dayAlt(n, deco) {
+    const head = n + "일 " + dayOf(n).long + ". ";
+    if (!hasText(n)) return head + emptyStatus(n) + ".";
+    const lines = layout(sentences(n, levelOf(n)));
+    const text = sentences(n, levelOf(n)).map(x => x.text).join(" ");
+    const art = deco && deco !== "plain" && artOf(n).length ? " 그림: " + artOf(n).map(a => ART[a].name).join(", ") + "." : "";
+    const marks = deco && deco !== "plain" ? markWords(n) : "";
+    return head + text + (marks ? " 표시: " + marks + "." : "") + art + (lines.length > LINES ? " " + (lines.length - LINES) + "줄 넘침." : "");
+  }
+
+  function page(side, opts) {
+    const svg = el("svg", { viewBox: "0 0 " + PW + " " + PH });
+    el("rect", { x: 0, y: 0, width: PW, height: PH, fill: CREAM }, svg);
+    printed(svg, side ? RX - 4 : 20, 36, "12월", 17, PRINT_TEXT, side ? "end" : "start");
+    rule(svg, 14, TOP, RX, TOP, "#b3a892", 1.4);
+    const list = side ? [25, 26, 27] : [21, 22, 23, 24];
+    list.forEach((n, i) => band(svg, n, TOP + i * BAND, opts));
+    if (side) {
+      const y = TOP + 3 * BAND;
+      printed(svg, 66, y + 30, "메모", 16, PRINT_TEXT, "middle");
+      for (let i = 1; i < LINES; i++) rule(svg, LX, y + GAP * i, RX, y + GAP * i, PRINT, 1);
+      rule(svg, 14, y + BAND, RX, y + BAND, "#b3a892", 1.4);
+    }
+    for (let i = 0; i < 10; i++) {
+      el("rect", { x: side ? i * 3 : PW - (i + 1) * 3, y: 0, width: 3, height: PH, fill: "#5a4a28", opacity: (.13 * Math.pow(1 - i / 10, 2)).toFixed(3) }, svg);
+    }
+    return svg;
+  }
+  const pageAlt = (side, deco) => (side ? "오른쪽 쪽. " : "왼쪽 쪽. ") + (side ? [25, 26, 27] : [21, 22, 23, 24]).map(n => dayAlt(n, deco)).join(" ") + (side ? " 메모 칸은 비어 있음." : "");
+
+  function cellSvg(n, opts, label) {
+    const count = hasText(n) ? layout(sentences(n, levelOf(n))).length : 0;
+    const extra = opts.overflow && count > LINES ? (count - LINES) * GAP + 24 : 0;
+    const svg = el("svg", { viewBox: "0 0 " + PW + " " + (BAND + 16 + extra), role: "img", "aria-label": label });
+    el("rect", { x: 0, y: 0, width: PW, height: BAND + 16 + extra, fill: CREAM }, svg);
+    rule(svg, 14, 8, RX, 8, "#b3a892", 1.4);
+    band(svg, n, 8, opts);
+    return svg;
+  }
+
+  /* 상태 */
+  const ORDER = ["start", "shoot", "confirm", "check", "entry", "spread", "copy", "end"];
+  const NAMES = { start: "시작", shoot: "찍기", confirm: "읽은 칸 확인", check: "받은 내용 확인", entry: "일기가 됨", spread: "내 다이어리", copy: "하루씩 옮겨 쓰기", end: "끝" };
+  let state, stack, current = null;
+  function reset() {
+    state = { screen: "start", dec: {}, len: {}, open: null, deco: "neat", zoom: null, day: 21, step: 1, stopped: null, declined: false, animate: false, sources: false };
+    stack = [];
+  }
+
+  function h(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const k in attrs || {}) {
+      const v = attrs[k];
+      if (k === "click") node.addEventListener("click", v);
+      else if (v !== null && v !== false && v !== undefined) node.setAttribute(k, v === true ? "" : v);
+    }
+    children.flat(Infinity).forEach(c => { if (c !== null && c !== false && c !== undefined && c !== "") node.append(c); });
+    return node;
+  }
+  const button = (label, key, click, attrs) => h("button", Object.assign({ type: "button", class: "btn", "data-key": key, click }, attrs || {}), label);
+  const title = text => h("h1", { tabindex: "-1", "data-key": "title" }, text);
+  function announce(text) {
+    live.textContent = "";
+    setTimeout(() => { live.textContent = text; }, 50);
+  }
+
+  function go(screen) {
+    if (screen !== state.screen) {
+      const at = stack.indexOf(screen);
+      if (at >= 0) stack.length = at; else stack.push(state.screen);
+    }
+    state.screen = screen; state.visit = false;
+    state.zoom = null; state.open = null; state.sources = false; state.declined = false;
+    state.animate = screen === "entry";
+    render("title");
+    window.scrollTo(0, 0);
+  }
+  function visitCheck() {
+    if (state.screen === "copy") state.stopped = state.day;
+    stack.push(state.screen);
+    state.screen = "check"; state.visit = true; state.open = null; state.sources = false; state.animate = false;
+    render("title");
+    window.scrollTo(0, 0);
+  }
+  function back() {
+    if (state.zoom !== null) {
+      const key = "page-" + state.zoom;
+      state.zoom = null;
+      render(key);
+      return;
+    }
+    if (state.screen === "copy" && !state.done) state.stopped = state.day;
+    const prev = stack.pop() || "start";
+    state.screen = prev; state.visit = false;
+    state.open = null; state.sources = false; state.declined = false; state.animate = false;
+    render("title");
+    window.scrollTo(0, 0);
+  }
+
+  function bar(note) {
+    return h("div", { class: "bar" },
+      state.screen === "start" ? h("span") : h("button", { type: "button", class: "link", "data-key": "nav-back", click: back }, t("common.any.back.a11y")),
+      h("span", null, note || ""));
+  }
+  function screen(note, body, foot) {
+    phone.append(bar(note), h("div", { class: "body" }, body));
+    if (foot) phone.append(h("div", { class: "foot" }, foot));
+  }
+
+  /* 1. 시작 */
+  function startScreen() {
+    const cards = Object.values(MEMOS).map(m => h("li", null, h("b", null, m.day + "일 " + dayOf(m.day).w + " · " + m.label), m.text));
+    screen("", [
+      title(t("common.any.toMyDiary")),
+      h("p", null, "흩어진 이번 주 기록을 내 다이어리의 칸에 옮겨 쓸 글로 만들어요."),
+      h("ul", { class: "scatter", "aria-label": "이번 주 메모" }, cards,
+        h("li", { class: "wait" }, h("b", null, "23일 수"), t("common.assistant.toCheckCount", { count: RECORDS.length })))
+    ], button(t("S10.first.makeMine"), "start", () => go("shoot"), { class: "btn primary" }));
+  }
+
+  /* 2, 3. 찍기와 확인 */
+  function photo(overlay) {
+    const pages = [page(0, { blank: true }), page(1, { blank: true })];
+    if (overlay) {
+      pages.forEach((svg, side) => {
+        for (let i = 0; i < 4; i++) {
+          const memo = side === 1 && i === 3, y = TOP + i * BAND + 6;
+          el("rect", { x: 10, y, width: RX - 6, height: BAND - 12, rx: 8, fill: memo ? "none" : "#535b2c", "fill-opacity": .1, stroke: memo ? "#6f6758" : "#535b2c", "stroke-width": 6, "stroke-dasharray": memo ? "14 10" : "none" }, svg);
+          printed(svg, 330, y + 98, memo ? "비워 둠" : DAYS[side * 4 + i].long, 34, "#3f4620", "middle");
+        }
+      });
+    }
+    const label = overlay
+      ? "찍은 사진 위에 읽은 칸을 겹쳐 보임. 왼쪽 쪽에 월, 화, 수, 목 칸, 오른쪽 쪽에 금, 토, 일 칸. 메모 칸은 비워 둠."
+      : "책상 위에 펼친 빈 다이어리를 조금 기울게 찍은 사진. 왼쪽에 21일 월요일부터 24일 목요일, 오른쪽에 25일 금요일부터 27일 일요일과 메모 칸.";
+    return h("div", { class: "desk", role: "img", "aria-label": label }, h("div", { class: "shot", "aria-hidden": "true" }, pages));
+  }
+  function shootScreen() {
+    const pairs = [["S11.beforeConsent.whatLabel", "S11.beforeConsent.what"], ["S11.beforeConsent.whereLabel", "S11.beforeConsent.where"],
+      ["S11.beforeConsent.whyLabel", "S11.beforeConsent.why"], ["S11.beforeConsent.notSentLabel", "S11.beforeConsent.notSent"]];
+    const undecided = ["vendorLabel", "retentionLabel", "trainingLabel", "revokeLabel"].map(k => t("S11.beforeConsent." + k)).join(", ");
+    screen("", [
+      photo(false),
+      title(t("S11.beforeConsent.title")),
+      h("dl", null, pairs.map(([a, b]) => [h("dt", null, t(a)), h("dd", null, t(b))])),
+      h("p", { class: "small" }, undecided + ": " + t("S11.beforeConsent.undecided")),
+      h("p", { class: "small" }, t("S11.beforeConsent.blankPage")),
+      state.declined ? h("p", { class: "warn", tabindex: "-1", "data-key": "declined" }, t("S11.declinedKept.notice")) : null
+    ], [
+      state.declined ? button(t("common.any.useBasic"), "basic", () => { state.basic = true; go("check"); }, { class: "btn primary" }) : null,
+      button(t("S11.beforeConsent.agree"), "agree", () => { state.basic = false; go("confirm"); }, { class: state.declined ? "btn" : "btn primary" }),
+      state.declined ? null : button(t("S11.beforeConsent.decline"), "decline", () => { state.declined = true; render("declined"); announce(t("S11.declinedKept.notice")); })
+    ]);
+  }
+  function confirmScreen() {
+    screen("", [
+      title(t("S14.confirm.title")),
+      photo(true),
+      h("p", { style: "margin-top:14px;font-size:19px;font-weight:600" }, t("S14.confirm.summary", { count: 7, lines: LINES })),
+      h("p", null, t("S14.confirm.dateBoxNote") + " '메모'라고 인쇄된 칸은 비워 둬요."),
+      h("p", { class: "small" }, t("S14.confirm.aiNote"))
+    ], button(t("common.any.correct"), "ok", () => go("check"), { class: "btn primary" }));
+  }
+
+  /* 4. 받은 내용 확인 */
+  function decide(ids, value) {
+    ids.forEach(id => { if (value) state.dec[id] = value; else delete state.dec[id]; });
+    delete state.len[23];
+  }
+  function recordItem(r) {
+    const value = state.dec[r.id];
+    const choose = (label, result) => button(label, r.id + "-" + result, () => {
+      decide([r.id], result);
+      render("res-" + r.id);
+      announce(r.text + ". " + said(result));
+    }, { "aria-label": r.text + ", " + label });
+    const said = v => t(v === "memo" ? "S29.becameMemo.body" : v === "didnot" ? "S29.didNot.body" : "S29.removed.body");
+    const choices = r.kind === "done" ? [choose(t("common.any.correct"), "memo"), choose(t("common.any.remove"), "removed")]
+      : r.kind === "plan" ? [choose(t("S29.planned.did"), "memo"), choose(t("S29.planned.didNot"), "didnot")]
+      : [choose(t("S29.notDone.keep"), "memo"), choose(t("common.any.remove"), "removed")];
+    return h("div", { class: "item" },
+      h("p", { class: "small" }, r.time + " · " + t("common.assistant.source", { source: r.source })),
+      h("p", { class: "what" }, r.text),
+      value
+        ? h("div", { class: "result" }, h("p", { tabindex: "-1", "data-key": "res-" + r.id }, said(value)),
+          button(t("common.any.undo"), "undo-" + r.id, () => { decide([r.id], null); render(r.id + "-memo"); announce("되돌렸어요"); }, { "aria-label": r.text + ", " + t("common.any.undo") }))
+        : h("div", { class: "row acts" }, choices));
+  }
+  function checkScreen() {
+    const done = RECORDS.filter(r => r.kind === "done"), left = done.filter(r => !state.dec[r.id]);
+    const count = keptRecords().length, waiting = pendingRecords().length;
+    screen(dateName(23) + " 저녁", [
+      title(t("S29.pending.title")),
+      h("p", { class: "small" }, t("S29.pending.note")),
+      h("h2", null, t("S29.happened.label")),
+      done.map(recordItem),
+      left.length ? h("p", { style: "margin-top:8px" }, button(t("S29.happened.confirmAll"), "all", () => {
+        decide(left.map(r => r.id), "memo");
+        render("res-" + left[0].id);
+        announce("메모가 된 것: " + left.length + "개");
+      }, { class: "btn primary", style: "width:100%" }), h("span", { class: "small", style: "display:block;margin-top:4px" }, t("S29.happened.confirmAllNote"))) : null,
+      h("h2", null, t("common.assistant.notDone")),
+      recordItem(recordOf("w3")),
+      h("h2", null, t("S29.planned.label") + " · " + t("S29.planned.question")),
+      recordItem(recordOf("w4"))
+    ], [
+      waiting ? h("p", null, t("common.assistant.toCheckCount", { count: waiting }) + ". " + t("S1.uncheckedMake.note")) : null,
+      state.visit
+        ? button({ spread: t("common.any.toMyDiary"), copy: t("common.any.continueCopy") }[stack[stack.length - 1]] || (count ? t("S1.hasMemo.make") : t("common.any.skip")), "return", back, { class: "btn primary" })
+        : button(count ? t("S1.hasMemo.make") : t("common.any.skip"), "make", () => go("entry"), { class: "btn primary" })
+    ]);
+  }
+
+  /* 근거 */
+  function sourceOf(id) {
+    const r = recordOf(id);
+    if (!r) {
+      const m = MEMOS[id];
+      return h("div", null, h("p", { class: "small" }, m.day + "일 · " + m.label), h("p", null, m.text));
+    }
+    return h("div", null,
+      h("p", null, h("span", { class: "tag" }, t("common.assistant.markFrom", { source: r.source })),
+        r.kind === "plan" ? h("span", { class: "tag" }, t("common.assistant.answeredDid")) : null,
+        r.kind === "cancel" ? h("span", { class: "tag" }, t("common.assistant.notDone")) : null),
+      h("p", { class: "small" }, r.kind === "plan" ? t("common.assistant.plannedTime", { time: r.time }) : r.time + " · " + t("common.assistant.source", { source: r.source })),
+      h("p", null, r.text),
+      h("p", { class: "small" }, t("S4.assistant.note")));
+  }
+
+  function lengthPicker(n, animate) {
+    return h("div", { class: "lengths", role: "group", "aria-label": t("common.length.label") }, LEVELS.map(level => {
+      const count = linesOf(n, level).length;
+      return h("button", { type: "button", class: "btn", "data-key": "len-" + level, "aria-pressed": String(levelOf(n) === level),
+        click: () => {
+          state.len[n] = level; state.open = null; state.animate = animate;
+          render("len-" + level);
+          announce(LEVEL_NAME[level] + ", " + fitWord(count));
+        } }, LEVEL_NAME[level], h("small", null, fitWord(count)));
+    }));
+  }
+  function lengthNotes(n) {
+    const level = levelOf(n), key = l => sentences(n, l).map(x => x.text).join(" ");
+    const count = linesOf(n, level).length;
+    const out = [h("p", { class: "small" }, "줄 수는 화면 글씨로 잰 것이에요. 내 글씨가 더 크면 넘칠 수 있어요.")];
+    if (count > LINES) out.push(h("p", { class: "warn" }, t("common.lines.overflow", { count: count - LINES })));
+    if (sentences(n, "three").length < 3) out.push(h("p", { class: "small" }, t("S3.fewMemos.noteNoQuestion")));
+    if (LEVELS.some(l => l !== level && key(l) === key(level))) out.push(h("p", { class: "small" }, t("S3.sameLength.note")));
+    return out;
+  }
+
+  const toCheck = body => pendingRecords().length ? h("div", null,
+    h("p", { class: "small" }, t("common.assistant.toCheckCount", { count: pendingRecords().length }) + ". " + body),
+    button(t("S29.pending.title"), "to-check", visitCheck)) : null;
+
+  /* 5. 일기가 됨 */
+  function entryScreen() {
+    const ids = memoIds(23);
+    const next = button(t("S1.common.myDiary"), "to-spread", () => go("spread"), { class: "btn primary" });
+    const pendingNote = toCheck(t("S1.uncheckedMake.note"));
+    if (!ids.length) {
+      screen("", [
+        title(t("S3.common.title", { date: dateName(23) })),
+        h("div", { class: "cell" }, cellSvg(23, {}, "수요일 칸. " + emptyStatus(23))),
+        h("p", null, emptyStatus(23)),
+        pendingNote
+      ], next);
+      return;
+    }
+    const level = levelOf(23), list = sentences(23, level), lines = layout(list);
+    const toggle = i => { state.open = state.open === i ? null : i; state.animate = false; render("sen-" + i); };
+    screen("", [
+      title(t("S3.common.title", { date: dateName(23) })),
+      h("ul", { class: "memos", "aria-label": "확인해서 메모가 된 것" }, ids.map(id => {
+        const r = recordOf(id);
+        const mark = [t("common.assistant.markFrom", { source: r.source })];
+        if (r.kind === "plan") mark.push(t("common.assistant.plannedTime", { time: r.time }), t("common.assistant.answeredDid"));
+        else mark.push(r.time);
+        if (r.kind === "cancel") mark.push(t("common.assistant.notDone"));
+        return h("li", null, r.text, h("small", null, mark.join(" · ")));
+      })),
+      h("div", { class: "cell" }, cellSvg(23, { deco: state.deco, overflow: true, animate: state.animate, onLine: toggle },
+        "수요일 칸에 손글씨로 쓴 일기. " + lines.map(l => l.text).join(" / ") + (markWords(23) ? " 표시: " + markWords(23) + "." : "") + (state.deco !== "plain" && artOf(23).length ? " 그림: " + ART[artOf(23)[0]].name : ""))),
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? null : h("p", null, button("글이 놓이는 모습 다시 보기", "replay", () => { state.animate = true; render("replay"); })),
+      lengthPicker(23, true),
+      lengthNotes(23),
+      pendingNote,
+      h("h2", null, t("S3.read.markHelp")),
+      h("ul", { class: "sentences" }, list.map((x, i) => h("li", null,
+        h("button", { type: "button", "data-key": "sen-" + i, "aria-expanded": String(state.open === i), click: () => toggle(i) },
+          h("span", null, x.text), h("span", null, "근거")),
+        state.open === i ? h("div", { class: "source", role: "group", "aria-label": t("S4.common.title") }, x.from.map(sourceOf)) : null)))
+    ], next);
+  }
+
+  /* 6. 내 다이어리 */
+  const DECOS = [["plain", "글만"], ["neat", "단정하게"], ["dakku", "다꾸"]];
+  function materials() {
+    if (state.deco === "plain") return "검정 펜";
+    if (state.deco === "neat") return "검정 펜, 파랑 펜, 빨강 펜";
+    return "검정 펜, 분홍 펜, 형광펜, 색연필, 마스킹테이프, 스티커. 스티커가 없으면 그려도 돼요.";
+  }
+  function spreadPages(clickable) {
+    return h("div", { class: "spread" }, [0, 1].map(side => {
+      const svg = page(side, { deco: state.deco });
+      if (!clickable) { svg.setAttribute("role", "img"); svg.setAttribute("aria-label", pageAlt(side, state.deco)); return h("div", { style: "flex:1 1 0;min-width:0" }, svg); }
+      svg.setAttribute("aria-hidden", "true");
+      return h("button", { type: "button", "data-key": "page-" + side, "aria-label": (side ? "오른쪽 쪽, 25일부터 27일까지" : "왼쪽 쪽, 21일부터 24일까지") + ", 크게 보기", click: () => { state.zoom = side; render("title"); window.scrollTo(0, 0); } }, svg);
+    }));
+  }
+  function overflowList() {
+    return DAYS.filter(d => hasText(d.n)).map(d => {
+      const lines = linesOf(d.n, levelOf(d.n));
+      if (lines.length <= LINES) return null;
+      return h("div", null, h("p", { class: "warn" }, dateName(d.n) + ": " + t("common.lines.overflow", { count: lines.length - LINES })),
+        h("p", { class: "small" }, "칸에 못 들어간 줄: " + lines.slice(LINES).map(l => l.text).join(" / ")));
+    }).filter(Boolean);
+  }
+  /* 긴 글이 칸을 넘쳐 앱이 더 짧은 분량을 골라 둔 날 */
+  function shortened() {
+    return DAYS.filter(d => hasText(d.n) && !state.len[d.n] && autoLevel(d.n) !== "page").map(d =>
+      h("p", { class: "small" }, dateName(d.n) + ": 긴 글은 칸을 " + (linesOf(d.n, "page").length - LINES) + "줄 넘쳐요. 그래서 " + LEVEL_NAME[autoLevel(d.n)] + "으로 골라 뒀어요. 옮겨 쓸 때 바꿀 수 있어요."));
+  }
+  const copyDays = () => DAYS.filter(d => hasText(d.n)).map(d => d.n);
+  function startCopy() {
+    state.day = copyDays().find(n => n >= (state.stopped || 0)) || copyDays()[0];
+    state.step = 1; state.done = false;
+    go("copy");
+  }
+  function spreadScreen() {
+    if (state.zoom !== null) {
+      const side = state.zoom;
+      const svg = page(side, { deco: state.deco });
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", pageAlt(side, state.deco));
+      screen("", [
+        title(side ? "오른쪽 쪽" : "왼쪽 쪽"),
+        h("div", { class: "zoomed" }, svg),
+        overflowList()
+      ], h("div", { class: "row" },
+        button(side ? "왼쪽 쪽" : "오른쪽 쪽", "other", () => { state.zoom = 1 - side; render("other"); }),
+        button(t("common.any.close"), "close", back)));
+      return;
+    }
+    screen("일요일 밤", [
+      title(t("S1.common.myDiary")),
+      h("p", { class: "small" }, "12월 21일부터 27일까지. 쪽을 누르면 크게 보여요."),
+      state.basic ? h("p", { class: "small" }, t("S17.basic.note")) : null,
+      spreadPages(true),
+      [0, 1].map(side => h("p", { class: "sr" }, pageAlt(side, state.deco))),
+      h("div", { class: "row", role: "group", "aria-label": "꾸밈" }, DECOS.map(([id, name]) =>
+        button(name, "deco-" + id, () => { state.deco = id; render("deco-" + id); announce(name + ". " + materials()); }, { "aria-pressed": String(state.deco === id) }))),
+      h("p", { style: "margin-top:10px" }, "필요한 것: " + materials()),
+      overflowList(),
+      shortened(),
+      toCheck(t("S19.toCheck.body")),
+      state.stopped ? h("p", null, dateName(state.stopped) + ": " + t("S23.paused.mark")) : null
+    ], button(state.stopped ? t("common.any.continueCopy") : t("common.any.copy"), "copy", startCopy, { class: "btn primary" }));
+  }
+
+  /* 7. 하루씩 옮겨 쓰기 */
+  const STEPS = ["글", "표시", "꾸밈"];
+  function markWords(n) {
+    const seen = linesOf(n, levelOf(n)).slice(0, LINES), how = state.deco === "neat" ? { line: ["파랑 펜", "밑줄"], ring: ["빨강 펜", "동그라미"] } : { line: ["형광펜", "칠하기"], ring: ["분홍 펜", "밑줄"] };
+    return state.deco === "plain" ? "" : (MARKS[n] || []).filter(([, word]) => seen.some(l => l.text.includes(word))).map(([kind, word]) => how[kind][0] + "으로 '" + word + "' " + how[kind][1]).join(", ");
+  }
+  function stepNeed(n, step) {
+    if (step === 1) return "검정 펜";
+    const marks = markWords(n);
+    const art = artOf(n).map(a => ART[a].name).join(", ");
+    if (state.deco === "plain") return "'글만'에서는 더 할 것이 없어요";
+    if (step === 2) return marks || "이 날은 더 할 것이 없어요";
+    if (state.deco === "neat") return art ? "파랑 펜으로 작은 그림: " + art : "이 날은 더 할 것이 없어요";
+    return "색연필, 마스킹테이프" + (art ? ", 스티커: " + art + ". 스티커가 없으면 그려도 돼요." : "");
+  }
+  function skippedBefore(n) {
+    const gone = [];
+    for (let m = n - 1; m >= 21 && !hasText(m); m--) gone.unshift(m);
+    const groups = {};
+    gone.forEach(m => { (groups[emptyStatus(m)] = groups[emptyStatus(m)] || []).push(dateName(m)); });
+    return Object.keys(groups).map(status => t("S19.start.skipped", { dates: groups[status].join(", "), status }));
+  }
+  function copyScreen() {
+    const days = copyDays();
+    if (!days.includes(state.day)) state.day = days.find(n => n > state.day) || days[0];
+    const n = state.day, i = days.indexOf(n), last = i === days.length - 1;
+    const level = levelOf(n), list = sentences(n, level), lines = layout(list);
+    const move = (to, key) => {
+      state.day = to; state.step = 1; state.sources = false; state.stopped = null;
+      render(key);
+      window.scrollTo(0, 0);
+      announce(dateName(to) + ". " + skippedBefore(to).join(". "));
+    };
+    screen((i + 1) + " / " + days.length, [
+      title(dateName(n)),
+      skippedBefore(n).map(text => h("p", { class: "small" }, text)),
+      h("div", { class: "cell" }, cellSvg(n, { deco: state.deco, step: state.step, overflow: true },
+        dateName(n) + " 칸. 옮겨 쓸 줄: " + lines.map((l, k) => (k + 1) + "번째 줄 " + l.text).join(", ") + (state.step > 1 && markWords(n) ? ". 표시: " + markWords(n) : "") + (state.step === 3 && state.deco !== "plain" && artOf(n).length ? " 그림: " + artOf(n).map(a => ART[a].name).join(", ") : ""))),
+      h("div", { class: "row", role: "group", "aria-label": "따라 쓰기 단계" }, STEPS.map((name, k) =>
+        button(name, "step-" + (k + 1), () => { state.step = k + 1; render("step-" + (k + 1)); announce(name + ". " + stepNeed(n, k + 1)); }, { "aria-pressed": String(state.step === k + 1) }))),
+      h("p", { style: "margin-top:8px" }, stepNeed(n, state.step)),
+      h("p", { class: "small" }, last ? "글만 쓰고 마쳐도 돼요." : "글만 쓰고 다음 날로 넘어가도 돼요."),
+      n === 23 ? toCheck(t("S19.toCheck.body")) : null,
+      state.basic ? h("p", { class: "small" }, t("S17.basic.note") + " " + t("S7.formatted.disclaimer")) : null,
+      lengthPicker(n, false),
+      lengthNotes(n),
+      h("details", { open: state.sources }, h("summary", { "data-key": "sources", click: () => { state.sources = !state.sources; } }, t("S3.read.sources")),
+        h("ol", { class: "pairs" }, list.map(x => h("li", null, h("p", null, x.text), h("div", { class: "source" }, x.from.map(sourceOf))))))
+    ], [
+      h("div", { class: "row" },
+        button(t("common.any.prevDay"), "prev", () => move(days[i - 1], i - 1 === 0 ? "title" : "prev"), { disabled: i === 0 }),
+        button(last ? t("common.any.finishCopy") : t("common.any.nextDay"), "next", () => {
+          if (!last) { move(days[i + 1], "next"); return; }
+          state.stopped = null; state.done = true;
+          go("end");
+        }, { class: "btn primary" })),
+      button(t("S19.common.stopHere"), "stop", () => { state.stopped = n; state.done = false; go("spread"); announce(dateName(n) + ". " + t("S23.paused.mark")); })
+    ]);
+  }
+
+  /* 8. 끝 */
+  function endScreen() {
+    screen("", [
+      title(t("S19.end.title")),
+      spreadPages(false),
+      h("p", null, t("S19.end.body")),
+      overflowList()
+    ], button(t("S1.common.myDiary"), "to-spread", () => go("spread")));
+  }
+
+  const VIEWS = { start: startScreen, shoot: shootScreen, confirm: confirmScreen, check: checkScreen, entry: entryScreen, spread: spreadScreen, copy: copyScreen, end: endScreen };
+
+  function render(focusKey) {
+    phone.textContent = "";
+    big.textContent = "";
+    where.textContent = (ORDER.indexOf(state.screen) + 1) + " / " + ORDER.length + " · " + NAMES[state.screen];
+    stateList.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", String(b.dataset.state === current)));
+    if (!fontReady) { phone.append(h("div", { class: "body" }, title(t("common.any.loading")))); return; }
+    VIEWS[state.screen]();
+    if (state.screen === "spread" || state.screen === "end") big.append(page(0, { deco: state.deco }), page(1, { deco: state.deco }));
+    state.animate = false;
+    if (focusKey) {
+      const target = phone.querySelector('[data-key="' + focusKey + '"]');
+      if (target) target.focus({ preventScroll: focusKey === "title" });
+    }
+  }
+
+  /* 상태 목록 */
+  const ALL = { w1: "memo", w2: "memo", w3: "memo", w4: "memo" };
+  const with_ = more => Object.assign({}, ALL, more);
+  const NONE = { w1: "removed", w2: "removed", w3: "removed", w4: "didnot" };
+  const STATES = [];
+  const add = (id, desc, screenId, extra) => STATES.push({ id, desc, set: Object.assign({ screen: screenId, dec: screenId === "start" || screenId === "shoot" || screenId === "confirm" ? {} : ALL }, extra || {}) });
+  add("start", "1. 시작", "start");
+  add("shoot", "2. 찍기와 동의", "shoot");
+  add("shoot-declined", "2. 보내지 않기를 누름", "shoot", { declined: true });
+  add("check-basic", "4. 사진을 보내지 않고 기본 템플릿으로", "check", { dec: {}, basic: true });
+  add("spread-basic", "6. 기본 템플릿", "spread", { basic: true });
+  add("confirm", "3. 읽은 칸 확인", "confirm");
+  add("check", "4. 받은 내용, 고르기 전", "check", { dec: {} });
+  add("check-partial", "4. 있었던 일만 맞아요", "check", { dec: { w1: "memo", w2: "memo" } });
+  add("check-gym-did", "4. 모두 정함, 헬스장 했음", "check");
+  add("check-gym-didnot", "4. 모두 정함, 헬스장 안 함", "check", { dec: with_({ w3: "removed", w4: "didnot" }) });
+  add("check-none", "4. 모두 뺌", "check", { dec: NONE });
+  add("entry", "5. 일기가 됨, 칸에 맞는 분량", "entry");
+  add("entry-one", "5. 한 문장", "entry", { len: { 23: "one" } });
+  add("entry-three", "5. 세 문장", "entry", { len: { 23: "three" } });
+  add("entry-page", "5. 긴 글", "entry", { len: { 23: "page" } });
+  add("entry-source", "5. 근거 열림, 비서가 전함", "entry", { open: 0 });
+  add("entry-source-cancel", "5. 근거 열림, 취소됐거나 안 한 일", "entry", { len: { 23: "page" }, open: 2 });
+  add("entry-source-did", "5. 근거 열림, 했다고 답함", "entry", { len: { 23: "page" }, open: 3 });
+  add("entry-gym-didnot", "5. 헬스장 안 함", "entry", { dec: with_({ w3: "removed", w4: "didnot" }) });
+  add("entry-none", "5. 모두 뺌: 기록 없음", "entry", { dec: NONE });
+  add("entry-unchecked", "5. 확인 전으로 넘어감", "entry", { dec: {} });
+  add("spread-plain", "6. 글만", "spread", { deco: "plain" });
+  add("spread-neat", "6. 단정하게", "spread", { deco: "neat" });
+  add("spread-dakku", "6. 다꾸", "spread", { deco: "dakku" });
+  add("spread-zoom-left", "6. 왼쪽 쪽 크게", "spread", { zoom: 0 });
+  add("spread-zoom-right", "6. 오른쪽 쪽 크게, 다꾸", "spread", { zoom: 1, deco: "dakku" });
+  add("spread-overflow", "6. 금요일 긴 글, 넘침", "spread", { len: { 25: "page" } });
+  add("spread-no-wed", "6. 수요일 모두 뺌", "spread", { dec: NONE, deco: "dakku" });
+  add("spread-gym-didnot", "6. 헬스장 안 함", "spread", { dec: with_({ w4: "didnot" }) });
+  add("spread-unchecked", "6. 수요일 확인 전", "spread", { dec: {} });
+  add("spread-stopped", "6. 옮기다 멈춤", "spread", { stopped: 25 });
+  add("copy-mon-text", "7. 월요일, 글", "copy", { day: 21, step: 1 });
+  add("copy-mon-marks", "7. 월요일, 표시와 색", "copy", { day: 21, step: 2 });
+  add("copy-mon-deco", "7. 월요일, 꾸밈", "copy", { day: 21, step: 3, deco: "dakku" });
+  add("copy-tue", "7. 화요일, 메모 하나", "copy", { day: 22 });
+  add("copy-wed", "7. 수요일", "copy", { day: 23 });
+  add("copy-wed-unchecked", "7. 수요일, 확인할 내용 남음", "copy", { day: 23, dec: { w1: "memo", w2: "memo" } });
+  add("copy-basic", "7. 기본 템플릿으로 옮겨 쓰기", "copy", { day: 21, basic: true });
+  add("copy-wed-gym-didnot", "7. 수요일, 헬스장 안 함", "copy", { day: 23, dec: with_({ w4: "didnot" }) });
+  add("copy-fri", "7. 금요일, 목요일 건너뜀", "copy", { day: 25 });
+  add("copy-overflow", "7. 금요일 긴 글, 넘침", "copy", { day: 25, len: { 25: "page" } });
+  add("copy-fri-none-wed", "7. 수요일, 목요일 건너뜀", "copy", { day: 25, dec: NONE });
+  add("copy-sat", "7. 토요일", "copy", { day: 26 });
+  add("copy-last", "7. 일요일, 마지막 날", "copy", { day: 27 });
+  add("end", "8. 끝", "end");
+  add("end-dakku", "8. 끝, 다꾸", "end", { deco: "dakku" });
+  add("end-no-wed", "8. 끝, 수요일 기록 없음", "end", { dec: NONE });
+
+  function show(id) {
+    const found = STATES.find(x => x.id === id);
+    if (!found) return false;
+    if (document.activeElement) document.activeElement.blur();
+    live.textContent = "";
+    reset();
+    Object.assign(state, found.set, { dec: Object.assign({}, found.set.dec), len: Object.assign({}, found.set.len) });
+    stack = ORDER.slice(0, ORDER.indexOf(state.screen));
+    current = id;
+    render();
+    window.scrollTo(0, 0);
+    return true;
+  }
+  window.PROTO = { list: () => STATES.map(({ id, desc }) => ({ id, desc })), show };
+
+  STATES.forEach(x => stateList.append(h("li", null, h("button", { type: "button", "data-state": x.id, click: () => { show(x.id); announce(x.desc); } }, x.desc))));
+  document.getElementById("restart").addEventListener("click", () => {
+    reset();
+    current = null;
+    render();
+    window.scrollTo(0, 0);
+    announce(where.textContent);
+  });
+
+  reset();
+  render();
+  const ready = () => { calibrate(); fontReady = true; render(); };
+  if (document.fonts) {
+    document.fonts.load('40px "DMPen"', "가나다").catch(() => {}).then(() => document.fonts.ready).then(ready);
+  } else ready();
+})();
+</script>
+</body>
+</html>
