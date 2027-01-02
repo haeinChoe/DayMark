@@ -1,0 +1,2315 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DayMark 내 다이어리에 맞춰 옮겨 쓰기 (시안)</title>
+<style>
+:root {
+  --paper: #f7f5ec;
+  --card: #fffef8;
+  --ink: #2b3033;
+  --black: #17191a;
+  --soft: #555a53;
+  --hair: #cfccbd;
+  --unsure: #854700;
+  --desk: #e4e2d8;
+  --f: "Gowun Dodum", system-ui, "Noto Sans KR", sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body { margin: 0; color: var(--ink); font-family: var(--f); font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #2c5985; outline-offset: 2px; }
+h1:focus { outline: none; }
+h1:focus-visible { outline: 3px solid #2c5985; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 0 16px; }
+#phone { width: 100%; max-width: 390px; min-height: 844px; display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--soft); }
+.states { width: 100%; max-width: 390px; padding: 0 8px; }
+.states summary { min-height: 48px; padding: 12px 4px; cursor: pointer; }
+.states ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.states button { width: 100%; min-height: 48px; padding: 4px 10px; text-align: left; font-size: 13px; line-height: 1.4; background: var(--card); border: 1px solid var(--hair); border-radius: 6px; }
+.states button span { display: block; color: var(--soft); }
+.states button[aria-current="true"] { border: 3px solid var(--ink); }
+.outside { max-width: 674px; margin: 0 auto 16px; padding: 10px 12px; border: 2px dashed var(--soft); border-radius: 8px; font-size: 13px; }
+@media (min-width: 460px) {
+  .stage { padding-top: 16px; }
+  #phone { height: 844px; min-height: 0; overflow: auto; border-radius: 28px; width: 390px; }
+}
+@media (min-width: 760px) {
+  .stage { flex-direction: row; justify-content: center; align-items: flex-start; gap: 24px; }
+  .states { width: 260px; max-height: 844px; overflow: auto; }
+}
+
+.top { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; }
+.tag { margin-left: auto; padding: 0 8px; color: var(--soft); }
+.body { flex: 1; min-width: 0; padding: 0 16px 16px; }
+h1 { margin: 4px 0 8px; font-size: 22px; line-height: 1.45; }
+h2 { margin: 20px 0 8px; font-size: 17px; }
+p { margin: 0 0 12px; }
+.small { color: var(--soft); }
+.lead { font-size: 19px; font-weight: 700; }
+.foot { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 12px 16px 16px; background: var(--paper); border-top: 1px solid var(--hair); }
+
+.btn { min-height: 52px; min-width: 48px; width: 100%; padding: 6px 14px; background: var(--card); border: 1px solid var(--soft); border-radius: 8px; line-height: 1.4; }
+.btn.primary { background: var(--black); border-color: var(--black); color: #fff; }
+.btn:disabled { background: #e6e4d8; border: 1px dashed var(--soft); color: var(--soft); }
+.btn[hidden] { display: none; }
+.text { min-height: 48px; min-width: 48px; padding: 4px 8px; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.stackb { display: grid; gap: 8px; margin-bottom: 12px; }
+.toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+.toggle.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.toggle button { min-height: 48px; padding: 4px; line-height: 1.4; background: transparent; border: 1px solid var(--soft); border-radius: 8px; }
+.toggle button[aria-pressed="true"] { border: 3px solid var(--ink); background: var(--card); font-weight: 700; }
+.toggle button[aria-pressed="true"]::before { content: "✓ "; }
+
+.photo { display: block; width: 100%; height: auto; max-height: 420px; margin: 0 0 12px; background: #6d5f4e; border-radius: 8px; }
+.photo [data-cell] { cursor: pointer; }
+.photo .handle { cursor: nwse-resize; touch-action: none; }
+
+.cells { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.cells button { width: 100%; height: 100%; min-height: 64px; padding: 6px 10px; text-align: left; line-height: 1.4; background: var(--card); border: 2px solid var(--ink); border-radius: 8px; }
+.cells button.unsure { border: 2px dashed var(--unsure); }
+.cells button span { display: block; color: var(--soft); }
+.cells button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); }
+
+.detail { margin: 0 0 12px; padding: 12px; background: var(--card); border: 1px solid var(--soft); border-radius: 12px; }
+.detail h2 { margin: 0 0 4px; }
+h3 { margin: 0; font-size: 17px; }
+.plain { list-style: none; margin: 0; padding: 0; }
+.plain .small { margin-bottom: 8px; }
+.choice .src { display: block; font-size: 14px; color: var(--soft); }
+
+.lines { list-style: none; margin: 0 0 8px; padding: 0; }
+.lines li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px; padding: 6px 0; border-bottom: 1px solid var(--hair); }
+.lines .no { color: var(--soft); font-size: 14px; line-height: 2; }
+.lines .t { display: block; white-space: nowrap; overflow-x: auto; }
+.lines .src { display: block; font-size: 14px; color: var(--soft); }
+.lines.w9 .t { font-size: 22px; }
+.lines.w12 .t { font-size: 20px; }
+.lines.w16 .t { font-size: 16px; }
+.lines li.over { border-left: 4px dashed var(--unsure); padding-left: 4px; }
+
+dl { margin: 0 0 12px; }
+dt { font-weight: 700; }
+dd { margin: 0 0 10px; }
+
+.bar { height: 4px; margin: 0 0 16px; background: var(--hair); overflow: hidden; }
+.bar i { display: block; width: 35%; height: 100%; background: var(--ink); animation: slide 1.4s ease-in-out infinite alternate; }
+.bar.done i { width: 100%; animation: none; }
+@keyframes slide { to { transform: translateX(185%); } }
+
+fieldset { margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-bottom: 8px; padding: 6px 12px; background: var(--card); border: 1px solid var(--soft); border-radius: 8px; }
+.choice input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--black); }
+summary { min-height: 48px; padding: 11px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 8px; margin-bottom: 8px; }
+.field.stack { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+select, input[type="text"], input[type="number"] { width: 100%; min-width: 0; min-height: 48px; padding: 6px 10px; background: var(--card); border: 1px solid var(--soft); border-radius: 8px; }
+
+.notice { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid var(--ink); background: var(--card); }
+.notice.unsure { border-left: 4px dashed var(--unsure); }
+.spread { display: flex; gap: 2px; margin: 0 0 8px; padding: 6px; background: var(--desk); border-radius: 8px; }
+.spread svg { display: block; flex: 1; min-width: 0; height: auto; background: var(--card); }
+.spread.single svg { flex: 0 1 240px; margin: 0 auto; }
+.spread [data-cell] { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <main id="phone"></main>
+  <nav class="states" aria-label="시안 상태 이동">
+    <details id="state-box">
+      <summary>시안 상태 목록</summary>
+      <ul id="state-list"></ul>
+    </details>
+  </nav>
+</div>
+<p class="outside">DayMark 화면 시안이에요. 카메라, 네트워크, 알림, 저장은 동작하지 않아요. 시안의 오늘은 2026년 12월 27일이에요(달이 바뀌는 주 상태는 12월 31일). <span id="proto-note"></span></p>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+<noscript>이 시안은 자바스크립트가 필요해요.</noscript>
+
+<script>
+(function () {
+  "use strict";
+  const phone = document.getElementById("phone");
+  const live = document.getElementById("live");
+  const protoNote = document.getElementById("proto-note");
+  const stateBox = document.getElementById("state-box");
+  const stateList = document.getElementById("state-list");
+
+  /* 메모 */
+
+  const WEEK = { 21: "월요일", 22: "화요일", 23: "수요일", 24: "목요일", 25: "금요일", 26: "토요일", 27: "일요일" };
+  const DATA = {
+    21: [["07:10 메모", "일찍 일어남"], ["12:40 메모", "민수랑 김치찌개"], ["19:05 메모", "이직 얘기"], ["19:05 메모", "부러웠음"]],
+    22: [["08:30 메모", "비 와서 버스 탐"]],
+    25: [["14:00 메모", "엄마랑 만두 빚음"], ["14:00 메모", "백 개쯤"], ["14:00 메모", "손목 아픈데 재밌었음"], ["21:30 메모", "남은 만두 싸 옴. 든든"]],
+    26: [["09:20 메모", "약 먹음"]],
+    27: [["16:10 메모", "이불 빨래"], ["16:10 메모", "햇볕 좋아서 기분 좋음"]]
+  };
+  /* 넘침 상태에서만 더하는 긴 메모 */
+  const LONG = [
+    ["22:10 메모", "만두피가 모자라서 동생이 자전거 타고 마트에 한 번 더 다녀옴"],
+    ["22:10 메모", "찜기에 올린 첫 판은 옆구리가 터졌고 둘째 판부터는 모양이 괜찮았음"],
+    ["22:40 메모", "설거지는 아빠가 함. 냉동실에 세 봉지 넣어 둠. 다음 주에 떡만둣국 해 먹기로 함"],
+    ["23:05 메모", "손목에 파스 붙이고 누움. 창문 열어 두고 잤더니 새벽에 추워서 깼음"]
+  ];
+  /* 달이 바뀌는 주: 키는 요일 자리 */
+  const MONTH_DATA = { 21: [["13:00 메모", "도서관 다녀옴"]], 23: [["18:30 메모", "떡국 떡 사 옴"]] };
+  const MONTH_DATES = ["12월 28일", "12월 29일", "12월 30일", "12월 31일", "1월 1일", "1월 2일", "1월 3일"];
+  const MONTH_NUMS = [28, 29, 30, 31, 1, 2, 3];
+  const MEMO_TIME = "20:15 메모";
+
+  const USE = { day: "하루 일기", plan: "계획이나 할 일", review: "한 주 돌아보기", blank: "비워 둠", cal: "달력", unknown: "아직 안 정함" };
+  const ASK = [["day", "하루 일기"], ["plan", "계획이나 할 일"],["review", "한 주 돌아보기"], ["blank", "비워 둠"], ["later", "나중에 정하기"]];
+  const SIZES = [["s", "작게", 16], ["m", "보통", 12], ["l", "크게", 9]];
+  const MONTH_CHARS = { s: 6, m: 5, l: 4 };
+  const NUM = ["영", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"];
+
+  /* 다이어리의 칸. 좌표는 쪽 너비 560, 높이 850 */
+
+  const PHYSICAL = [
+    { id: "cal", side: "L", x: 28, y: 18, w: 264, h: 94, use: "cal", place: "달력 칸" },
+    { id: "plan1", side: "L", x: 28, y: 112, w: 264, h: 153, group: "plan", place: "이름 없는 위쪽 칸" },
+    { id: "plan2", side: "L", x: 28, y: 265, w: 264, h: 160, group: "plan", place: "이름 없는 아래쪽 칸" },
+    { id: "d21", side: "L", x: 292, y: 18, w: 254, h: 407, group: "days", day: 21 },
+    { id: "d24", side: "L", x: 28, y: 425, w: 264, h: 407, group: "days", day: 24 },
+    { id: "d25", side: "L", x: 292, y: 425, w: 254, h: 407, group: "days", day: 25 },
+    { id: "d22", side: "R", x: 14, y: 18, w: 254, h: 407, group: "days", day: 22 },
+    { id: "d23", side: "R", x: 268, y: 18, w: 268, h: 407, group: "days", day: 23 },
+    { id: "d26", side: "R", x: 14, y: 425, w: 254, h: 407, group: "days", day: 26 },
+    { id: "d27", side: "R", x: 268, y: 425, w: 268, h: 407, group: "days", day: 27 }
+  ];
+
+  function makeCells(opt) {
+    const o = opt || {};
+    return PHYSICAL.filter(c => !o.one || c.side === "R").map(c => {
+      const cell = Object.assign({ day: null, group: null, sure: true, why: "", ok: false, place: "날짜 칸", lines: null }, c);
+      cell.use = c.use || (c.group === "days" ? "day" : "unknown");
+      if (c.group === "days") cell.lines = o.noLines ? null : 16;
+      if (o.doubt && c.id === "plan2") { cell.sure = false; cell.why = "아래쪽 끝이 그림자에 가려 있어요."; }
+      if (o.doubt && c.id === "d27") { cell.sure = false; cell.why = "날짜 둘레의 선이 또렷하지 않아요."; }
+      if (o.blurry && (c.id === "d22" || c.id === "d23")) { cell.sure = false; cell.day = null; cell.why = "흐려서 요일 글자를 못 읽었어요."; }
+      return cell;
+    });
+  }
+
+  function defaultCells() {
+    return [21, 22, 23, 24, 25, 26, 27, null].map((d, i) => ({
+      id: "b" + i, side: "L", x: 20 + (i % 2) * 260, y: 20 + Math.floor(i / 2) * 202, w: 260, h: 202,
+      day: d, use: d ? "day" : "blank", group: null, sure: true, why: "", ok: false,
+      place: "마지막 칸", lines: d ? 8 : null
+    }));
+  }
+
+  /* 상태 */
+
+  let S;
+  let current = "start";
+  let serial = 0;
+
+  function reset() {
+    S = {
+      screen: "start", cells: makeCells(), template: "mine", one: false, blurry: false, records: true, long: false,
+      consented: false, declined: false, shots: 0, shot: "week", camFrom: "start", adding: false,
+      reading: null, readTimer: null, draft: "", memos: [],
+      sel: null, editFrom: "found", edge: "bottom", removed: null, addOpen: false, linesSkipped: false,
+      answers: {}, askDays: {}, askClash: {}, view: "paper", size: null, name: "내 위클리", pages: [], monthLines: 3, pageFrom: "add", askFrom: "found", mday: 0, mpick: {}, doneKind: "week",
+      day: 0, diff: null, month: false, monday: null, mondayFill: false,
+      saved: false, origin: "start", job: null, picked: false, part: false, kept: null, saveError: false, memoError: false, clash: null,
+      cal: { y: 2026, m: 12 }, calUnread: false, monthDraft: null, monthSkip: false, monthUnsure: false, paused: null, mpaused: null,
+      pausedId: null, startAt: 0, resumed: false, linesDraft: "", calBefore: null, noDiary: false, basic: "weekly", pday: 0,
+      pausedDay: null, pauseDropped: false, mpausedDay: null, pageUnread: false, stored: null, making: null, unsaved: false, restoreMsg: null, declinedNote: false,
+      remake: "main", listOpen: false
+    };
+  }
+
+  const cellOf = id => S.cells.find(c => c.id === id);
+  const nameOf = c => c.use === "cal" ? "달력 칸" : c.day ? WEEK[c.day] + " 칸" : c.place;
+  const unsure = c => !c.sure && !c.ok;
+  const unnamed = () => S.cells.filter(c => c.group === "plan");
+  const chars = () => (SIZES.find(x => x[0] === (S.size || "m")))[2];
+  const today = () => S.month ? 24 : 27;
+  const mondayOpen = c => S.month && c.day === 21 && S.monday !== "printed" && !(S.monday === "blank" && S.mondayFill);
+
+  const home = () => S.saved ? "diary" : "start";
+  const inRange = (value, max) => { const n = Math.floor(Number(value)); return n >= 1 && n <= max ? n : null; };
+  const BASIC = [["daily", "데일리"], ["weekly", "위클리"], ["free", "프리노트"]];
+  const BASIC_LINES = { daily: 20, weekly: 8, free: null };
+  const basicName = () => BASIC.find(x => x[0] === S.basic)[1];
+  const isDaily = () => S.template === "default" && S.basic === "daily";
+  const isFree = () => S.template === "default" && S.basic === "free";
+  const hasDay = () => S.cells.some(c => c.use === "day" && c.day);
+  const computed = c => !!c.day && !mondayOpen(c) && (S.month || S.template === "default" || !!c.computed);
+  const NEED_DAY = "하루 일기 칸을 정해야 옮겨 쓸 수 있어요.";
+
+  function setBasic(kind) {
+    S.basic = kind; S.pday = 0; S.sel = null;
+    S.cells.forEach(c => { if (c.use === "day") c.lines = BASIC_LINES[kind]; });
+    if (BASIC.some(x => S.name === "내 " + x[1])) S.name = "내 " + basicName();
+  }
+  function basicToggle() {
+    return h("div", { class: "toggle three", role: "group", "aria-label": "기본 템플릿 고르기" }, BASIC.map(([v, label]) =>
+      seg(label, S.basic === v, () => { setBasic(v); render("basic-" + v); announce("템플릿을 " + label + "로 바꿨어요"); }, "basic-" + v)));
+  }
+  // 저장한 템플릿은 새 템플릿을 저장하기 전까지 바뀌지 않는다. 만들던 것은 따로 보관한다
+  const KEEP = ["template", "cells", "name", "one", "blurry", "basic", "part", "kept", "answers", "askDays", "askClash", "linesDraft", "linesSkipped", "saveError", "size"];
+  // 보관(S.making)은 찍어 만들던 템플릿 하나만 담는다. 읽는 중인 새 사진이 있으면 전 결과는 보관하지 않는다
+  const pending = () => !!S.reading && !(S.job && S.job.adding);
+  const snapshot = () => Object.fromEntries(KEEP.map(k => [k, S[k]]));
+  function resumeMaking() {
+    const making = S.making;
+    if (S.saved && !S.stored) S.stored = snapshot();
+    Object.assign(S, making.data);
+    S.making = null; S.unsaved = true; S.sel = null; S.askFrom = "found"; S.adding = false;
+    go(making.screen);
+  }
+  const makingCard = () => S.making && !S.reading ? h("section", { class: "detail" },
+    h("p", null, "템플릿 만드는 중"),
+    button("이어서 하기", resumeMaking, "", "resume")) : null;
+  // 읽는 화면 밖에서도 쓰다 만 메모를 보고 남길 수 있다
+  function draftBox() {
+    if (!S.draft.trim()) return null;
+    const input = h("input", { type: "text", id: "draft", autocomplete: "off", "data-key": "draft" });
+    input.value = S.draft;
+    input.addEventListener("input", () => { S.draft = input.value; });
+    return h("section", { class: "detail" },
+      h("div", { class: "field stack" }, h("label", { for: "draft" }, "쓰다 만 메모"), input),
+      button("메모 남기기", () => {
+        if (!S.draft.trim()) { announce("메모를 적어 주세요"); return; }
+        storeDraft();
+        render("title");
+        announce("메모를 남겼어요");
+      }, "", "save-draft"));
+  }
+  // 요일을 되돌리지 못했으면 그 요일 이름을 돌려준다
+  function restoreDate(c) {
+    const taken = S.cells.some(x => x !== c && x.day === c.prevDay);
+    c.use = "day"; c.group = c.prevGroup; c.day = taken ? null : c.prevDay; c.noDate = false;
+    return taken ? WEEK[c.prevDay] : null;
+  }
+  function noDateNotice() {
+    const list = S.cells.filter(c => c.noDate);
+    if (!list.length) return S.restoreMsg ? h("p", { class: "notice unsure" }, S.restoreMsg) : null;
+    return h("div", null,
+      h("p", { class: "notice" }, "날짜 없음으로 둔 칸 " + list.length + "개는 옮겨 쓰기에서 빠져 있어요."),
+      h("div", { class: "stackb" }, button("날짜 없음 되돌리기", () => {
+        const used = list.map(restoreDate).filter(Boolean);
+        S.restoreMsg = used.length ? used.join(", ") + "은 다른 칸이 써서 요일을 되돌리지 못했어요. 그 칸의 요일은 비워 두었어요." : null;
+        render("title");
+        announce(S.restoreMsg || "되돌렸어요");
+      }, "", "undo-date")));
+  }
+
+  /* 도구 */
+
+  function rangeError(input, max, noFocus) {
+    const msg = "1에서 " + max + "까지의 수를 넣어 주세요. 지금 넣은 값은 적용하지 않았어요.";
+    let p = phone.querySelector("#range-error");
+    if (!p) { p = h("p", { class: "notice unsure", id: "range-error" }); input.closest(".field").after(p); }
+    p.textContent = msg;
+    announce(msg);
+    if (!noFocus) input.focus();
+  }
+
+  function h(tag, attrs, ...children) {
+    const el = document.createElement(tag);
+    for (const key in attrs || {}) {
+      const v = attrs[key];
+      if (key === "on") for (const type in v) el.addEventListener(type, v[type]);
+      else if (v !== null && v !== false && v !== undefined) el.setAttribute(key, v === true ? "" : v);
+    }
+    children.flat(Infinity).forEach(c => {
+      if (c === null || c === false || c === undefined) return;
+      el.appendChild(typeof c === "object" ? c : document.createTextNode(String(c)));
+    });
+    return el;
+  }
+  function s(tag, attrs, parent) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const key in attrs || {}) el.setAttribute(key, attrs[key]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function words(parent, x, y, text, size, attrs) {
+    const t = s("text", Object.assign({ x, y, "font-size": size, fill: "#2b3033" }, attrs || {}), parent);
+    t.textContent = text;
+    return t;
+  }
+  function announce(text) {
+    live.textContent = "";
+    setTimeout(() => { live.textContent = text; }, 60);
+  }
+  function protoSay(text) {
+    protoNote.textContent = text ? "시안 설명: " + text : "";
+  }
+
+  /* 사진처럼 보이는 그림. 종이 좌표를 휘고 기운 사진 좌표로 옮긴다 */
+
+  const PW = 170, PH = 258, PY = 20, TILT = -1.8 * Math.PI / 180;
+  const originX = side => side === "L" ? 9 : 181;
+  function bend(side, u) {
+    const g = side === "L" ? 1 - u : u;
+    return 10 * Math.exp(-g * g * 16) - 3 * Math.sin(Math.PI * u);
+  }
+  function warp(side, px, py) {
+    const u = px / 560, v = py / 850;
+    const x = originX(side) + u * PW, y = PY + v * PH + bend(side, u);
+    const dx = x - 180, dy = y - 150;
+    return [180 + dx * Math.cos(TILT) - dy * Math.sin(TILT), 150 + dx * Math.sin(TILT) + dy * Math.cos(TILT)];
+  }
+  function unwarp(side, x, y) {
+    const dx = x - 180, dy = y - 150;
+    const rx = 180 + dx * Math.cos(TILT) + dy * Math.sin(TILT);
+    const ry = 150 - dx * Math.sin(TILT) + dy * Math.cos(TILT);
+    const u = (rx - originX(side)) / PW;
+    return [u * 560, (ry - PY - bend(side, u)) / PH * 850];
+  }
+  const pt = p => p[0].toFixed(1) + " " + p[1].toFixed(1);
+  function line(side, x1, y1, x2, y2) {
+    const out = [];
+    for (let i = 0; i <= 10; i++) out.push(pt(warp(side, x1 + (x2 - x1) * i / 10, y1 + (y2 - y1) * i / 10)));
+    return "M" + out.join(" L");
+  }
+  function rectPoints(c, inset) {
+    const x = c.x + inset, y = c.y + inset, w = c.w - inset * 2, ht = c.h - inset * 2;
+    const out = [];
+    for (let i = 0; i <= 8; i++) out.push(warp(c.side, x + w * i / 8, y));
+    for (let i = 1; i <= 8; i++) out.push(warp(c.side, x + w, y + ht * i / 8));
+    for (let i = 1; i <= 8; i++) out.push(warp(c.side, x + w - w * i / 8, y + ht));
+    for (let i = 1; i < 8; i++) out.push(warp(c.side, x, y + ht - ht * i / 8));
+    return out;
+  }
+  const rectPath = (c, inset) => "M" + rectPoints(c, inset).map(pt).join(" L") + "Z";
+
+  function printedText(g, side, px, py, text, size, color) {
+    const p = warp(side, px, py);
+    words(g, p[0], p[1], text, size, { fill: color || "#55565a", transform: "rotate(-1.8 " + pt(p) + ")" });
+  }
+  function drawPaper(svg, blurry, blurId, written) {
+    ["L", "R"].forEach(side => {
+      const page = { side, x: 0, y: 0, w: 560, h: 850 };
+      s("path", { d: rectPath(page, 0), fill: "#000", opacity: ".25", transform: "translate(3 6)" }, svg);
+      s("path", { d: rectPath(page, 0), fill: "#f4f1e6" }, svg);
+    });
+    PHYSICAL.forEach(c => {
+      const g = s("g", {}, svg);
+      const soft = blurry && (c.id === "d22" || c.id === "d23");
+      const labels = s("g", soft ? { filter: "url(#" + blurId + ")" } : {}, svg);
+      const faint = { stroke: "#96968e", "stroke-width": ".7", fill: "none" };
+      s("path", Object.assign({ d: line(c.side, c.x, c.y + c.h, c.x + c.w, c.y + c.h) }, faint), g);
+      s("path", Object.assign({ d: line(c.side, c.x + c.w, c.y, c.x + c.w, c.y + c.h) }, faint), g);
+      if (c.id === "cal") {
+        printedText(labels, "L", c.x + 8, c.y + 50, "12월", 13);
+        printedText(labels, "L", c.x + 8, c.y + 80, "DECEMBER", 5);
+        for (let d = 1; d <= 31; d++) printedText(labels, "L", c.x + 112 + (d % 7) * 20, c.y + 24 + Math.floor(d / 7) * 15, String(d), 3.6);
+      }
+      if (c.day) {
+        s("path", Object.assign({ d: line(c.side, c.x, c.y + 64, c.x + c.w, c.y + 64), "stroke-dasharray": "2 2" }, faint), labels);
+        s("path", Object.assign({ d: line(c.side, c.x + 68, c.y, c.x + 68, c.y + 64), "stroke-dasharray": "2 2" }, faint), labels);
+        const color = c.day === 27 ? "#9d4a40" : "#55565a";
+        printedText(labels, c.side, c.x + 16, c.y + 36, String(c.day), 9, color);
+        printedText(labels, c.side, c.x + 16, c.y + 57, ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"][c.day - 21], 4.5, color);
+        for (let r = 0; r < 16; r++) for (let k = 0; k < 9; k++) {
+          const p = warp(c.side, c.x + 24 + k * (c.w - 48) / 8, c.y + 88 + r * 20);
+          s("circle", { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: ".55", fill: "#8f908a" }, g);
+        }
+        if (written) for (let r = 0; r < 4 + c.day % 3; r++) {
+          const y = c.y + 100 + r * 42, end = c.w - 40 - (r * 37 + c.day * 11) % 90;
+          let d = "M" + pt(warp(c.side, c.x + 24, y));
+          for (let x = 36; x <= end; x += 12) d += " L" + pt(warp(c.side, c.x + x, y + ((x / 12) % 2 ? -9 : 7)));
+          s("path", { d, fill: "none", stroke: "#2c3f66", "stroke-width": "1" }, svg);
+        }
+      }
+    });
+  }
+
+  function photo(opt) {
+    const o = opt || {};
+    const id = "p" + (++serial);
+    const box = o.one || o.cut ? [150, 0, 212, 300] : [0, 0, 360, 300];
+    const svg = s("svg", { viewBox: box.join(" "), class: "photo", role: "img", "aria-label": o.label || "다이어리를 펼쳐 찍은 사진" });
+    if (o.one || o.cut) svg.setAttribute("style", "max-width:290px;margin-left:auto;margin-right:auto");
+    const defs = s("defs", {}, svg);
+    const grad = s("linearGradient", { id: id + "g", x1: "0", x2: "1", y1: "0", y2: "0" }, defs);
+    [["0", "0"], [".5", ".34"], ["1", "0"]].forEach(([at, a]) => s("stop", { offset: at, "stop-color": "#3a2c14", "stop-opacity": a }, grad));
+    const filter = s("filter", { id: id + "b", x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
+    s("feGaussianBlur", { stdDeviation: "2.2" }, filter);
+    s("rect", { x: -40, y: -40, width: 440, height: 380, fill: "#6d5f4e" }, svg);
+    drawPaper(svg, o.blurry, id + "b", o.written);
+    s("rect", { x: 158, y: 14, width: 44, height: 274, fill: "url(#" + id + "g)", transform: "rotate(-1.8 180 150)" }, svg);
+    s("path", { d: "M250 -10 L380 -10 L380 310 L300 310 C320 210 250 150 278 80 Z", fill: "#2a1f0c", opacity: ".13" }, svg);
+    s("path", { d: "M-10 236 C60 222 110 258 190 310 L-10 310 Z", fill: "#2a1f0c", opacity: ".17" }, svg);
+
+    (o.cells || []).forEach(c => {
+      const i = S.cells.indexOf(c) + 1;
+      const doubt = unsure(c), picked = o.selected === c.id;
+      const path = s("path", {
+        d: rectPath(c, 7), "data-shape": c.id,
+        fill: picked ? "rgba(44,89,133,.22)" : doubt ? "rgba(214,134,30,.16)" : "rgba(255,255,255,0)",
+        stroke: doubt ? "#854700" : "#17191a", "stroke-width": picked ? 3.5 : 1.8
+      }, svg);
+      if (doubt) path.setAttribute("stroke-dasharray", "6 4");
+      if (o.pick) { path.setAttribute("data-cell", c.id); path.addEventListener("click", () => o.pick(c.id)); }
+      const at = warp(c.side, c.x + c.w / 2, c.y + c.h / 2);
+      const badge = s("g", { "aria-hidden": "true", "pointer-events": "none" }, svg);
+      s("rect", { x: at[0] - 10, y: at[1] - 8, width: 20, height: 16, rx: 4, fill: doubt ? "#854700" : "#17191a" }, badge);
+      words(badge, at[0], at[1] + 4, i + (doubt ? "?" : ""), 11, { fill: "#fff", "text-anchor": "middle" });
+    });
+
+    (o.spots || []).forEach((p, i) => {
+      const path = s("path", { d: rectPath(p, 9), "data-cell": "spot-" + i, fill: "rgba(44,89,133,.22)", stroke: "#2c5985", "stroke-width": 3, "stroke-dasharray": "6 4" }, svg);
+      path.addEventListener("click", () => o.addAt(i));
+      const at = warp(p.side, p.x + p.w / 2, p.y + p.h / 2);
+      words(svg, at[0], at[1] + 7, "+", 22, { "text-anchor": "middle", "font-weight": "700", fill: "#17324d", "pointer-events": "none" });
+    });
+
+    if (o.mark) {
+      const zone = { side: "R", x: 10, y: 8, w: 540, h: 110 };
+      s("path", { d: rectPath(zone, 0), fill: "none", stroke: "#fff", "stroke-width": 5 }, svg);
+      s("path", { d: rectPath(zone, 0), fill: "none", stroke: "#854700", "stroke-width": 2.5, "stroke-dasharray": "6 4" }, svg);
+      s("rect", { x: 232, y: 66, width: 70, height: 22, rx: 5, fill: "#854700" }, svg);
+      words(svg, 267, 82, "흐린 곳", 13, { fill: "#fff", "text-anchor": "middle" });
+    }
+    if (o.guide) {
+      const d = "M10 34 V12 H40 M320 12 H350 V34 M350 266 V288 H320 M40 288 H10 V266";
+      s("path", { d, fill: "none", stroke: "#000", "stroke-width": 6, opacity: ".5" }, svg);
+      s("path", { d, fill: "none", stroke: "#fff", "stroke-width": 3 }, svg);
+    }
+    if (o.handle) addHandle(svg, o.handle);
+    return svg;
+  }
+
+  function addHandle(svg, c) {
+    const g = s("g", { class: "handle", "aria-hidden": "true" }, svg);
+    const hit = s("circle", { r: 30, fill: "transparent" }, g);
+    const dot = s("circle", { r: 9, fill: "#fff", stroke: "#17191a", "stroke-width": 3 }, g);
+    const place = () => {
+      const p = warp(c.side, c.x + c.w, c.y + c.h);
+      [hit, dot].forEach(n => { n.setAttribute("cx", p[0].toFixed(1)); n.setAttribute("cy", p[1].toFixed(1)); });
+    };
+    place();
+    g.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      const move = ev => {
+        const q = svg.createSVGPoint();
+        q.x = ev.clientX; q.y = ev.clientY;
+        const local = q.matrixTransform(svg.getScreenCTM().inverse());
+        const at = unwarp(c.side, local.x, local.y);
+        c.w = Math.round(Math.max(60, Math.min(560 - c.x, at[0] - c.x)));
+        c.h = Math.round(Math.max(60, Math.min(850 - c.y, at[1] - c.y)));
+        svg.querySelector('[data-shape="' + c.id + '"]').setAttribute("d", rectPath(c, 7));
+        place();
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        c.ok = true;
+        render();
+        announce("칸 크기를 바꿨어요");
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+    });
+  }
+
+  /* 화면 뼈대 */
+
+  function screen(o) {
+    phone.textContent = "";
+    phone.append(
+      h("div", { class: "top" },
+        o.back ? h("button", { type: "button", class: "text", on: { click: o.back } }, o.backLabel || "이전") : null,
+        o.making ? h("span", { class: "tag" }, "만드는 중") : null,
+        o.leave ? h("button", { type: "button", class: "text", "data-key": "leave", on: { click: () => go(home()) } }, "나가기") : null),
+      h("div", { class: "body" }, h("h1", { tabindex: "-1", "data-key": "title" }, o.title), o.body)
+    );
+    if (o.foot) phone.append(h("div", { class: "foot" }, o.foot));
+  }
+  const button = (label, click, kind, key, disabled) =>
+    h("button", { type: "button", class: kind === "text" ? "text" : "btn" + (kind === "primary" ? " primary" : ""), "data-key": key, disabled: !!disabled, on: { click } }, label);
+  const seg = (label, on, click, key) => h("button", { type: "button", "aria-pressed": String(on), "data-key": key, on: { click } }, label);
+
+  function go(name, focusKey) {
+    const prev = S.screen;
+    S.restoreMsg = null;
+    if (prev === "diary" && name !== "diary") S.declinedNote = false;
+    // 저장하지 않고 내 다이어리나 시작으로 나가면 만들던 것을 보관하고, 저장한 템플릿을 되돌린다
+    if ((name === "diary" || name === "start") && S.unsaved) {
+      if (S.template === "mine" && !pending()) S.making = { screen: ["found", "ask", "preview"].includes(prev) ? prev : "found", data: snapshot() };
+      if (S.stored) { Object.assign(S, S.stored); S.stored = null; }
+      else if (!S.saved) S.size = null;
+      S.unsaved = false;
+    }
+    if (name === "diary" && !S.name.trim()) S.name = "내 " + (S.template === "default" ? basicName() : "위클리");
+    S.screen = name;
+    // 더하기를 그만두고 돌아오면 더하는 중이 아니다
+    if (name === "diary" && !S.reading) S.adding = false;
+    current = "";
+    protoSay("");
+    render(focusKey || "title");
+    phone.scrollTop = 0;
+    if (phone.getBoundingClientRect().top < 0) phone.scrollIntoView();
+  }
+
+  /* 흐름 */
+
+  function stopReading() {
+    if (S && S.readTimer) clearTimeout(S.readTimer);
+    if (S) { S.readTimer = null; S.reading = null; S.job = null; }
+  }
+  // 읽는 중에 기본 템플릿을 골라도 읽기는 이어진다
+  function startDefault(declined) {
+    // 확인하던 찍어 만든 템플릿은 덮기 전에 보관한다
+    if (S.unsaved && S.template === "mine" && !pending()) S.making = { screen: "found", data: snapshot() };
+    if (S.saved && !S.stored) S.stored = snapshot();
+    S.unsaved = true; S.part = false; S.kept = null;
+    S.template = "default"; S.cells = defaultCells(); S.one = false; S.blurry = false; S.sel = null;
+    S.adding = false; S.declined = declined === true; S.basic = "weekly"; S.name = "내 위클리"; S.answers = {};
+    go("preview");
+  }
+  function openCamera(from, shot) {
+    stopReading();
+    S.camFrom = from; S.shot = shot || "week"; S.picked = false;
+    if (from === "start" || from === "diary" || from === "found") S.origin = from;
+    if (from === "consent") S.origin = home();
+    go("camera");
+  }
+  // 보관한 것이 있으면 새로 찍기 전에 묻는다
+  function useDiary() {
+    if (S.making) { S.remake = "main"; go("remake"); return; }
+    shootMine();
+  }
+  function shootMine() {
+    S.adding = false; S.declined = false;
+    if (S.consented) openCamera(home());
+    else go("consent");
+  }
+  function useLeft() {
+    if (S.making) { S.remake = "left"; go("remake"); return; }
+    shootLeft();
+  }
+  function shootLeft() {
+    S.adding = false;
+    openCamera("diary", "left");
+  }
+  function remakeScreen() {
+    screen({
+      title: "만들던 템플릿이 있어요",
+      back: () => go(home()),
+      body: h("p", null, "새로 찍으면 만들던 것은 지워져요."),
+      foot: [
+        button("이어서 하기", resumeMaking, "primary", "resume"),
+        button("새로 찍기", () => { if (S.remake === "left") shootLeft(); else shootMine(); }, "", "remake")
+      ]
+    });
+  }
+  // 쓰던 메모(S.draft)는 지우지 않는다. 읽은 결과는 확인하기를 누를 때 반영한다
+  function startReading(blurry) {
+    stopReading();
+    S.reading = "running";
+    S.job = { adding: S.adding, shot: S.shot, blurry: blurry === true };
+    if (!S.adding) S.making = null;
+    go("reading");
+    S.readTimer = setTimeout(finishReading, 6000);
+  }
+  function finishReading() {
+    S.readTimer = null;
+    S.reading = "done";
+    const input = phone.querySelector("#memo");
+    const writing = S.draft.trim() !== "" || (input && document.activeElement === input);
+    const active = document.activeElement;
+    if (S.screen === "reading") {
+      if (!writing) { openResult(); return; }
+      const onCancel = active && active.getAttribute("data-key") === "cancel";
+      phone.querySelector('[data-key="done"]').hidden = false;
+      phone.querySelector('[data-key="cancel"]').hidden = true;
+      phone.querySelector(".bar").classList.add("done");
+      phone.querySelector("#read-status").textContent = "다 읽었어요. 메모를 마저 쓰고 확인해 주세요.";
+      if (onCancel) phone.querySelector('[data-key="done"]').focus();
+    } else if (S.screen === "start" || S.screen === "diary" || S.screen === "preview") {
+      const inside = active && phone.contains(active);
+      const key = inside ? active.getAttribute("data-key") : null;
+      render();
+      if (inside) {
+        const el = (key && phone.querySelector('[data-key="' + key + '"]')) || phone.querySelector('[data-key="title"]');
+        el.focus({ preventScroll: true });
+      }
+    }
+    announce("다 읽었어요");
+  }
+  function storeDraft() {
+    const text = S.draft.trim();
+    S.memoError = false;
+    if (!text) return;
+    S.memos.push([MEMO_TIME, text]);
+    S.records = true;
+    S.draft = "";
+  }
+  function openResult() {
+    const job = S.job || { adding: S.adding, shot: S.shot, blurry: S.blurry };
+    const wrote = S.draft.trim() !== "";
+    storeDraft();
+    S.reading = null; S.job = null; S.adding = job.adding;
+    if (!job.adding) {
+      if (S.saved && !S.stored) S.stored = snapshot();
+      S.unsaved = true;
+      S.blurry = job.blurry; S.sel = null; S.removed = null; S.answers = {}; S.askDays = {}; S.askClash = {};
+      if (job.shot === "left" && (S.part || (S.saved && S.one))) {
+        // 저장한 템플릿(오른쪽 쪽)은 따로 두고 새로 읽은 왼쪽 칸만 확인한다
+        if (!S.part) S.kept = S.cells;
+        S.part = true; S.one = false; S.saveError = false;
+        S.cells = makeCells().filter(c => c.side === "L");
+      } else {
+        S.template = "mine"; S.one = false; S.linesSkipped = false; S.linesDraft = "";
+        if (BASIC.some(x => S.name === "내 " + x[1])) S.name = "내 위클리";
+        S.cells = makeCells({ blurry: job.blurry });
+      }
+    }
+    go(job.adding ? "add-page" : "found");
+    announce(wrote ? "메모를 남겼어요. 다 읽었어요" : "다 읽었어요");
+  }
+  function saveMemo() {
+    if (!S.draft.trim()) { announce("메모를 적어 주세요"); return; }
+    if (S.reading === "done") { openResult(); return; }
+    storeDraft();
+    render("memo");
+    announce("메모를 남겼어요");
+  }
+  function mergeLeft() {
+    S.cells = S.cells.concat(S.kept);
+    S.part = false; S.kept = null; S.one = false; S.saveError = false; S.sel = null;
+    S.stored = null; S.unsaved = false;
+    go("diary");
+    announce("왼쪽 쪽을 더했어요");
+  }
+  const saveErrorNotice = () => S.part && S.saveError ? h("p", { class: "notice unsure" }, "저장하지 못했어요. 저장해 둔 템플릿은 그대로예요. 다시 눌러 주세요.") : null;
+
+  /* 1~2. 시작, 동의 */
+
+  function startScreen() {
+    screen({
+      title: "어떤 칸에 옮겨 쓸까요",
+      body: [
+        h("p", null, "이번에 옮겨 쓸 다이어리 쪽 한 장을 찍으면, 종이와 같은 칸과 줄로 메모를 볼 수 있어요."),
+        S.reading === "running" ? [h("p", { class: "notice" }, "만드는 중이에요. 사진을 읽고 있어요."), h("div", { class: "stackb" }, button("읽는 화면 보기", () => go("reading")))] : null,
+        S.reading === "done" ? h("div", { class: "stackb" }, button("다 읽었어요, 확인하기", openResult, "primary", "done")) : null,
+        makingCard(),
+        draftBox(),
+        photo({ label: "빈 주간 다이어리를 펼쳐 찍은 모습의 그림" })
+      ],
+      foot: [
+        S.reading ? null : button("내 다이어리로", useDiary, "primary"),
+        button("기본 템플릿으로", () => startDefault(false))
+      ]
+    });
+  }
+
+  function consentScreen() {
+    const row = (term, desc) => [h("dt", null, term), h("dd", null, desc)];
+    screen({
+      title: "사진을 보내도 될까요",
+      making: true,
+      back: () => go(S.adding ? "diary" : home()),
+      body: [
+        h("dl", null,
+          row("보내는 것", "찍거나 고른 다이어리 사진 한 장. 다시 찍거나 쪽을 더하면 그때의 사진도 보내요."),
+          row("보내는 곳", "칸을 읽는 외부 AI 서비스"),
+          row("보내는 이유", "칸의 자리, 날짜, 줄 수를 읽으려고"),
+          row("보내지 않는 것", "이 단계에서는 메모와 일기를 보내지 않아요."),
+          row("서비스 업체 이름", "아직 정하지 않음 (시안)"),
+          row("사진 보관 기간", "아직 정하지 않음 (시안)"),
+          row("AI 학습에 쓰는지", "아직 정하지 않음 (시안)"),
+          row("동의를 거두는 방법", "아직 정하지 않음 (시안)")),
+        h("p", { class: "notice" }, "아무것도 쓰지 않은 쪽을 찍어 주세요. 사진에 보이는 글씨도 함께 보내져요.")
+      ],
+      foot: [
+        button("동의하고 사진 찍기", () => { S.consented = true; openCamera("consent"); }, "primary"),
+        S.adding || S.saved
+          ? button("동의하지 않고 돌아가기", () => { S.adding = false; S.declinedNote = true; go("diary"); })
+          : button("동의하지 않고 기본 템플릿으로", () => startDefault(true))
+      ]
+    });
+  }
+
+  /* 3. 찍기 */
+
+  function cameraScreen() {
+    const left = S.shot === "left";
+    screen({
+      title: S.adding ? "월간 빈 쪽 찍기" : left ? "왼쪽 쪽 찍기" : "이번 주 쪽 찍기",
+      making: true,
+      back: () => go(S.camFrom === "consent" ? (S.adding ? "diary" : home()) : S.camFrom),
+      body: [
+        h("p", null, left ? "왼쪽 쪽 전체를 안내선 안에 맞춰 주세요." : S.adding ? "월간의 빈 쪽을 펼쳐 한 장 찍어 주세요." : "아무것도 쓰지 않은 이번 주 쪽을 펼쳐 한 장 찍어 주세요."),
+        S.adding ? monthPage(false, { guide: true, label: "카메라에 비친 월간 쪽과 맞춤 안내선" }) : photo({ guide: true, label: "카메라에 비친 다이어리와 맞춤 안내선" })
+      ],
+      foot: button("사진 찍기", () => {
+        S.shots += 1;
+        if (S.shots === 1 && !left && !S.adding) { S.blurry = true; go("blur"); return; }
+        go("picked");
+      }, "primary")
+    });
+    protoSay("처음 찍으면 흐림 알림이, 다시 찍으면 보내기 전 확인이 나와요.");
+  }
+
+  function deniedScreen() {
+    screen({
+      title: "카메라 권한이 꺼져 있어요",
+      making: true,
+      back: () => go(home()),
+      body: h("p", null, "설정에서 카메라를 켜거나, 이미 찍어 둔 사진을 골라 주세요."),
+      foot: [
+        button("설정 열기", () => { protoSay("실제 앱에서는 휴대폰 설정이 열려요."); announce("시안에서는 설정이 열리지 않아요"); }, "primary"),
+        button("사진 고르기", () => { S.picked = true; go("picked"); }),
+        S.saved ? button("내 다이어리로", () => { S.adding = false; go("diary"); }) : button("기본 템플릿으로", () => startDefault(false))
+      ]
+    });
+  }
+
+  function pickedScreen() {
+    screen({
+      title: S.adding ? "이 월간 쪽 사진을 보낼까요" : "이 사진을 보낼까요",
+      making: true,
+      back: () => go(S.picked ? "denied" : "camera"),
+      body: [
+        S.adding ? monthPage(false, { label: S.picked ? "갤러리에서 고른 월간 빈 쪽 사진" : "방금 찍은 월간 빈 쪽 사진" })
+          : photo({ label: S.picked ? "갤러리에서 고른 빈 다이어리 사진" : "방금 찍은 빈 다이어리 사진" }),
+        h("p", null, "아직 보내지 않았어요. 보내면 이 사진이 외부 AI 서비스로 가요.")
+      ],
+      foot: [
+        button("보내기", () => startReading(), "primary"),
+        S.picked ? button("다른 사진 고르기", () => go("denied")) : button("다시 찍기", () => go("camera"))
+      ]
+    });
+    protoSay("흐리거나 글씨가 있는 사진의 알림은 상태 목록에서 볼 수 있어요.");
+  }
+
+  function blurScreen() {
+    screen({
+      title: "요일 글자가 흐려요",
+      making: true,
+      back: () => { if (S.picked) go("denied"); else openCamera(S.origin); },
+      body: [
+        photo({ blurry: true, mark: true, label: "오른쪽 쪽 위의 요일과 날짜 글자가 흐리게 찍힌 사진" }),
+        h("p", null, "오른쪽 쪽 위의 요일과 날짜가 흐려요. 아직 보내지 않았어요."),
+        h("p", { class: "small" }, "이대로 보내면 그 칸의 요일은 직접 골라야 할 수 있어요.")
+      ],
+      foot: [
+        S.picked ? button("다른 사진 고르기", () => go("denied"), "primary") : button("다시 찍기", () => openCamera("blur"), "primary"),
+        button("이대로 보내기", () => startReading(true))
+      ]
+    });
+  }
+
+  function writtenScreen() {
+    screen({
+      title: "글씨가 적힌 쪽 같아요",
+      making: true,
+      back: () => { if (S.picked) go("denied"); else openCamera(S.origin); },
+      body: [
+        photo({ written: true, label: "날짜 칸에 손글씨가 적힌 다이어리 사진" }),
+        h("p", null, "아직 보내지 않았어요. 보내면 적힌 글씨도 외부 AI 서비스로 가요.")
+      ],
+      foot: [
+        S.picked ? button("다른 사진 고르기", () => go("denied"), "primary") : button("빈 쪽으로 다시 찍기", () => openCamera("written"), "primary"),
+        button("그래도 보내기", () => startReading())
+      ]
+    });
+  }
+
+  function offlineScreen() {
+    screen({
+      title: "인터넷 연결이 필요해요",
+      making: true,
+      back: () => openCamera(S.origin),
+      body: h("p", null, "사진을 아직 보내지 않았어요. 메모는 그대로예요."),
+      foot: [
+        button("다시 보내기", () => startReading(), "primary"),
+        S.saved ? button("내 다이어리로", () => { S.adding = false; go("diary"); }) : button("기본 템플릿으로", () => startDefault(false))
+      ]
+    });
+  }
+
+  /* 4. 기다리기 */
+
+  function readingScreen() {
+    const done = S.reading === "done";
+    const input = h("input", { type: "text", id: "memo", autocomplete: "off", "data-key": "memo" });
+    input.value = S.draft;
+    input.addEventListener("input", () => { S.draft = input.value; });
+    input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) saveMemo(); });
+    const doneButton = button("다 읽었어요, 확인하기", openResult, "primary", "done");
+    doneButton.hidden = !done;
+    const cancel = button("읽기 그만두기", () => { openCamera(S.adding ? "diary" : S.origin === "found" && !S.unsaved ? home() : S.origin, S.shot); announce("읽기를 그만뒀어요"); }, "", "cancel");
+    cancel.hidden = done;
+    screen({
+      title: "사진을 읽는 중",
+      making: true,
+      body: [
+        h("div", { class: "bar" + (done ? " done" : ""), "aria-hidden": "true" }, h("i")),
+        h("p", { id: "read-status" }, done ? "다 읽었어요. 메모를 마저 쓰고 확인해 주세요." : "화면을 떠나도 돼요. 다 읽으면 이 화면과 " + (S.saved ? "내 다이어리" : "시작 화면") + "에서 알 수 있어요."),
+        h("div", { class: "field stack" }, h("label", { for: "memo" }, "기다리는 동안 오늘 메모 한 줄"), input),
+        S.memoError ? h("p", { class: "notice unsure" }, "메모를 저장하지 못했어요. 입력한 내용은 그대로 있어요.") : null,
+        h("div", { class: "stackb" }, button("메모 남기기", saveMemo, "", "save-memo")),
+        h("div", { id: "saved-memos" }, S.memos.map(m => h("p", { class: "notice" }, m[0] + ": " + m[1]))),
+        h("p", { class: "small" }, "이 메모는 사진과 함께 보내지 않아요."),
+        done ? null : h("p", { class: "small" }, "그만둬도 이미 보낸 사진은 되돌릴 수 없어요.")
+      ],
+      foot: [
+        doneButton,
+        cancel,
+        button("나가서 기다리기", () => { go(home()); }, "text")
+      ]
+    });
+    if (S.reading === "running") protoSay("몇 초 뒤에 다 읽은 것으로 넘어가요.");
+  }
+
+  /* 5. 확인 */
+
+  function cellList(list, pick, extra, selected) {
+    return h("ul", { class: "cells", "aria-label": "칸 목록" }, list.map(c =>
+      h("li", null, h("button", {
+        type: "button", class: unsure(c) ? "unsure" : null, "data-key": "cell-" + c.id,
+        "aria-pressed": String(selected === c.id), on: { click: () => pick(c.id) }
+      }, (S.cells.indexOf(c) + 1) + ". " + nameOf(c), extra(c)))));
+  }
+
+  const dayCells = () => S.cells.filter(c => c.use === "day").sort((a, b) => (a.day || 99) - (b.day || 99));
+
+  function sentence() {
+    const days = dayCells();
+    if (!days.length) return "날짜 칸을 찾지 못했어요.";
+    const known = days.filter(c => c.day);
+    let head;
+    if (known.length === 7 && days.length === 7) head = "월요일부터 일요일까지 일곱 칸";
+    else if (known.length === days.length) head = known.map(c => WEEK[c.day]).join(", ") + " " + (NUM[days.length] || days.length) + " 칸";
+    else head = "날짜 칸 " + days.length + "개 중 요일을 읽은 칸 " + known.length + "개";
+    const n = days[0].lines;
+    if (days.every(c => c.lines === n) && n) return head + ", 하루에 " + n + "줄이에요.";
+    if (days.every(c => !c.lines)) return head + "이에요. 줄 수는 못 셌어요.";
+    return head + "이에요. 줄 수는 칸마다 달라요.";
+  }
+
+  function openEdit(id, from) {
+    S.sel = id; S.editFrom = from; S.removed = null; S.addOpen = false;
+    go("edit");
+  }
+
+  function foundScreen() {
+    const pick = id => openEdit(id, "found");
+    const doubts = S.cells.filter(unsure);
+    const noDay = dayCells().some(c => !c.day);
+    const noLines = dayCells().length > 0 && dayCells().every(c => !c.lines);
+    const others = [];
+    if (S.cells.some(c => c.use === "cal")) others.push("작은 달력이 있는 칸은 달력으로 짐작했어요.");
+    if (unnamed().length) others.push("이름이 없는 칸 " + unnamed().length + "개는 다음에 물어요.");
+    const lineValue = h("input", { type: "number", id: "lines", min: "1", max: "60", inputmode: "numeric", "data-key": "lines" });
+    lineValue.value = S.linesDraft;
+    lineValue.addEventListener("input", () => { S.linesDraft = lineValue.value; });
+    screen({
+      title: "읽은 칸을 확인해 주세요",
+      making: true,
+      leave: S.unsaved,
+      back: () => openCamera("found", S.part ? "left" : "week"), backLabel: "다시 찍기",
+      body: [
+        saveErrorNotice(),
+        S.part ? h("p", null, "왼쪽 쪽에서 읽은 칸만 보여요. 저장해 둔 칸은 바뀌지 않아요.") : null,
+        h("p", { class: "lead" }, sentence()),
+        dayCells().length ? h("p", null, "날짜가 있는 칸은 하루 일기 칸으로 둘게요.") : null,
+        photo({ cells: S.cells, pick, one: S.one, blurry: S.blurry, label: "사진 위에 읽은 칸을 표시한 그림. 같은 동작은 '고칠 칸 고르기' 단추에 있어요." }),
+        others.length ? h("p", null, others.join(" ")) : null,
+        h("p", { class: "small" }, "AI가 사진에서 읽어 종이와 다를 수 있어요."),
+        doubts.length ? h("div", null,
+          h("p", { class: "notice unsure" }, "확실하지 않은 칸 " + doubts.length + "개를 점선과 물음표로 표시했어요." + (noDay ? " 요일을 모르는 칸은 채우지 않아요." : "")),
+          cellList(doubts, pick, c => h("span", null, c.why))) : null,
+        noLines && !S.linesSkipped ? h("section", { class: "detail" },
+          h("div", { class: "field stack" }, h("label", { for: "lines" }, "하루 칸은 몇 줄인가요?"), lineValue),
+          h("div", { class: "pair" },
+            button("이 줄 수로 하기", () => {
+              const n = inRange(lineValue.value, 60);
+              if (!n) { rangeError(lineValue, 60); return; }
+              dayCells().forEach(c => { c.lines = n; });
+              S.linesDraft = "";
+              render("title");
+              announce(sentence());
+            }),
+            button("줄 수 건너뛰기", () => { S.linesSkipped = true; render("pick-open"); }))) : null,
+        noLines && S.linesSkipped ? h("p", { class: "notice" }, "줄 수는 비워 둬요. '고칠 칸 고르기'에서 나중에 넣을 수 있어요.") : null,
+        button("고칠 칸 고르기", () => openEdit(S.cells.length ? S.cells[0].id : null, "found"), "text", "pick-open"),
+        h("p", { class: "small" }, "빠진 칸도 여기서 더해요.")
+      ],
+      foot: button("맞아요", () => {
+        if (noLines && !S.linesSkipped && lineValue.value !== "") {
+          const n = inRange(lineValue.value, 60);
+          if (!n) { rangeError(lineValue, 60); return; }
+          dayCells().forEach(c => { c.lines = n; });
+          S.linesDraft = "";
+        }
+        S.cells.forEach(c => { c.ok = true; });
+        if (unnamed().length) go("ask");
+        else if (S.part) mergeLeft();
+        else go("preview");
+      }, "primary")
+    });
+  }
+
+  function oneSideScreen() {
+    screen({
+      title: "한쪽만 찍혔어요",
+      making: true,
+      back: () => openCamera(S.origin), backLabel: "다시 찍기",
+      body: [
+        photo({ cut: true, label: "오른쪽 쪽만 다 보이고 왼쪽 쪽은 잘린 사진" }),
+        h("p", null, "안 보이는 칸은 짐작해서 만들지 않아요.")
+      ],
+      foot: [
+        button("보이는 쪽만으로 먼저 쓰기", () => {
+          if (S.saved && !S.stored) S.stored = snapshot();
+          S.unsaved = true;
+          S.template = "mine"; S.one = true; S.blurry = false; S.sel = null; S.answers = {}; S.cells = makeCells({ one: true });
+          go("found");
+        }, "primary"),
+        button("한 장 더 찍기", () => openCamera("one-side", "left"))
+      ]
+    });
+  }
+
+  /* 6. 묻기 */
+
+  function splitCell(c, stacked) {
+    const half = stacked ? Math.round(c.h / 2) : Math.round(c.w / 2);
+    const twin = Object.assign({}, c, { id: c.id + "-" + (++serial), group: "plan", ok: true, day: null, lines: null, place: "나눈 칸" });
+    if (twin.use === "day" || twin.use === "cal") twin.use = "unknown";
+    if (stacked) { twin.y = c.y + half; twin.h = c.h - half; c.h = half; }
+    else { twin.x = c.x + half; twin.w = c.w - half; c.w = half; }
+    c.ok = true;
+    S.cells.splice(S.cells.indexOf(c) + 1, 0, twin);
+    return twin;
+  }
+
+  function mergeUnnamed() {
+    const [a, b] = unnamed();
+    const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+    a.w = Math.max(a.x + a.w, b.x + b.w) - x;
+    a.h = Math.max(a.y + a.h, b.y + b.h) - y;
+    a.x = x; a.y = y; a.place = "이름 없는 칸"; a.ok = true; a.use = "unknown"; a.day = null;
+    S.cells.splice(S.cells.indexOf(b), 1);
+    delete S.answers[a.id];
+    delete S.askDays[a.id];
+  }
+
+  function applyAnswers(allLater) {
+    unnamed().forEach(c => {
+      const v = allLater ? "later" : S.answers[c.id];
+      if (allLater) S.answers[c.id] = "later";
+      c.use = v === "later" || !v ? "unknown" : v;
+      c.day = v === "day" ? S.askDays[c.id] || null : null;
+      c.computed = !!c.day;
+    });
+  }
+
+  function askScreen() {
+    const later = S.askFrom === "diary";
+    const list = unnamed();
+    const answered = () => list.every(c => S.answers[c.id] && (S.answers[c.id] !== "day" || S.askDays[c.id]));
+    const toDiary = () => { S.askFrom = "found"; go("diary"); };
+    const finish = () => { S.sel = null; if (S.part) mergeLeft(); else if (later) toDiary(); else go("preview"); };
+    const next = button(later || S.part ? "이대로 정하기" : "미리 보기", () => { applyAnswers(false); finish(); }, "primary", "next", !answered());
+    const taken = (c, v) => S.cells.concat(S.part ? S.kept : []).some(x => x !== c && x.group !== "plan" && x.day === v)
+      || list.some(x => x !== c && S.answers[x.id] === "day" && S.askDays[x.id] === v);
+    const dayPick = c => {
+      const sel = h("select", { id: "askday-" + c.id, "data-key": "askday-" + c.id, on: { change: e => {
+        const v = e.target.value ? Number(e.target.value) : null;
+        const used = v && taken(c, v);
+        S.askClash[c.id] = used ? WEEK[v] : null;
+        S.askDays[c.id] = used ? null : v;
+        render("askday-" + c.id);
+        if (used) announce(WEEK[v] + "은 이미 다른 칸이 써서 적용하지 않았어요");
+      } } }, h("option", { value: "" }, "요일 고르기"), Object.keys(WEEK).map(k => h("option", { value: k }, WEEK[k])));
+      sel.value = S.askDays[c.id] || "";
+      return [
+        h("div", { class: "field" }, h("label", { for: "askday-" + c.id }, "요일"), sel),
+        S.askClash[c.id] ? h("p", { class: "notice unsure" }, S.askClash[c.id] + "은 이미 다른 칸이 써서 적용하지 않았어요. 다른 요일이나 다른 쓰임을 골라 주세요.") : null
+      ];
+    };
+    screen({
+      title: "이름 없는 칸은 어떻게 쓰세요?",
+      making: !later,
+      leave: !later && S.unsaved,
+      back: () => { if (later) toDiary(); else go("found"); }, backLabel: later ? "내 다이어리" : "이전",
+      body: [
+        saveErrorNotice(),
+        photo({ cells: list, one: S.one, blurry: S.blurry, label: "이름이 없는 칸을 사진 위에 번호로 표시한 그림" }),
+        h("p", { class: "small" }, "앱은 하루 일기 칸만 채워요. 하루 일기 칸은 쓰임과 요일이 모두 있어야 채워져요."),
+        list.map(c => h("fieldset", null,
+          h("legend", null, (S.cells.indexOf(c) + 1) + "번 칸, " + c.place),
+          ASK.map(([v, label]) => {
+            const input = h("input", { type: "radio", name: "ask-" + c.id, value: v, "data-key": "ask-" + c.id + "-" + v,
+              on: { change: () => { S.answers[c.id] = v; render("ask-" + c.id + "-" + v); } } });
+            input.checked = S.answers[c.id] === v;
+            return h("label", { class: "choice" }, input, label);
+          }),
+          S.answers[c.id] === "day" ? dayPick(c) : null)),
+        hasDay() || list.some(c => S.answers[c.id] === "day" && S.askDays[c.id]) ? null : h("p", { class: "notice unsure" }, NEED_DAY),
+        h("div", { class: "stackb" },
+          list.length === 2 && list[0].side === list[1].side ? button("두 칸이 아니라 한 칸이에요", () => { mergeUnnamed(); render("fix-shape"); announce("한 칸으로 합쳤어요"); }, "", "fix-shape")
+            : list.length === 1 ? button("한 칸이 아니라 두 칸이에요", () => {
+              delete S.answers[list[0].id];
+              list[0].place = "이름 없는 위쪽 칸";
+              splitCell(list[0], true).place = "이름 없는 아래쪽 칸";
+              render("fix-shape");
+              announce("두 칸으로 나눴어요");
+            }, "", "fix-shape") : null)
+      ],
+      foot: [
+        next,
+        later ? null : button("모두 나중에 정하기", () => { applyAnswers(true); finish(); }, "text")
+      ]
+    });
+  }
+
+  /* 칸 고치기 */
+
+  const EDGES = [["top", "위"], ["bottom", "아래"], ["left", "왼쪽"], ["right", "오른쪽"]];
+
+  function resize(c, grow) {
+    const d = grow ? 16 : -16;
+    const n = { x: c.x, y: c.y, w: c.w, h: c.h };
+    if (S.edge === "top") { n.y -= d; n.h += d; }
+    if (S.edge === "bottom") n.h += d;
+    if (S.edge === "left") { n.x -= d; n.w += d; }
+    if (S.edge === "right") n.w += d;
+    if (n.x < 0 || n.y < 0 || n.x + n.w > 560 || n.y + n.h > 850 || n.w < 60 || n.h < 60) {
+      announce(grow ? "더 넓힐 수 없어요" : "더 좁힐 수 없어요");
+      return;
+    }
+    Object.assign(c, n, { ok: true });
+    render(grow ? "grow" : "shrink");
+    announce(EDGES.find(e => e[0] === S.edge)[1] + "쪽을 " + (grow ? "넓혔어요" : "좁혔어요"));
+  }
+
+  function sizeControls(c) {
+    return [
+      h("p", { class: "small" }, "둥근 손잡이를 끌거나 아래 단추로 크기를 바꿔요."),
+      h("div", { class: "toggle", role: "group", "aria-label": "움직일 쪽" }, EDGES.map(([v, label]) =>
+        seg(label, S.edge === v, () => { S.edge = v; render("edge-" + v); }, "edge-" + v))),
+      h("div", { class: "pair" },
+        button("넓히기", () => resize(c, true), "", "grow"),
+        button("좁히기", () => resize(c, false), "", "shrink"))
+    ];
+  }
+
+  // 어느 칸에도 들지 않은 자리. 더하기는 이 자리에만 되고, 이미 있는 칸을 덮지 않는다
+  const PAGE = { L: [28, 18, 546, 832], R: [14, 18, 536, 832] };
+  function emptySpots() {
+    const out = [];
+    (S.part ? ["L"] : S.one ? ["R"] : S.template === "default" ? ["L"] : ["L", "R"]).forEach(side => {
+      const [l, t, r, b] = PAGE[side];
+      const cells = S.cells.filter(c => c.side === side);
+      const cuts = (lo, hi, from, size) => [...new Set([lo, hi].concat(...cells.map(c => [c[from], c[from] + c[size]])))].filter(v => v >= lo && v <= hi).sort((a, z) => a - z);
+      const xs = cuts(l, r, "x", "w"), ys = cuts(t, b, "y", "h");
+      const taken = ys.slice(1).map((y2, j) => xs.slice(1).map((x2, i) => {
+        const x = (xs[i] + x2) / 2, y = (ys[j] + y2) / 2;
+        return cells.some(c => x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h);
+      }));
+      taken.forEach((row, j) => row.forEach((full, i) => {
+        if (taken[j][i]) return;
+        let i2 = i, j2 = j;
+        while (i2 + 1 < row.length && !taken[j][i2 + 1]) i2++;
+        while (j2 + 1 < taken.length && taken[j2 + 1].slice(i, i2 + 1).every(v => !v)) j2++;
+        for (let a = j; a <= j2; a++) for (let z = i; z <= i2; z++) taken[a][z] = true;
+        const spot = { side, x: xs[i], y: ys[j], w: xs[i2 + 1] - xs[i], h: ys[j2 + 1] - ys[j] };
+        if (spot.w >= 60 && spot.h >= 60) out.push(spot);
+      }));
+    });
+    return out;
+  }
+  const spotName = p => {
+    const x = p.x + p.w / 2, y = p.y + p.h / 2;
+    return (p.side === "L" ? "왼쪽 쪽 " : "오른쪽 쪽 ") + (y < 285 ? "위 " : y > 565 ? "아래 " : "가운데 ") + (x < 280 ? "왼편" : "오른편");
+  };
+  function addScreen() {
+    const spots = emptySpots();
+    const back = () => { S.addOpen = false; if (!S.sel && !S.removed && S.cells.length) S.sel = S.cells[0].id; render("add-open"); };
+    const add = i => {
+      const cell = Object.assign({ id: "add-" + (++serial), day: null, group: "plan", use: "unknown", sure: true, why: "", ok: true, place: "더한 칸", lines: null }, spots[i]);
+      S.cells.push(cell);
+      S.sel = cell.id; S.addOpen = false; S.removed = null;
+      render("pick");
+      announce("빈 자리에 칸을 더했어요. 더한 칸을 골랐어요.");
+    };
+    screen({
+      title: "빠진 칸 더하기", making: S.editFrom === "found", back,
+      body: [
+        photo({ cells: S.cells, spots, addAt: add, one: S.one, blurry: S.blurry, label: "읽은 칸과 빈 자리를 표시한 그림" }),
+        spots.length ? h("p", null, "어느 칸에도 들지 않은 자리를 점선으로 표시했어요. 칸을 더할 자리를 눌러 주세요.")
+          : h("p", { class: "notice" }, "빈 자리가 없어요. 두 칸이 한 칸으로 묶여 있으면 그 칸을 골라 나눠 주세요."),
+        h("div", { class: "stackb" }, spots.map((p, i) => button(spotName(p) + "에 더하기", () => add(i), "", "spot-" + i)))
+      ],
+      foot: button(spots.length ? "더하지 않고 돌아가기" : "나눌 칸 고르기", back, spots.length ? "" : "primary", "add-back")
+    });
+  }
+
+  function linesField(c, id) {
+    const input = h("input", { type: "number", id, min: "1", max: "60", inputmode: "numeric", "data-key": id });
+    input.value = c.lines || "";
+    return input;
+  }
+
+  function editScreen() {
+    if (S.addOpen) { addScreen(); return; }
+    if (!S.removed && !cellOf(S.sel)) S.sel = S.cells.length ? S.cells[0].id : null;
+    const c = S.removed ? null : cellOf(S.sel);
+    const done = () => {
+      S.removed = null; S.addOpen = false; S.clash = null;
+      if (S.editFrom !== "found") S.sel = null;
+      if (S.editFrom === "copy") S.diff = null;
+      go(S.editFrom);
+    };
+    const pick = id => { S.sel = id; S.removed = null; S.clash = null; render("pick"); };
+    const body = [
+      photo({ cells: S.cells, selected: c && c.id, pick, one: S.one, blurry: S.blurry, handle: c, label: "고치는 칸을 사진 위에 표시한 그림" })
+    ];
+    const adder = () => h("section", null, h("h2", null, "사진에 빠진 칸이 있나요?"),
+      h("div", { class: "stackb" }, button("빠진 칸 더하기", () => { S.addOpen = true; render("title"); }, "", "add-open")));
+    if (S.removed) {
+      body.push(
+        h("p", { class: "notice" }, nameOf(S.removed.cell) + "을 지웠어요. 메모는 그대로예요."),
+        h("div", { class: "stackb" }, button("지운 칸 되돌리기", () => {
+          S.cells.splice(S.removed.index, 0, S.removed.cell);
+          S.sel = S.removed.cell.id;
+          S.removed = null;
+          render("pick");
+          announce("칸을 되돌렸어요");
+        }, "", "undo")),
+        adder());
+    } else if (c) {
+      const picker = h("select", { id: "pick", "data-key": "pick", on: { change: e => pick(e.target.value) } },
+        S.cells.map((x, i) => h("option", { value: x.id }, (i + 1) + ". " + nameOf(x))));
+      picker.value = c.id;
+      const use = h("select", { id: "use", "data-key": "use", on: { change: e => {
+        c.use = e.target.value; c.group = null; c.noDate = false; delete S.answers[c.id]; S.clash = null;
+        if (c.use !== "day") c.day = null;
+        render("use");
+      } } }, Object.keys(USE).map(k => h("option", { value: k }, USE[k])));
+      use.value = c.use;
+      const day = h("select", { id: "day", "data-key": "day", on: { change: e => {
+        const v = e.target.value ? Number(e.target.value) : null;
+        const used = v && S.cells.concat(S.part ? S.kept : []).some(x => x !== c && x.day === v);
+        S.clash = used ? WEEK[v] : null;
+        if (!used) { c.day = v; c.ok = !!c.day; c.computed = !!v; }
+        render("day");
+        if (used) announce(WEEK[v] + "은 이미 다른 칸이 써서 적용하지 않았어요");
+      } } },
+        h("option", { value: "" }, "모름"),
+        Object.keys(WEEK).map(k => h("option", { value: k }, WEEK[k])));
+      day.value = c.day || "";
+      const lines = linesField(c, "cell-lines");
+      lines.addEventListener("change", () => {
+        const n = inRange(lines.value, 60);
+        if (!n) { lines.value = c.lines || ""; rangeError(lines, 60, true); return; }
+        c.lines = n;
+        const old = phone.querySelector("#range-error");
+        if (old) old.remove();
+        announce("줄 수를 " + n + "줄로 바꿨어요");
+      });
+      body.push(
+        h("div", { class: "field" }, h("label", { for: "pick" }, "고칠 칸"), picker),
+        h("h2", null, "줄 수와 쓰임"),
+        h("div", { class: "field" }, h("label", { for: "cell-lines" }, "줄 수"), lines),
+        h("div", { class: "field" }, h("label", { for: "use" }, "쓰임"), use),
+        c.use === "day" ? h("div", { class: "field" }, h("label", { for: "day" }, "요일"), day) : null,
+        c.use === "day" && S.clash ? h("p", { class: "notice unsure" }, S.clash + "은 이미 다른 칸이 써서 적용하지 않았어요.") : null,
+        c.use === "day" ? h("p", { class: "small" }, "하루 일기 칸은 쓰임과 요일이 모두 있어야 채워져요.") : null,
+        h("h2", null, "크기 바꾸기"),
+        sizeControls(c),
+        h("h2", null, "나누기와 지우기"),
+        h("div", { class: "pair" },
+          button("위아래로 나누기", () => { S.sel = splitCell(c, true).id; render("pick"); announce("둘로 나누고 새 칸을 골랐어요"); }, "", "split-v", c.h < 120),
+          button("좌우로 나누기", () => { S.sel = splitCell(c, false).id; render("pick"); announce("둘로 나누고 새 칸을 골랐어요"); }, "", "split-h", c.w < 120)),
+        h("div", { class: "stackb" }, button("이 칸 지우기", () => {
+          S.removed = { cell: c, index: S.cells.indexOf(c) };
+          S.cells.splice(S.removed.index, 1);
+          S.sel = null;
+          render("undo");
+          announce("칸을 지웠어요");
+        })),
+        adder());
+    } else {
+      body.push(h("p", null, "남은 칸이 없어요."), adder());
+    }
+    screen({ title: "칸 고치기", making: S.editFrom === "found", body, foot: button("고치기 끝내기", done, "primary") });
+  }
+
+  /* 메모를 칸에 넣기 */
+
+  function entries(c) {
+    if (c.use !== "day" || !c.day || mondayOpen(c) || S.noDiary) return [];
+    if (S.month) return S.records ? MONTH_DATA[c.day] || [] : [];
+    let list = S.records ? DATA[c.day] || [] : [];
+    if (S.long && c.day === 25) list = list.concat(LONG);
+    if (c.day === 27) list = list.concat(S.memos);
+    return list;
+  }
+
+  function wrap(text, max) {
+    const out = [""];
+    text.split(" ").forEach(word => {
+      let w = word;
+      const last = out[out.length - 1];
+      if (last && (last + " " + w).length <= max) { out[out.length - 1] = last + " " + w; return; }
+      if (last) out.push("");
+      while (w.length > max) { out[out.length - 1] = w.slice(0, max); out.push(""); w = w.slice(max); }
+      out[out.length - 1] = w;
+    });
+    return out;
+  }
+
+  const rows = c => [].concat(...entries(c).map(e => wrap(e[1], chars()).map(t => ({ t, src: e[0] }))));
+  const overflow = c => {
+    const n = rows(c).length;
+    return c.lines && n > c.lines ? c.lines + "줄 중 " + n + "줄, " + (n - c.lines) + "줄 넘쳐요" : "";
+  };
+
+  function dateLabel(c) {
+    if (!c.day) return nameOf(c) + " · 요일 모름";
+    if (mondayOpen(c)) return "월요일 · " + (S.monday === "blank" ? "날짜가 인쇄되지 않은 칸" : "날짜 모름");
+    return (S.month ? MONTH_DATES[c.day - 21] : "12월 " + c.day + "일") + " " + WEEK[c.day];
+  }
+  function emptyText(c) {
+    if (!c.day) return "요일을 몰라 채우지 않아요";
+    if (mondayOpen(c)) return S.monday === "blank" ? "비워 둬요" : "날짜 모름";
+    if (c.day > today()) return "아직 오지 않은 날";
+    if (c.day === today()) return "아직 메모가 없어요";
+    return "기록 없음";
+  }
+
+  const blankText = c => (!S.records || S.noDiary) && c.day && !mondayOpen(c) ? (S.records ? "이 주에 만든 일기가 없어요" : "아직 넣을 기록이 없어요") : emptyText(c);
+
+  function dailyPage(c) {
+    const list = rows(c);
+    const length = Math.max(c.lines || 0, list.length);
+    const page = h("ol", { class: "lines w" + chars(), "aria-label": "줄이 있는 하루 한 쪽" }, Array.from({ length }, (x, i) => {
+      const over = c.lines && i >= c.lines;
+      // 글이 없는 줄은 그림으로만 두고, 개수를 한 번에 읽어 준다
+      return h("li", { class: over ? "over" : null, "aria-hidden": list[i] ? null : "true" },
+        h("span", { class: "no", "aria-hidden": "true" }, i + 1),
+        h("span", null,
+          h("span", { class: "t" }, list[i] ? list[i].t : "\u00a0"),
+          list[i] ? h("span", { class: "src" }, list[i].src + (over ? " · 넘치는 줄" : "")) : null));
+    }));
+    return [page, length > list.length ? h("p", { class: "sr" }, "빈 줄 " + (length - list.length) + "개") : null];
+  }
+  // 프리노트는 칸과 줄 없이 글만 놓는다
+  function freeText(c) {
+    const list = entries(c);
+    return list.length ? h("div", null, list.map(e => h("p", null, e[1], h("span", { class: "small" }, " · " + e[0])))) : h("p", null, blankText(c));
+  }
+
+  function lineList(c) {
+    const list = rows(c);
+    return h("ol", { class: "lines w" + chars() }, list.map((r, i) =>
+      h("li", { class: c.lines && i >= c.lines ? "over" : null },
+        h("span", { class: "no", "aria-hidden": "true" }, i + 1),
+        h("span", null,
+          h("span", { class: "t" }, r.t),
+          h("span", { class: "src" }, r.src + (c.lines && i >= c.lines ? " · 넘치는 줄" : ""))))));
+  }
+
+  /* 7. 미리 보기 */
+
+  function paperPage(side, pick, highlight) {
+    const marks = highlight && cellOf(highlight).side === side;
+    const svg = s("svg", { viewBox: "0 0 560 850", role: "img", "aria-label": (side === "L" ? "왼쪽" : "오른쪽") + " 쪽 모양. " + (!highlight ? "같은 내용은 글로 읽기에서 크게 볼 수 있어요." : marks ? "월요일 칸을 표시한 그림이에요." : "표시한 칸은 없어요.") });
+    S.cells.filter(c => c.side === side).forEach(c => {
+      const g = s("g", { "data-cell": c.id }, svg);
+      if (pick) g.addEventListener("click", () => pick(c.id));
+      const marked = S.sel === c.id || highlight === c.id;
+      s("rect", { x: c.x + 3, y: c.y + 3, width: c.w - 6, height: c.h - 6, fill: marked ? "#dbe6ee" : "#fffef8", stroke: "#6b6c66", "stroke-width": marked ? 7 : 2.5 }, g);
+      const mid = c.x + c.w / 2;
+      const quiet = { fill: "#555a53", "text-anchor": "middle" };
+      if (c.use !== "day") { words(g, mid, c.y + c.h / 2 + 10, USE[c.use], 26, quiet); return; }
+      const num = !c.day ? "요일 모름" : mondayOpen(c) ? "? 월" : (S.month ? MONTH_NUMS[c.day - 21] : c.day) + " " + WEEK[c.day].charAt(0);
+      words(g, c.x + 14, c.y + 36, num, 28);
+      if (highlight) return;
+      const list = rows(c);
+      if (!list.length) {
+        if ((S.records && !S.noDiary) || !c.day) { words(g, mid, c.y + c.h / 2 + 20, emptyText(c), 24, quiet); return; }
+        for (let i = 1; i <= (c.lines || 0); i++) {
+          const y = c.y + 54 + i * (c.h - 66) / c.lines;
+          s("line", { x1: c.x + 12, x2: c.x + c.w - 12, y1: y, y2: y, stroke: "#cfccbd", "stroke-width": 2 }, g);
+        }
+        return;
+      }
+      const slots = c.lines || Math.floor((c.h - 70) / 26);
+      const step = (c.h - 66) / slots;
+      const size = Math.min(step * 0.95, (c.w - 24) / chars());
+      list.slice(0, slots).forEach((r, i) => words(g, c.x + 12, c.y + 54 + (i + 0.85) * step, r.t, size.toFixed(1)));
+      if (c.lines && list.length > slots) words(g, c.x + c.w - 12, c.y + c.h - 8, (list.length - slots) + "줄 넘침", 22, { fill: "#854700", "text-anchor": "end", "font-weight": "700" });
+    });
+    return svg;
+  }
+
+  const sidesOf = () => S.template === "default" ? ["L"] : S.one ? ["R"] : ["L", "R"];
+  const spread = (pick, highlight) => {
+    const sides = sidesOf();
+    return h("div", { class: "spread" + (sides.length === 1 ? " single" : "") }, sides.map(side => paperPage(side, pick, highlight)));
+  };
+
+  // 종이 모양 안에서 앱이 하는 말을 그림 밖에도 글로 보인다
+  function paperNotes(onlyUnknown) {
+    const groups = {};
+    S.cells.forEach((c, i) => {
+      let text = null;
+      if (c.use === "unknown") text = c.noDate ? "날짜 없음" : USE.unknown;
+      else if (!onlyUnknown && S.records && !S.noDiary && c.use === "day" && !rows(c).length) text = emptyText(c);
+      if (text) (groups[text] = groups[text] || []).push((i + 1) + "번 " + nameOf(c));
+    });
+    const keys = Object.keys(groups);
+    return keys.length ? h("ul", { class: "plain" }, keys.map(k => h("li", { class: "small" }, k + ": " + groups[k].join(", ")))) : null;
+  }
+
+  function cellDetail(c) {
+    const list = c.use === "day" ? rows(c) : [];
+    return h("section", { class: "detail", "aria-labelledby": "detail-title" },
+      h("h2", { id: "detail-title", tabindex: "-1", "data-key": "detail" }, c.use === "day" ? dateLabel(c) : nameOf(c)),
+      h("p", { class: "small" }, "쓰임: " + USE[c.use] + (c.use === "day" && c.lines ? " · " + c.lines + "줄" : "") + (computed(c) ? " · 계산한 날짜" : "")),
+      list.length ? lineList(c) : h("p", null, c.use === "day" ? blankText(c) : "앱은 이 칸에 글을 채우지 않아요."),
+      h("div", { class: "pair" },
+        S.template === "mine" ? button("이 칸 고치기", () => openEdit(c.id, "preview")) : null,
+        button("닫기", () => { S.sel = null; render(S.listOpen ? "cell-" + c.id : "view-" + S.view); })));
+  }
+
+  function previewScreen() {
+    const pick = id => { S.sel = id; render("detail"); };
+    const c = S.sel ? cellOf(S.sel) : null;
+    const days = dayCells();
+    const over = days.filter(overflow);
+    const counts = days.every(x => x.lines === (days[0] && days[0].lines)) && days[0] && days[0].lines ? "하루 칸은 " + days[0].lines + "줄, " : days.some(x => x.lines) ? "줄 수는 칸마다 달라요. " : "줄 수는 몰라요. ";
+    const body = [
+      S.declined ? h("p", { class: "notice" }, "사진은 보내지 않았어요.") : null,
+      S.template === "default" ? h("p", { class: "small" }, "내 다이어리 템플릿은 나중에 '내 다이어리'에서 찍어 만들 수 있어요." + (S.reading === "running" ? " 보낸 사진은 계속 읽어요." : S.reading === "done" ? " 보낸 사진을 다 읽었어요. 템플릿을 저장한 뒤 '내 다이어리'에서 확인해요." : "")) : null,
+      S.template === "default" ? [basicToggle(), isFree() ? h("p", { class: "small" }, "칸과 줄 없이 글만 놓아요.") : h("p", { class: "small" }, "칸 모양과 줄 수는 앱이 정한 것이라 실제 다이어리와 다를 수 있어요.")] : null,
+      draftBox(),
+      h("p", null, S.template === "default" ? "기본 템플릿이에요. 내 다이어리를 찍어 만든 것이 아니에요." : (S.month ? "12월 28일 – 1월 3일" : "12월 21일 – 27일") + (S.one ? " · 오른쪽 쪽만 담았어요." : "")),
+      !S.records ? h("p", { class: "notice" }, "아직 넣을 기록이 없어요." + (isFree() ? "" : " " + counts + "한 줄 " + chars() + "자까지 써요."))
+        : S.noDiary ? h("p", { class: "notice" }, "이 주에 만든 일기가 없어요. 메모는 그대로 있어요.") : null,
+      S.template === "mine" && !hasDay() ? h("p", { class: "notice unsure" }, NEED_DAY +" 하루 일기 칸은 쓰임과 요일이 모두 있어야 채워져요.") : null,
+      S.template === "default" || S.month || days.some(computed) ? h("p", { class: "small" }, S.template === "default" || S.month ? "날짜는 계산한 날짜예요." : "요일을 직접 고른 칸은 계산한 날짜예요.") : null,
+      isFree() ? null : h("div", { class: "toggle", role: "group", "aria-label": "보는 방식" },
+        seg("종이 모양", S.view === "paper", () => { S.view = "paper"; render("view-paper"); }, "view-paper"),
+        seg("글로 읽기", S.view === "read", () => { S.view = "read"; render("view-read"); }, "view-read"))
+    ];
+    if (S.view === "paper" && isDaily() && days.length) {
+      S.pday = Math.max(0, Math.min(S.pday, days.length - 1));
+      const d = days[S.pday];
+      // 끝 날에서는 누른 단추가 꺼지므로 초점을 반대쪽 단추에 둔다
+      const turn = (n, key) => {
+        S.pday += n;
+        render(S.pday === 0 ? "pnext" : S.pday === days.length - 1 ? "pprev" : key);
+        const now = days[S.pday];
+        announce(dateLabel(now) + (rows(now).length ? "" : ". " + blankText(now)));
+      };
+      body.push(h("section", { class: "detail" }, h("h2", null, dateLabel(d)),
+          rows(d).length ? null : h("p", { class: "lead" }, blankText(d)), dailyPage(d)),
+        h("div", { class: "pair" },
+          button("이전 날", () => turn(-1, "pprev"), "", "pprev", S.pday === 0),
+          button("다음 날", () => turn(1, "pnext"), "", "pnext", S.pday === days.length - 1)));
+    } else if (isFree()) {
+      days.forEach(d => { body.push(h("h2", null, dateLabel(d)), freeText(d)); });
+    } else if (S.view === "paper") {
+      body.push(spread(pick), paperNotes());
+      if (c) body.push(cellDetail(c));
+      else body.push(h("p", { class: "small" }, "칸을 누르면 메모 시각과 함께 크게 보여요."));
+      body.push(h("details", { open: S.listOpen, on: { toggle: e => { S.listOpen = e.target.open; } } }, h("summary", null, "칸 목록으로 열기"),
+        cellList(S.cells, pick, x => h("span", null, USE[x.use]), S.sel)));
+    } else {
+      days.forEach(d => {
+        body.push(h("h2", null, dateLabel(d)), rows(d).length ? lineList(d) : h("p", null, blankText(d)));
+      });
+    }
+    if (!isFree()) body.push(
+      h("h2", { id: "size-title" }, "한 줄에 몇 글자쯤 쓰나요?"),
+      h("div", { class: "toggle three", role: "group", "aria-labelledby": "size-title" }, SIZES.map(([v, label, n]) =>
+        seg(label + " " + n + "자", S.size === v, () => {
+          S.size = v;
+          render("size-" + v);
+          const list = dayCells().filter(overflow);
+          announce(list.length ? list.map(x => dateLabel(x) + ", " + overflow(x)).join(". ") : label + " " + n + "자로 바꿨어요");
+        }, "size-" + v))),
+      S.size ? null : h("p", { class: "small" }, "고르지 않으면 보통 12자로 봐요."),
+      over.map(x => h("p", { class: "notice unsure" }, dateLabel(x) + ": " + overflow(x) + ". 앱은 메모를 줄이지 않아요.")),
+      days.length && days.some(x => !x.lines) ? h("p", { class: "notice" }, "줄 수를 모르는 칸은 넘치는지 알 수 없어요.") : null
+    );
+    screen({
+      title: "미리 보기",
+      making: true,
+      leave: S.unsaved,
+      back: () => {
+        S.sel = null;
+        if (S.template === "default") go(home());
+        else go(unnamed().length ? "ask" : "found");
+      },
+      body,
+      foot: button("템플릿 저장하기", () => {
+        if (S.unsaved) { S.paused = null; S.pausedId = null; }
+        // 기본 템플릿을 저장해도 보관한 것은 그대로다
+        if (S.unsaved && S.template === "mine") S.making = null;
+        S.saved = true; S.stored = null; S.unsaved = false;
+        go("saved");
+      }, "primary")
+    });
+  }
+
+  /* 8. 저장 */
+
+  // 멈춘 날이 있으면 거기서, 아니면 넣을 글이 있는 첫 날에서 연다
+  function startCopy() {
+    S.sel = null; S.diff = null;
+    if (S.month && !S.monday) { S.day = 0; go("month"); return; }
+    const days = copyDays();
+    const paused = days.findIndex(c => c.day === S.pausedDay);
+    S.resumed = !!S.paused && paused >= 0;
+    // 칸이 있는 날 가운데 글이 있는 첫 날, 없으면 오늘, 지난 주면 첫 날
+    const first = days.findIndex(c => !c.none && rows(c).length);
+    const now = days.findIndex(c => !c.none && c.day === today());
+    const any = days.findIndex(c => !c.none);
+    S.day = S.resumed ? paused : Math.max(0, first >= 0 ? first : now >= 0 ? now : any);
+    S.pauseDropped = false;
+    S.startAt = S.resumed ? 0 : S.day;
+    go("copy");
+  }
+
+  function savedScreen() {
+    const noDays = S.template === "mine" && !hasDay();
+    const next = noDays ? button("칸 고치기", () => openEdit(S.cells.length ? S.cells[0].id : null, "saved"), "primary", "next")
+      : button("이번 주 옮겨 쓰기", startCopy, "primary", "next", !S.name.trim());
+    const input = h("input", { type: "text", id: "name", maxlength: "20", autocomplete: "off" });
+    input.value = S.name;
+    const view = button("내 다이어리 보기", () => go("diary"), "", "view-diary", !S.name.trim());
+    const emptyName = h("p", { class: "small" }, "이름을 적으면 옮겨 쓸 수 있어요.");
+    emptyName.hidden = !!S.name.trim();
+    input.addEventListener("input", () => {
+      S.name = input.value;
+      const empty = !S.name.trim();
+      next.disabled = !noDays && empty; view.disabled = empty; emptyName.hidden = !empty;
+    });
+    screen({
+      title: "템플릿을 저장했어요",
+      back: () => go("preview"), backLabel: "미리 보기",
+      body: [
+        noDays ? h("p", { class: "notice unsure" }, NEED_DAY) : null,
+        h("div", { class: "field stack" }, h("label", { for: "name" }, "템플릿 이름"), input),
+        emptyName,
+        h("p", { class: "small" }, "나중에 정한 것과 다른 쪽은 '내 다이어리'에서 이어서 할 수 있어요.")
+      ],
+      foot: [
+        next,
+        view
+      ]
+    });
+  }
+
+  /* 내 다이어리: 준비된 쪽, 나중으로 미룬 것, 다른 쪽 더하기 */
+
+  function todos() {
+    if (S.template !== "mine") return [];
+    const list = [];
+    const open = unnamed().filter(c => c.use === "unknown");
+    if (open.length) list.push(["이름 없는 칸 " + open.length + "개", "쓰임을 정하지 않아 비워 둬요.", "쓰임 정하기", () => {
+      open.forEach(c => { delete S.answers[c.id]; });
+      S.askFrom = "diary"; go("ask");
+    }]);
+    if (dayCells().some(c => !c.lines)) list.push(["하루 칸의 줄 수", "몰라서 글이 넘치는지 알 수 없어요.", "줄 수 넣기", () => go("lines")]);
+    const noDay = dayCells().find(c => !c.day);
+    if (noDay) list.push(["요일을 모르는 칸 " + dayCells().filter(c => !c.day).length + "개", "요일을 정할 때까지 채우지 않아요.", "요일 정하기", () => openEdit(noDay.id, "diary")]);
+    if (S.one && !S.reading) list.push(["왼쪽 쪽", "아직 찍지 않았어요.", "왼쪽 쪽 찍기", useLeft]);
+    if (S.month && S.monday === "later") list.push(["12월 28일 월요일 칸", "날짜가 인쇄되어 있는지 몰라 채우지 않아요.", "종이 보고 정하기", () => go("month")]);
+    return list;
+  }
+
+  function addPage() {
+    S.adding = true; S.pageFrom = "add"; S.origin = "diary"; S.monthDraft = null;
+    if (S.consented) openCamera("diary"); else go("consent");
+  }
+
+  function diaryScreen() {
+    const list = todos();
+    const leftOver = S.template === "mine" && S.one;
+    if (S.paused && !copyDays().some(c => c.day === S.pausedDay)) {
+      S.paused = null; S.pausedId = null; S.pauseDropped = true;
+    }
+    const item = (name, note, label, click, key, primary) => h("li", { class: "detail" },
+      h("h3", null, name), h("p", { class: "small" }, note), button(label, click, primary ? "primary" : "", key));
+    const more = S.job ? S.job.adding : S.adding;
+    const reading = !S.reading ? null : h("section", { class: "detail" },
+      S.reading === "running" ? [
+        h("p", null, "템플릿 만드는 중: " + (more ? "더할 쪽 사진을 읽고 있어요" : "보낸 쪽 사진을 읽고 있어요")),
+        button("읽는 화면 보기", () => go("reading"), "", "view-reading")
+      ] : S.reading === "done" ? [
+        h("p", null, more ? "더할 쪽 사진을 다 읽었어요" : "사진을 다 읽었어요. 읽은 칸이 맞는지 확인해 주세요."),
+        button("다 읽었어요, 확인하기", openResult, "primary", "done")
+      ] : [
+        h("p", null, "더할 쪽 사진을 읽지 못했어요. 메모는 그대로 있어요."),
+        h("div", { class: "pair" },
+          button("다시 보내기", () => startReading(), "", "resend"),
+          button("지우기", () => { stopReading(); S.adding = false; render("title"); announce("더할 쪽을 지웠어요"); }, "", "discard"))
+      ]);
+    screen({
+      title: "내 다이어리",
+      body: [
+        S.declinedNote ? h("p", { class: "notice" }, "사진을 보내지 않았어요.") : null,
+        reading,
+        makingCard(),
+        draftBox(),
+        S.template === "mine" && !hasDay() ? h("p", { class: "notice unsure" }, NEED_DAY) : null,
+        S.pauseDropped ? h("p", { class: "notice" }, "칸이 바뀌어 '여기에서 멈춤' 표시를 지웠어요.") : null,
+        h("h2", null, "옮겨 쓸 수 있는 쪽"),
+        h("ul", { class: "plain" },
+          item(S.name, (S.month ? "12월 28일 – 1월 3일" : "12월 21일 – 27일") + (S.template === "default" ? " · 기본 템플릿, " + basicName() : "") + (S.paused ? " · 여기에서 멈춤: " + S.paused : ""), "이번 주 옮겨 쓰기", startCopy, "week", true),
+          S.pages.filter(p => p === "월간").map(p => item(p, S.cal.m + "월" + (S.mpaused ? " · 여기에서 멈춤: " + S.mpaused : ""), S.cal.m + "월 옮겨 쓰기", () => { S.mday = null; go("month-copy"); }, "month"))),
+        S.template === "default" && !S.reading ? h("div", { class: "stackb" }, button("내 다이어리 찍어 만들기", useDiary, "", "make-mine")) : null,
+        h("div", { class: "stackb" },
+          S.template === "default" ? button("템플릿 바꾸기", () => go("switch"), "", "switch-basic") : null,
+          isFree() ? null : button("글씨 크기", () => go("font"), "", "font")),
+        noDateNotice(),
+        list.length ? [
+          h("h2", null, "나중에 정하기로 한 것"),
+          S.template !== "mine" || hasDay() ? h("p", { class: "small" }, "정하지 않아도 옮겨 쓸 수 있어요.") : null,
+          h("ul", { class: "plain" }, list.map((t, i) => item(t[0], t[1], t[2], t[3], "todo-" + i)))
+        ] : null,
+        S.reading ? null : [
+          h("h2", null, "월간 쪽도 옮겨 쓰나요?"),
+          h("p", { class: "small" }, leftOver ? "왼쪽 쪽과 월간 쪽을 더할 수 있어요." : "지금은 월간 쪽만 더할 수 있어요. 월간의 빈 쪽 한 장을 찍으면 돼요."),
+          h("div", { class: "stackb" }, button("월간 쪽 더하기", addPage, "", "add-page"))
+        ]
+      ]
+    });
+  }
+
+  function switchScreen() {
+    screen({
+      title: "템플릿 바꾸기",
+      back: () => go("diary"), backLabel: "내 다이어리",
+      body: [
+        h("p", null, "지금은 기본 템플릿 " + basicName() + "예요. 메모는 바뀌지 않아요."),
+        basicToggle(),
+        h("p", { class: "small" }, "데일리는 하루 한 쪽, 위클리는 한 주 칸, 프리노트는 칸과 줄 없이 글만 놓아요.")
+      ]
+    });
+  }
+
+  function fontToggle() {
+    return h("div", { class: "toggle three", role: "group", "aria-label": "글씨 크기" }, SIZES.map(([v, label, n]) =>
+      seg(label + " " + n + "자", (S.size || "m") === v, () => { S.size = v; render("size-" + v); announce(label + " " + n + "자로 바꿨어요"); }, "size-" + v)));
+  }
+  function fontScreen() {
+    const over = dayCells().filter(overflow);
+    screen({
+      title: "글씨 크기",
+      back: () => go("diary"), backLabel: "내 다이어리",
+      body: [
+        h("p", null, "글은 바뀌지 않고 줄바꿈과 넘침만 다시 계산해요."),
+        fontToggle(),
+        over.map(x => h("p", { class: "notice unsure" }, dateLabel(x) + ": " + overflow(x) + "."))
+      ]
+    });
+  }
+
+  function linesScreen() {
+    const input = h("input", { type: "number", id: "all-lines", min: "1", max: "60", inputmode: "numeric", "data-key": "all-lines" });
+    screen({
+      title: "하루 칸은 몇 줄인가요?",
+      back: () => go("diary"), backLabel: "내 다이어리",
+      body: [
+        h("p", null, "종이에서 하루 칸 하나의 줄을 세어 주세요. 줄 수를 모르는 칸에만 넣어요."),
+        h("div", { class: "field stack" }, h("label", { for: "all-lines" }, "줄 수"), input)
+      ],
+      foot: button("이 줄 수로 하기", () => {
+        const n = inRange(input.value, 60);
+        if (!n) { rangeError(input, 60); return; }
+        dayCells().forEach(c => { if (!c.lines) c.lines = n; });
+        go("diary");
+        announce("하루 칸을 " + n + "줄로 정했어요");
+      }, "primary")
+    });
+  }
+
+  /* 9. 옮겨 쓰기 */
+
+  // 칸이 없는 요일도 건너뛰지 않는다. 날짜 칸이 하나도 없으면 빈 목록
+  const copyDays = () => {
+    const cells = dayCells().filter(c => c.day);
+    return cells.length ? Object.keys(WEEK).map(Number).map(d => cells.find(c => c.day === d) || { id: "none-" + d, day: d, none: true }) : [];
+  };
+
+  // 그날 메모가 있는지 본다. 칸이 없는 날도 같은 판단을 쓴다
+  const hasMemo = day => rows({ use: "day", day }).length > 0;
+  const skippedNote = x => {
+    const state = hasMemo(x.day) ? "메모만 있음" : emptyText(x);
+    return WEEK[x.day] + ": " + state + (x.none ? (dayCells().some(c => !c.day) ? " · 칸을 찾지 못함" : " · 칸 없음") : "");
+  };
+  function noCellBody(c) {
+    const unknown = dayCells().filter(x => !x.day);
+    const memo = hasMemo(c.day);
+    return [
+      memo ? null : h("p", { class: "lead" }, emptyText(c)),
+      h("p", { class: memo ? "lead" : null }, unknown.length ? "이 요일의 칸을 찾지 못했어요. 요일을 모르는 칸이 " + unknown.length + "개 있어요." : "이 요일의 칸이 템플릿에 없어요."),
+      memo ? h("p", null, "메모는 그대로 있어요.") : null,
+      h("div", { class: "stackb" },
+        S.template === "mine" && S.one && !S.reading ? button("왼쪽 쪽 찍기", () => {
+          // 저장한 뒤 이 날부터 이어 쓴다
+          S.paused = dateLabel(c); S.pausedId = c.id; S.pausedDay = c.day;
+          useLeft();
+        }, "", "add-left") : null,
+        unknown.length ? button("요일 정하기", () => openEdit(unknown[0].id, "copy"), "", "set-day") : null,
+        button("칸 고치기", () => openEdit(S.cells.length ? S.cells[0].id : null, "copy"), "", "edit-boxes"))
+    ];
+  }
+
+  function copyScreen() {
+    const days = copyDays();
+    if (!days.length) {
+      screen({ title: "하루 일기 칸이 없어요", back: () => go("diary"), backLabel: "내 다이어리", body: [h("p", null, "하루 일기 칸은 쓰임과 요일이 모두 있어야 채워져요. 메모는 그대로예요."), noDateNotice()],
+        foot: button("칸 고치기", () => openEdit(S.cells.length ? S.cells[0].id : null, "copy"), "primary") });
+      return;
+    }
+    S.day = Math.max(0, Math.min(S.day, days.length - 1));
+    const c = days[S.day];
+    const list = rows(c);
+    const skipped = dayCells().filter(x => !x.day).length;
+    const move = (d, key) => {
+      S.day += d;
+      render(S.day === 0 || S.day === days.length - 1 ? "title" : key);
+      phone.scrollTop = 0;
+      announce(dateLabel(days[S.day]));
+    };
+    screen({
+      title: dateLabel(c),
+      back: () => go("diary"), backLabel: "내 다이어리",
+      body: [
+        h("p", { class: "small" }, "옮겨 쓰기 · " + days.length + "일 중 " + (S.day + 1) + "번째" + (computed(c) ? " · 계산한 날짜" : "")),
+        S.resumed && c.day === S.pausedDay ? h("p", { class: "small" }, "멈춘 날부터 이어서 보여요.") : null,
+        S.startAt > 0 && S.day === S.startAt ? h("p", { class: "notice" }, "건너뛴 앞 날. " + days.slice(0, S.startAt).map(skippedNote).join(", ")) : null,
+        c.none ? noCellBody(c) : list.length && isFree() ? freeText(c) : list.length ? [
+          isDaily() ? dailyPage(c) : lineList(c),
+          c.lines && list.length < c.lines ? h("p", { class: "small" }, "아래 " + (c.lines - list.length) + "줄은 비어 있어요.") : null,
+          overflow(c) ? h("p", { class: "notice unsure" }, overflow(c) + ". 점선 옆의 줄이 넘치는 줄이에요.") : null,
+          !c.lines ? h("p", { class: "small" }, "줄 수를 몰라 글자 수에 맞춰 줄을 나눴어요.") : null
+        ] : h("p", { class: "lead" }, emptyText(c)),
+        !c.none && S.month && c.day === 21 && S.monday === "blank" && !S.mondayFill
+          ? h("div", { class: "stackb" }, button("28일 메모를 이 칸에 쓰기", () => { S.mondayFill = true; render("title"); })) : null,
+        S.month && c.day === 21 && S.monday === "later" ? h("p", null, "다른 날은 그대로 옮겨 쓸 수 있어요.") : null,
+        skipped ? h("p", { class: "small" }, "요일을 모르는 칸 " + skipped + "개는 빠져 있어요.") : null,
+        noDateNotice(),
+        S.template === "mine" && !c.none ? button("종이와 달라요", () => { S.diff = { step: "what", id: c.id, before: null }; go("diff"); }, "text") : null
+      ],
+      foot: [
+        h("div", { class: "pair", style: "margin:0" },
+          button("이전 날", () => move(-1, "prev"), "", "prev", S.day === 0),
+          button("다음 날", () => move(1, "next"), "", "next", S.day === days.length - 1)),
+        S.day === days.length - 1
+          ? button("다 옮겼어요", () => { S.doneKind = "week"; S.paused = null; S.pausedId = null; go("copy-done"); }, "primary", "finish")
+          : button("여기서 멈추기", () => { S.paused = dateLabel(c); S.pausedId = c.id; S.pausedDay = c.day; go("diary"); announce("여기에서 멈췄어요"); }, "", "stop")
+      ]
+    });
+  }
+
+  function doneScreen() {
+    const monthly = S.doneKind === "month";
+    screen({
+      title: monthly ? S.cal.m + "월 옮겨 쓰기 끝" : "이번 주 옮겨 쓰기 끝",
+      body: h("p", null, "종이에 적은 내용은 앱이 확인하지 않아요. 메모는 그대로 남아 있어요."),
+      foot: [
+        button("내 다이어리로", () => go("diary"), "primary"),
+        button("다시 보기", monthly ? () => { S.mday = 0; S.mpaused = null; S.mpausedDay = null; go("month-copy"); } : startCopy)
+      ]
+    });
+  }
+
+  function diffScreen() {
+    const d = S.diff;
+    const c = cellOf(d.id);
+    if (!c) { S.diff = null; copyScreen(); return; }
+    const toCopy = () => {
+      S.diff = null;
+      const at = copyDays().indexOf(c);
+      if (at >= 0) S.day = at;
+      go("copy");
+    };
+    const step = (name, key) => { d.step = name; render(key || "title"); };
+    const remember = () => { d.before = { x: c.x, y: c.y, w: c.w, h: c.h, ok: c.ok }; };
+    let title, body = [], foot = null;
+    if (d.step === "what") {
+      title = "무엇이 다른가요?";
+      body = [
+        h("p", null, nameOf(c)),
+        h("div", { class: "stackb" },
+          button("줄 수", () => { d.beforeLines = c.lines; step("lines"); }),
+          button("칸 크기", () => { remember(); step("size"); }),
+          button("날짜", () => { d.clash = null; step("date"); }),
+          button("칸이 없음 또는 더 있음", () => step("cells")),
+          button("글씨 크기", () => { d.beforeSize = S.size; step("font"); }))
+      ];
+    } else if (d.step === "font") {
+      title = "글씨 크기 고치기";
+      body = [h("p", null, "글은 바뀌지 않고 줄바꿈과 넘침만 다시 계산해요."), fontToggle()];
+      foot = button("이 글씨 크기로 고치기", toCopy, "primary");
+    } else if (d.step === "lines") {
+      title = "몇 줄인가요?";
+      const input = linesField(c, "diff-lines");
+      body = h("div", { class: "field stack" }, h("label", { for: "diff-lines" }, nameOf(c) + "의 줄 수"), input);
+      foot = button("이 줄 수로 고치기", () => {
+        const n = inRange(input.value, 60);
+        if (!n) { rangeError(input, 60); return; }
+        c.lines = n;
+        d.before = null; d.prev = "lines";
+        step("apply");
+      }, "primary");
+    } else if (d.step === "size") {
+      title = "칸 크기 고치기";
+      body = [photo({ cells: [c], selected: c.id, one: S.one, handle: c, label: nameOf(c) + "을 사진 위에 표시한 그림" }), sizeControls(c)];
+      foot = button("이 크기로 고치기", () => { d.prev = "size"; step("apply"); }, "primary");
+    } else if (d.step === "date") {
+      title = "어느 날 칸인가요?";
+      const sel = h("select", { id: "diff-day", "data-key": "diff-day" }, Object.keys(WEEK).map(k => h("option", { value: k }, WEEK[k])), h("option", { value: "none" }, "이 칸은 날짜 없음"));
+      sel.value = c.day || "none";
+      body = [
+        h("div", { class: "field stack" }, h("label", { for: "diff-day" }, "이 칸의 요일"), sel),
+        d.clash ? h("p", { class: "notice unsure" }, d.clash + "은 이미 다른 칸이 써서 적용하지 않았어요.") : null
+      ];
+      foot = button("이 요일로 고치기", () => {
+        if (sel.value === "none") {
+          c.noDate = true; c.prevDay = c.day; c.prevGroup = c.group;
+          c.day = null; c.use = "unknown"; c.group = null; toCopy();
+          announce("날짜 없는 칸으로 두었어요. 앱은 채우지 않아요. 되돌릴 수 있어요");
+          return;
+        }
+        const v = Number(sel.value);
+        if (S.cells.some(x => x !== c && x.day === v)) {
+          d.clash = WEEK[v];
+          render("diff-day");
+          announce(WEEK[v] + "은 이미 다른 칸이 써서 적용하지 않았어요");
+          return;
+        }
+        if (v !== c.day) c.computed = true;
+        c.day = v; c.ok = true; toCopy();
+      }, "primary");
+    } else if (d.step === "cells") {
+      title = "칸을 더하거나 지워요";
+      body = h("div", { class: "stackb" },
+        button("빠진 칸 더하기", () => { openEdit(c.id, "copy"); S.addOpen = true; render("title"); }),
+        button("칸 지우기나 나누기", () => openEdit(c.id, "copy")));
+    } else {
+      title = "같은 모양의 칸에도 적용할까요?";
+      const others = S.cells.filter(x => x !== c && x.group === "days");
+      body = [
+        h("p", null, "고친 칸: " + nameOf(c) + ". 같은 모양의 다른 칸 " + others.length + "개."),
+        h("div", { class: "stackb" },
+          button("같은 모양의 칸에도 적용", () => {
+            others.forEach(x => {
+              if (!d.before) { x.lines = c.lines; return; }
+              x.x = Math.max(0, x.x + c.x - d.before.x);
+              x.y = Math.max(0, x.y + c.y - d.before.y);
+              x.w = Math.max(60, Math.min(560 - x.x, x.w + c.w - d.before.w));
+              x.h = Math.max(60, Math.min(850 - x.y, x.h + c.h - d.before.h));
+            });
+            toCopy();
+            announce("같은 모양의 칸에도 적용했어요");
+          }),
+          button("이 칸에만 적용", () => { toCopy(); announce("이 칸만 고쳤어요"); }))
+      ];
+    }
+    screen({
+      title,
+      back: () => {
+        if (d.step === "what") { toCopy(); return; }
+        if (d.step === "apply") { step(d.prev); return; }
+        if (d.step === "size" && d.before) Object.assign(c, d.before);
+        if (d.step === "lines") c.lines = d.beforeLines;
+        if (d.step === "font") S.size = d.beforeSize;
+        step("what");
+      },
+      backLabel: d.step === "what" ? "옮겨 쓰기" : "이전",
+      body, foot
+    });
+  }
+
+  /* 10. 달이 바뀌는 주 */
+
+  function monthScreen() {
+    const monday = S.cells.find(c => c.day === 21);
+    const answer = v => { S.monday = v; S.mondayFill = false; S.day = 0; go("copy"); };
+    screen({
+      title: "이번 주 월요일 칸에 날짜가 인쇄되어 있나요?",
+      back: () => go("diary"), backLabel: "내 다이어리",
+      body: [
+        h("p", null, "12월 28일 – 1월 3일은 달이 바뀌는 주예요. 종이를 보고 골라 주세요."),
+        monday ? spread(null, monday.id) : null,
+        monday ? paperNotes(true) : null
+      ],
+      foot: [
+        button("있어요", () => answer("printed")),
+        button("비어 있어요", () => answer("blank")),
+        button("나중에", () => answer("later"), "text")
+      ]
+    });
+  }
+
+  /* 11. 다른 쪽 더하기 */
+
+  function monthPage(marked, opt) {
+    const o = opt || {};
+    const svg = s("svg", { viewBox: "0 0 360 270", class: "photo", role: "img", "aria-label": o.label || "한 달이 날짜 칸으로 놓인 빈 쪽의 사진" + (marked ?". 읽은 칸을 굵은 선으로 표시했어요" + (S.monthUnsure ? ", 확실하지 않은 칸 2개는 점선이에요" : "") : "") });
+    s("rect", { x: 0, y: 0, width: 360, height: 270, fill: "#6d5f4e" }, svg);
+    const g = s("g", { transform: "rotate(-1.8 180 135)" }, svg);
+    s("rect", { x: 24, y: 18, width: 312, height: 234, fill: "#f4f1e6" }, g);
+    if (!S.calUnread) words(g, 36, 44, "12월", 18, { fill: "#55565a" });
+    for (let r = 0; r < 5; r++) for (let k = 0; k < 7; k++) {
+      const d = r * 7 + k, x = 34 + k * 42, y = 56 + r * 38;
+      s("rect", { x, y, width: 42, height: 38, fill: "none", stroke: "#96968e", "stroke-width": ".8" }, g);
+      if (d < 1 || d > 31) continue;
+      if (marked) {
+        const doubt = S.monthUnsure && d >= 30;
+        const box = s("rect", { x: x + 2, y: y + 2, width: 38, height: 34, fill: "none", stroke: doubt ? "#854700" : "#17191a", "stroke-width": 1.8 }, g);
+        if (doubt) box.setAttribute("stroke-dasharray", "5 3");
+      }
+      words(g, x + 5, y + 13, String(d), 9, { fill: "#55565a" });
+    }
+    if (o.guide) {
+      const d = "M10 34 V12 H40 M320 12 H350 V34 M350 236 V258 H320 M40 258 H10 V236";
+      s("path", { d, fill: "none", stroke: "#000", "stroke-width": 6, opacity: ".5" }, svg);
+      s("path", { d, fill: "none", stroke: "#fff", "stroke-width": 3 }, svg);
+    }
+    return svg;
+  }
+
+  function addPageScreen() {
+    screen({
+      title: "월간 쪽 같아요",
+      making: true,
+      back: () => openCamera("diary"), backLabel: "다시 찍기",
+      body: [
+        monthPage(false),
+        h("p", null, "AI가 사진을 보고 짐작했어요.")
+      ],
+      foot: [
+        button("월간 쪽이 맞아요", () => {
+          if (S.pageUnread) { S.pageUnread = false; S.cal = { y: 2026, m: 12 }; S.calUnread = false; S.monthLines = 3; }
+          S.pageFrom = "add"; go("page-check");
+        }, "primary"),
+        button("월간이 아니에요", () => go("page-retake"))
+      ]
+    });
+  }
+
+  function retakeScreen() {
+    screen({
+      title: "월간 쪽만 더할 수 있어요",
+      making: true,
+      back: () => go("add-page"),
+      body: [
+        h("p", null, "지금 더할 수 있는 다른 쪽은 월간뿐이에요."),
+        S.one ? h("p", null, "왼쪽 쪽은 내 다이어리의 '왼쪽 쪽 찍기'로 더해요.") : null
+      ],
+      foot: [button("월간 쪽 다시 찍기", () => openCamera("page-retake"), "primary"), button("내 다이어리로", () => { S.adding = false; go("diary"); })]
+    });
+    protoSay("시안의 예시 사진은 월간 쪽 하나예요. 다시 찍어도 월간으로 읽어요.");
+  }
+
+  function unreadPageScreen() {
+    screen({
+      title: "월간 쪽으로 읽지 못했어요",
+      making: true,
+      back: () => openCamera("diary"), backLabel: "다시 찍기",
+      body: [
+        monthPage(false),
+        h("p", null, "AI가 이 사진을 월간 쪽으로 읽지 못했어요. 월간 쪽이 맞으면 알려 주세요.")
+      ],
+      foot: [
+        button("다시 찍기", () => openCamera("diary"), "primary"),
+        button("월간 쪽이 맞아요", () => {
+          S.pageUnread = true; S.cal = { y: null, m: null }; S.calUnread = true; S.monthLines = null; S.monthSkip = false;
+          S.pageFrom = "add"; go("page-check");
+        })
+      ]
+    });
+  }
+
+  function pageCheckScreen() {
+    const fixing = S.pageFrom === "copy";
+    const input = h("input", { type: "number", id: "month-lines", min: "1", max: "20", inputmode: "numeric", "data-key": "month-lines" });
+    input.value = S.monthDraft !== null ? S.monthDraft : S.monthLines || "";
+    input.addEventListener("input", () => { S.monthDraft = input.value; });
+    const known = () => !!(S.cal.y && S.cal.m);
+    const save = () => {
+      let n = S.monthLines;
+      if (input.value !== "" || n) {
+        n = inRange(input.value, 20);
+        if (!n) { rangeError(input, 20); return; }
+      }
+      S.monthLines = n; S.monthDraft = null; S.calBefore = null; S.pageUnread = false;
+      if (!fixing) S.mpausedDay = null;
+      if (fixing) { S.pageFrom = "add"; go("month-copy"); announce(n ? "한 칸을 " + n + "줄로 고쳤어요" : "줄 수는 비워 뒀어요"); return; }
+      if (!S.pages.includes("월간")) S.pages.push("월간");
+      S.adding = false; S.mday = 0; S.mpick = {}; S.mpaused = null;
+      go("diary");
+      announce("월간 쪽을 더했어요");
+    };
+    const choose = (key, label, values, unit) => {
+      const sel = h("select", { id: "cal-" + key, "data-key": "cal-" + key, on: { change: e => {
+        S.cal[key] = e.target.value ? Number(e.target.value) : null;
+        S.mday = 0; S.mpick = {};
+        render("cal-" + key);
+      } } }, h("option", { value: "" }, "고르기"), values.map(v => h("option", { value: v }, v + unit)));
+      sel.value = S.cal[key] || "";
+      return h("div", { class: "field" }, h("label", { for: "cal-" + key }, label), sel);
+    };
+    const count = known() ? new Date(S.cal.y, S.cal.m, 0).getDate() : null;
+    const lineText = S.monthLines ? "한 칸에 " + S.monthLines + "줄이에요." : "줄 수는 못 셌어요.";
+    screen({
+      title: fixing ? "월간 쪽 고치기" : "읽은 칸을 확인해 주세요",
+      making: !fixing,
+      back: () => {
+        S.monthDraft = null;
+        if (!fixing) { go(S.pageUnread ? "page-unread" : "add-page"); return; }
+        if (S.calBefore) { S.cal = S.calBefore; S.calBefore = null; S.mpick = {}; }
+        S.pageFrom = "add"; go("month-copy");
+      },
+      body: [
+        h("p", { class: "lead" }, S.pageUnread ? "월간 쪽이라고 알려 주셨어요. 연도, 달, 줄 수를 알려 주세요." : known() ?S.cal.y + "년 " + S.cal.m + "월 1일부터 " + count + "일까지 날짜 칸 " + count + "개, " + lineText : "날짜 칸을 읽었어요. " + lineText),
+        S.calUnread ? h("p", { class: "notice unsure" }, "사진에서 연도와 달을 읽지 못했어요. 골라 주세요.") : h("p", { class: "small" }, "연도와 달은 AI가 사진에서 읽었어요. 다르면 고쳐 주세요."),
+        choose("y", "연도", [2026, 2027], "년"),
+        choose("m", "달", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "월"),
+        known() ? h("p", { class: "small" }, "계산한 날짜: 고른 달의 달력으로 계산했어요.") : null,
+        S.monthUnsure ? h("p", { class: "notice unsure" }, "확실하지 않은 칸 2개: 30일, 31일 칸은 선이 또렷하지 않아요. 점선으로 표시했어요.") : null,
+        monthPage(!S.pageUnread),
+        h("div", { class: "field stack" }, h("label", { for: "month-lines" }, S.monthLines ? "줄 수가 다르면 고쳐 주세요" : "한 칸에 몇 줄인가요?"), input),
+        h("p", { class: "small" }, "모든 날짜 칸에 같이 적용돼요."),
+        !S.monthLines && !S.monthSkip ? h("div", { class: "stackb" }, button("줄 수 건너뛰기", () => { S.monthSkip = true; S.monthDraft = null; render("title"); announce("줄 수는 비워 둬요"); }, "", "month-skip")) : null,
+        !S.monthLines && S.monthSkip ? h("p", { class: "notice" }, "줄 수는 비워 둬요. 넘치는지 알 수 없어요.") : null,
+        button("사진 다시 찍기", () => { S.adding = true; S.pageFrom = "add"; openCamera("diary"); }, "text")
+      ],
+      foot: button(fixing ? "이대로 고치기" : "맞아요", save, "primary", "month-ok", !known())
+    });
+  }
+
+  function dateList(dates) {
+    const m = S.cal.m + "월 ";
+    return dates.length > 2 ? m + dates[0] + "일 – " + dates[dates.length - 1] + "일" : dates.map(d => m + d + "일").join(", ");
+  }
+
+  // 월간 칸은 작아서 하루에 메모 하나만 옮긴다. 메모를 줄이지 않고, 칸에 들어가는 첫 메모를 골라 둔다
+  function monthCopyScreen() {
+    const size = MONTH_CHARS[S.size || "m"];
+    const dec = S.cal.y === 2026 && S.cal.m === 12;
+    const lim = S.monthLines;
+    const memos = d => dec ? (S.records ? DATA[d] || [] : []).concat(d === 27 ? S.memos : []) : [];
+    const days = Object.keys(WEEK).map(Number).filter(d => memos(d).length);
+    const base = { back: () => go("diary"), backLabel: "내 다이어리" };
+    if (!days.length) {
+      const past = S.cal.y === 2026 && S.cal.m < 12;
+      screen(Object.assign(base, { title: S.cal.m + "월에 남긴 메모가 없어요", body: [
+        h("p", null, past ? "이 달에는 옮길 글 메모가 없어요." : "메모를 남기면 여기에서 옮겨 쓸 수 있어요."),
+        button("종이와 달라요", () => { S.calBefore = Object.assign({}, S.cal); S.pageFrom = "copy"; go("page-check"); }, "text")
+      ] }));
+      return;
+    }
+    if (S.mday === null) S.mday = days.indexOf(S.mpausedDay);
+    S.mday = Math.max(0, Math.min(S.mday, days.length - 1));
+    const day = days[S.mday], list = memos(day);
+    const fits = m => !lim || wrap(m[1], size).length <= lim;
+    const gapAt = i => {
+      const out = [];
+      for (let d = i ? days[i - 1] + 1 : 1; d < days[i]; d++) out.push(d);
+      return out.length ? "건너뛴 " + dateList(out) + ": 기록 없음" : "";
+    };
+    const gap = gapAt(S.mday);
+    if (S.mpick[day] === undefined) S.mpick[day] = Math.max(0, list.findIndex(fits));
+    const chosen = list[S.mpick[day]], out = wrap(chosen[1], size);
+    const move = (n, key) => {
+      S.mday += n;
+      render(S.mday === 0 || S.mday === days.length - 1 ? "title" : key);
+      phone.scrollTop = 0;
+      announce(S.cal.m + "월 " + days[S.mday] + "일. " + gapAt(S.mday));
+    };
+    screen(Object.assign(base, {
+      title: S.cal.m + "월 " + day + "일 " + WEEK[day],
+      body: [
+        h("p", { class: "small" }, "월간 · 메모가 있는 " + days.length + "일 중 " + (S.mday + 1) + "번째 · 계산한 날짜"),
+        gap ? h("p", { class: "notice" }, gap) : null,
+        h("ol", { class: "lines w9" }, out.map((t, i) => h("li", { class: lim && i >= lim ? "over" : null },
+          h("span", { class: "no", "aria-hidden": "true" }, i + 1),
+          h("span", null, h("span", { class: "t" }, t), h("span", { class: "src" }, chosen[0] + (lim && i >= lim ? " · 넘치는 줄" : "")))))),
+        lim && out.length > lim ? h("p", { class: "notice unsure" }, lim + "줄 중 " + out.length + "줄, " + (out.length - lim) + "줄 넘쳐요. 앱은 메모를 줄이지 않아요.") : null,
+        !lim ? h("p", { class: "small" }, "줄 수를 몰라 넘치는지 알 수 없어요.") : null,
+        list.length > 1 ? h("fieldset", null,
+          h("legend", null, "이 칸에 옮길 메모"),
+          h("p", { class: "small" }, "칸이 작아 하나만 옮겨요. 처음에는 칸에 들어가는 첫 메모를 골라 둬요."),
+          list.map((m, i) => {
+            const input = h("input", { type: "radio", name: "mpick", "data-key": "mpick-" + i, on: { change: () => { S.mpick[day] = i; render("mpick-" + i); } } });
+            input.checked = i === S.mpick[day];
+            return h("label", { class: "choice" }, input, h("span", null, m[1], h("span", { class: "src" }, m[0] + (fits(m) ? "" : " · 칸을 넘쳐요"))));
+          })) : null,
+        button("종이와 달라요", () => { S.calBefore = Object.assign({}, S.cal); S.pageFrom = "copy"; go("page-check"); }, "text")
+      ],
+      foot: [
+        h("div", { class: "pair", style: "margin:0" },
+          button("이전 날", () => move(-1, "prev"), "", "prev", S.mday === 0),
+          button("다음 날", () => move(1, "next"), "", "next", S.mday === days.length - 1)),
+        S.mday === days.length - 1
+          ? button("다 옮겼어요", () => { S.doneKind = "month"; S.mpaused = null; S.mpausedDay = null; go("copy-done"); }, "primary", "finish")
+          : button("여기서 멈추기", () => { S.mpaused = S.cal.m + "월 " + day + "일"; S.mpausedDay = day; go("diary"); announce("여기에서 멈췄어요"); }, "", "stop")
+      ]
+    }));
+  }
+
+  function failScreen() {
+    const leave = () => { S.adding = false; go(home()); };
+    screen({
+      title: "칸을 거의 못 찾았어요",
+      making: true,
+      back: leave, backLabel: S.saved ? "내 다이어리" : "처음으로",
+      body: [
+        photo({ blurry: true, label: "흐리고 그늘진 다이어리 사진" }),
+        h("p", null, S.adding ? "이 사진으로는 쪽을 더할 수 없어요. 저장한 템플릿과 메모는 그대로예요." : "이 사진으로는 템플릿을 만들 수 없어요. 메모는 그대로예요."),
+        h("p", { class: "small" }, "밝은 곳에서 평평하게 펼치면 선이 잘 보여요.")
+      ],
+      foot: [
+        button("다시 찍기", () => openCamera("fail"), "primary"),
+        S.saved ? button("내 다이어리로", leave) : button("기본 템플릿으로", () => startDefault(false))
+      ]
+    });
+  }
+
+  const VIEWS = {
+    start: startScreen, consent: consentScreen, camera: cameraScreen, denied: deniedScreen, blur: blurScreen,
+    written: writtenScreen, offline: offlineScreen, reading: readingScreen, found: foundScreen, "one-side": oneSideScreen,
+    ask: askScreen, edit: editScreen, preview: previewScreen, saved: savedScreen, copy: copyScreen,
+    "copy-done": doneScreen, diff: diffScreen, month: monthScreen, "add-page": addPageScreen, fail: failScreen,
+    picked: pickedScreen, remake: remakeScreen, "switch": switchScreen, font: fontScreen, "page-unread": unreadPageScreen, diary: diaryScreen, lines: linesScreen, "page-retake": retakeScreen, "page-check": pageCheckScreen, "month-copy": monthCopyScreen
+  };
+
+  function render(focusKey) {
+    const scroll = phone.scrollTop;
+    const winY = window.scrollY;
+    VIEWS[S.screen]();
+    phone.scrollTop = scroll;
+    window.scrollTo(0, winY);
+    stateList.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", String(b.dataset.id === current)));
+    if (focusKey) {
+      const el = phone.querySelector('[data-key="' + focusKey + '"]');
+      if (el) el.focus({ preventScroll: focusKey === "title" });
+    }
+  }
+
+  /* 상태 목록 */
+
+  const at = name => { S.screen = name; };
+  const ready = () => {
+    S.consented = true;
+    S.answers = { plan1: "plan", plan2: "review" };
+    applyAnswers(false);
+  };
+  const preview = () => { ready(); at("preview"); };
+  const copy = day => { ready(); S.day = day; at("copy"); };
+  const diff = (step, id) => {
+    ready();
+    const c = cellOf(id || "d21");
+    S.diff = { step, id: c.id, before: step === "size" ? { x: c.x, y: c.y, w: c.w, h: c.h, ok: c.ok } : null, beforeLines: c.lines, prev: "lines" };
+    at("diff");
+  };
+  const month = answer => { ready(); S.month = true; S.monday = answer; at(answer ? "copy" : "month"); };
+  const reading = (state, adding) => {
+    S.consented = true; S.adding = adding; S.reading = state;
+    S.job = { adding, shot: "week", blurry: false };
+  };
+  const added = () => { ready(); S.pages = ["월간"]; };
+  const checkPage = () => { ready(); S.adding = true; at("page-check"); };
+  const leftPage = () => {
+    ready();
+    S.saved = true; S.one = true; S.cells = makeCells({ one: true });
+    S.stored = snapshot();
+    S.kept = S.cells; S.one = false; S.part = true;
+    S.cells = makeCells().filter(c => c.side === "L");
+    S.answers = {};
+    at("found");
+  };
+
+  const basic = kind => { S.template = "default"; S.cells = defaultCells(); setBasic(kind); };
+  const noDayCells = () => { S.cells.forEach(c => { if (c.use === "day") { c.use = "blank"; c.day = null; } }); };
+  const noDate = () => {
+    const c = cellOf("d22");
+    c.noDate = true; c.prevDay = c.day; c.prevGroup = c.group;
+    c.day = null; c.use = "unknown"; c.group = null;
+  };
+
+  const oneSide = () => { ready(); S.one = true; S.cells = makeCells({ one: true }); };
+  const keepMaking = () => { S.making = { screen: "found", data: Object.assign(snapshot(), { template: "mine", cells: makeCells() }) }; };
+
+  const STATES = [
+    ["start", "1 시작", () => {}],
+    ["start-making", "1 시작, 만드는 중 이어서 하기", keepMaking],
+    ["remake", "만들던 것이 있을 때 새로 찍기", () => { keepMaking(); at("remake"); }],
+    ["copy-no-box-empty", "9 그날의 칸 없음, 기록 없음", () => { oneSide(); S.day = 3; at("copy"); }],
+    ["copy-no-box-unknown", "9 그날의 칸을 못 찾음", () => { ready(); cellOf("d24").day = null; S.day = 3; at("copy"); }],
+    ["camera-denied-saved","3 권한 없음, 템플릿 있음", () => { S.consented = true; S.saved = true; at("denied"); }],
+    ["offline-saved", "3 인터넷 없음, 템플릿 있음", () => { S.consented = true; S.saved = true; at("offline"); }],
+    ["preview-daily-empty", "7 데일리의 빈 날", () => { basic("daily"); S.pday = 2; at("preview"); }],
+    ["saved-no-day", "8 저장, 하루 일기 칸이 없음", () => { ready(); noDayCells(); at("saved"); }],
+    ["diary-making", "내 다이어리, 만드는 중 이어서 하기", () => { S.template = "default"; S.cells = defaultCells(); keepMaking(); at("diary"); }],
+    ["diary-declined", "내 다이어리, 사진을 보내지 않음", () => { S.template = "default"; S.cells = defaultCells(); S.declinedNote = true; at("diary"); }],
+    ["diary-date-clash", "내 다이어리, 요일을 되돌리지 못함", () => { ready(); S.restoreMsg = "화요일은 다른 칸이 써서 요일을 되돌리지 못했어요. 그 칸의 요일은 비워 두었어요."; cellOf("d23").day = null; at("diary"); }],
+    ["copy-no-box", "9 그날의 칸 없음", () => { oneSide(); S.day = 0; at("copy"); }],
+    ["page-check-unread", "11 읽지 못한 쪽의 확인", () => { checkPage(); S.pageUnread = true; S.cal = { y: null, m: null }; S.calUnread = true; S.monthLines = null; }],
+    ["month-copy-resume", "11 월간 멈춘 날부터", () => { added(); S.mpausedDay = 25; S.mpaused = "12월 25일"; S.mday = null; at("month-copy"); }],
+    ["picked-camera", "3 찍은 사진 확인", () => { S.consented = true; at("picked"); }],
+    ["ask-no-day", "6 하루 일기 칸이 없음", () => { noDayCells(); at("ask"); }],
+    ["preview-no-diary", "7 메모는 있고 일기가 없음", () => { preview(); S.noDiary = true; }],
+    ["preview-no-day", "7 하루 일기 칸이 없음", () => { preview(); noDayCells(); }],
+    ["default-daily", "7 기본 템플릿, 데일리", () => { basic("daily"); at("preview"); }],
+    ["default-free", "7 기본 템플릿, 프리노트", () => { basic("free"); at("preview"); }],
+    ["default-draft", "7 기본 템플릿, 쓰다 만 메모", () => { basic("weekly"); S.draft = "이불 개고 누움"; at("preview"); }],
+    ["switch-basic", "내 다이어리에서 템플릿 바꾸기", () => { basic("weekly"); at("switch"); }],
+    ["font", "내 다이어리에서 글씨 크기", () => { ready(); at("font"); }],
+    ["diary-no-day", "내 다이어리, 하루 일기 칸이 없음", () => { S.consented = true; applyAnswers(true); noDayCells(); at("diary"); }],
+    ["diary-no-date", "내 다이어리, 날짜 없음으로 둔 칸", () => { ready(); noDate(); at("diary"); }],
+    ["copy-skipped", "9 앞 날을 건너뛰고 시작", () => { month("later"); S.day = 2; S.startAt = 2; }],
+    ["copy-resume", "9 이어서 옮겨 쓰기", () => { copy(3); S.pausedId = "d24"; S.pausedDay = 24; S.paused = "12월 24일 목요일"; S.resumed = true; }],
+    ["diff-font", "9 종이와 달라요, 글씨 크기", () => diff("font")],
+    ["page-unread", "11 월간으로 읽지 못함", () => { ready(); S.adding = true; at("page-unread"); }],
+    ["start-reading", "1 시작, 읽는 중", () => reading("running", false)],
+    ["start-read-done", "1 시작, 다 읽음", () => reading("done", false)],
+    ["consent", "2 동의", () => at("consent")],
+    ["consent-declined", "2 동의 거절, 기본 템플릿", () => { S.declined = true; S.template = "default"; S.cells = defaultCells(); at("preview"); }],
+    ["camera", "3 찍기", () => { S.consented = true; at("camera"); }],
+    ["camera-denied", "3 카메라 권한 없음", () => { S.consented = true; at("denied"); }],
+    ["blur", "3 흐림", () => { S.consented = true; S.blurry = true; S.shots = 1; at("blur"); }],
+    ["written", "3 글씨가 적힌 쪽", () => { S.consented = true; at("written"); }],
+    ["offline", "3 인터넷 없음", () => { S.consented = true; at("offline"); }],
+    ["picked", "3 고른 사진 확인", () => { S.consented = true; S.picked = true; at("picked"); }],
+    ["picked-blur", "3 고른 사진이 흐림", () => { S.consented = true; S.picked = true; at("blur"); }],
+    ["picked-written", "3 고른 사진에 글씨", () => { S.consented = true; S.picked = true; at("written"); }],
+    ["reading", "4 읽는 중", () => { S.consented = true; at("reading"); }],
+    ["reading-done", "4 메모 쓰는 중에 다 읽음", () => { S.consented = true; S.reading = "done"; S.draft = "이불 개고 누움"; at("reading"); }],
+    ["reading-save-failed", "4 메모 저장 실패", () => { S.consented = true; S.reading = "done"; S.draft = "이불 개고 누움"; S.memoError = true; at("reading"); }],
+    ["found", "5 확인", () => at("found")],
+    ["found-left", "5 왼쪽 쪽의 칸만 확인", leftPage],
+    ["left-save-failed", "5 왼쪽 쪽 저장 실패", () => { leftPage(); S.saveError = true; }],
+    ["found-unsure", "5 확실하지 않은 칸", () => { S.cells = makeCells({ doubt: true }); at("found"); }],
+    ["found-blurry", "5 흐린 사진에서 읽은 칸", () => { S.blurry = true; S.cells = makeCells({ blurry: true }); at("found"); }],
+    ["found-lines-unknown", "5 줄 수 모름", () => { S.cells = makeCells({ noLines: true }); at("found"); }],
+    ["one-side", "5 한쪽만 찍힘", () => { S.consented = true; at("one-side"); }],
+    ["found-one-side", "5 보이는 쪽만 확인", () => { S.one = true; S.cells = makeCells({ one: true }); at("found"); }],
+    ["edit", "5 칸 고치기", () => { S.sel = "d21"; at("edit"); }],
+    ["found-missing", "5 칸 하나가 빠짐", () => { S.cells = S.cells.filter(c => c.id !== "plan2"); at("found"); }],
+    ["edit-weekday-used", "5 다른 칸이 쓰는 요일", () => { S.sel = "d21"; S.clash = "화요일"; at("edit"); }],
+    ["edit-add", "5 빠진 칸 더하기", () => { S.cells = S.cells.filter(c => c.id !== "plan2"); S.sel = "d21"; S.addOpen = true; at("edit"); }],
+    ["edit-add-none", "5 더할 빈 자리 없음", () => { S.sel = "d21"; S.addOpen = true; at("edit"); }],
+    ["edit-added", "5 칸을 더한 뒤", () => {
+      const old = cellOf("plan2");
+      S.cells = S.cells.filter(c => c !== old);
+      S.cells.push(Object.assign({}, old, { id: "add-state", ok: true, place: "더한 칸" }));
+      S.sel = "add-state"; at("edit");
+    }],
+    ["edit-deleted", "5 칸을 지운 뒤", () => { const i = S.cells.indexOf(cellOf("plan2")); S.removed = { cell: S.cells[i], index: i }; S.cells.splice(i, 1); at("edit"); }],
+    ["ask", "6 묻기", () => at("ask")],
+    ["ask-day", "6 하루 일기를 고름", () => { cellOf("d23").day = null; S.answers = { plan1: "day", plan2: "review" }; S.askDays = { plan1: 23 }; at("ask"); }],
+    ["ask-merged", "6 한 칸으로 합친 뒤", () => { mergeUnnamed(); at("ask"); }],
+    ["ask-later", "6 나중에 정함", () => { S.answers = { plan1: "later", plan2: "later" }; at("ask"); }],
+    ["preview", "7 미리 보기, 종이", preview],
+    ["preview-cell", "7 칸 크게 보기", () => { preview(); S.sel = "d21"; }],
+    ["preview-read", "7 글로 읽기", () => { preview(); S.view = "read"; }],
+    ["preview-no-record", "7 넣을 기록이 없음", () => { preview(); S.records = false; }],
+    ["preview-overflow", "7 줄이 넘침", () => { preview(); S.long = true; S.size = "l"; S.sel = "d25"; }],
+    ["preview-later", "7 나중에 정한 칸", () => { S.consented = true; applyAnswers(true); at("preview"); }],
+    ["preview-lines-unknown", "7 줄 수를 건너뜀", () => { S.cells = makeCells({ noLines: true }); preview(); }],
+    ["default", "7 기본 템플릿", () => { S.template = "default"; S.cells = defaultCells(); at("preview"); }],
+    ["saved", "8 저장", () => { ready(); at("saved"); }],
+    ["diary", "내 다이어리", () => { ready(); at("diary"); }],
+    ["diary-default", "내 다이어리, 기본 템플릿", () => { S.template = "default"; S.cells = defaultCells(); at("diary"); }],
+    ["diary-reading", "내 다이어리, 더할 쪽 읽는 중", () => { ready(); reading("running", true); at("diary"); }],
+    ["diary-read-done", "내 다이어리, 더할 쪽 다 읽음", () => { ready(); reading("done", true); at("diary"); }],
+    ["diary-read-failed", "내 다이어리, 더할 쪽 읽기 실패", () => { ready(); reading("failed", true); at("diary"); }],
+    ["diary-later", "내 다이어리, 나중에 정할 것", () => { S.consented = true; applyAnswers(true); at("diary"); }],
+    ["diary-many", "내 다이어리, 정할 것이 여럿", () => { S.consented = true; S.one = true; S.cells = makeCells({ one: true, noLines: true, blurry: true }); at("diary"); }],
+    ["diary-month", "내 다이어리, 달이 바뀌는 주", () => { ready(); S.month = true; S.monday = "later"; at("diary"); }],
+    ["ask-again", "내 다이어리에서 쓰임 정하기", () => { S.consented = true; S.askFrom = "diary"; at("ask"); }],
+    ["lines-later", "내 다이어리에서 줄 수 넣기", () => { S.cells = makeCells({ noLines: true }); ready(); at("lines"); }],
+    ["copy", "9 옮겨 쓰기", () => copy(0)],
+    ["copy-no-record", "9 기록 없음", () => copy(2)],
+    ["copy-last", "9 마지막 날", () => copy(6)],
+    ["copy-done", "9 다 옮김", () => { ready(); at("copy-done"); }],
+    ["diff-what", "9 종이와 달라요, 고르기", () => diff("what")],
+    ["diff-lines", "9 종이와 달라요, 줄 수", () => diff("lines")],
+    ["diff-size", "9 종이와 달라요, 칸 크기", () => diff("size")],
+    ["diff-date", "9 종이와 달라요, 날짜", () => diff("date")],
+    ["diff-date-used", "9 종이와 달라요, 다른 칸이 쓰는 요일", () => { diff("date"); S.diff.clash = "화요일"; }],
+    ["diff-cells", "9 종이와 달라요, 칸 수", () => diff("cells")],
+    ["diff-apply", "9 같은 모양에도 적용", () => { diff("apply"); cellOf("d21").lines = 14; }],
+    ["month-ask", "10 달이 바뀌는 주", () => month(null)],
+    ["month-printed", "10 있어요를 고른 뒤", () => month("printed")],
+    ["month-blank", "10 비어 있어요를 고른 뒤", () => month("blank")],
+    ["month-later", "10 나중에를 고른 뒤", () => month("later")],
+    ["add-page", "11 쪽 더하기", () => { ready(); S.adding = true; at("add-page"); }],
+    ["page-retake", "11 월간이 아닐 때", () => { ready(); S.adding = true; at("page-retake"); }],
+    ["page-check", "11 더한 쪽의 칸 확인", checkPage],
+    ["page-check-no-month", "11 연도와 달을 못 읽음", () => { checkPage(); S.cal = { y: null, m: null }; S.calUnread = true; }],
+    ["page-check-lines-unknown", "11 월간 줄 수 모름", () => { checkPage(); S.monthLines = null; }],
+    ["page-check-unsure", "11 월간 확실하지 않은 칸", () => { checkPage(); S.monthUnsure = true; }],
+    ["page-check-fail", "11 월간 칸을 거의 못 찾음", () => { ready(); S.saved = true; S.adding = true; at("fail"); }],
+    ["add-page-done", "11 쪽을 더한 뒤", () => { added(); at("diary"); }],
+    ["month-copy", "11 월간 옮겨 쓰기", () => { ready(); S.pages = ["월간"]; at("month-copy"); }],
+    ["month-copy-over", "11 월간 칸을 넘침", () => { ready(); S.pages = ["월간"]; S.monthLines = 2; S.mday = 2; S.mpick[25] = 3; at("month-copy"); }],
+    ["month-copy-fix", "11 월간 줄 수 고치기", () => { ready(); S.pages = ["월간"]; S.pageFrom = "copy"; at("page-check"); }],
+    ["fail", "12 칸을 못 찾음", () => { S.consented = true; at("fail"); }]
+  ];
+
+  function show(id) {
+    const found = STATES.find(x => x[0] === id);
+    if (!found) return false;
+    stopReading();
+    if (document.activeElement) document.activeElement.blur();
+    live.textContent = "";
+    reset();
+    protoSay("");
+    found[2]();
+    if (["saved", "diary", "copy", "copy-done", "diff", "month", "add-page", "page-retake", "page-check", "month-copy", "lines", "switch", "font", "page-unread"].includes(S.screen) || S.askFrom === "diary") { S.saved = true; S.origin = "diary"; }
+    if (S.screen === "found" || S.screen === "preview" || (S.screen === "ask" && S.askFrom !== "diary")) S.unsaved = true;
+    current = id;
+    render();
+    phone.scrollTop = 0;
+    return true;
+  }
+
+  STATES.forEach(([id, desc]) => {
+    stateList.append(h("li", null, h("button", { type: "button", "data-id": id, on: { click: () => {
+      show(id);
+      const title = phone.querySelector('[data-key="title"]');
+      if (title) title.focus();
+    } } }, desc, h("span", null, id))));
+  });
+  if (window.matchMedia("(min-width: 760px)").matches) stateBox.open = true;
+
+  window.PROTO = {
+    list: () => STATES.map(([id, desc]) => ({ id, desc })),
+    show
+  };
+
+  show("start");
+})();
+</script>
+</body>
+</html>
