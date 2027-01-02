@@ -49,7 +49,7 @@
 | 디자인 | [디자인 에이전트 팀](design/team.md) | DRAFT | 2026-12-29 |
 | 디자인 산출물 | [사용자 불만과 기대 조사](../design/research/insights.md) | DRAFT | 2026-12-22 |
 | 디자인 산출물 | [무드보드 후보](../design/research/moodboard.md) | DRAFT | 2026-12-22 |
-| 디자인 산출물 | [종이 다이어리 형식 조사](../design/research/diary-formats.md) | DRAFT | 2026-12-29 |
+| 디자인 산출물 | [종이 다이어리 형식 조사](../design/research/diary-formats.md) | DRAFT | 2027-01-02 |
 | 디자인 산출물 | [다이어리 한 쪽 조사](../design/research/diary-trends.md) | DRAFT | 2026-12-29 |
 | 디자인 산출물 | [유저 플로우](../design/flows/flow.md) | DRAFT | 2027-01-01 |
 | 디자인 산출물 | [화면 목록](../design/flows/screens.md) | DRAFT | 2027-01-01 |
@@ -58,7 +58,7 @@
 | 디자인 산출물 | [화면 문구 안내](../design/copy/copy-table.md) | DRAFT | 2027-01-01 |
 | 디자인 산출물 | [용어집](../design/copy/glossary.md) | DRAFT | 2027-01-01 |
 | 디자인 산출물 | [보이스와 톤](../design/copy/voice-and-tone.md) | DRAFT | 2027-01-01 |
-| 디자인 산출물 | [시안 자동 검사 결과](../design/checks/prototypes.md) | DRAFT | 2027-01-01 |
+| 디자인 산출물 | [시안 자동 검사 결과](../design/checks/prototypes.md) | DRAFT | 2027-01-02 |
 | 디자인 산출물 | [시안 테스트 과제](../design/checks/blind-test.md) | DRAFT | 2026-12-23 |
 | 결정 | [ADR 목록](decisions/README.md) | APPROVED | 2027-01-01 |
 | 결정 | [ADR 0001: 플랫폼 방향](decisions/0001-platform-direction.md) | APPROVED | 2026-12-22 |
